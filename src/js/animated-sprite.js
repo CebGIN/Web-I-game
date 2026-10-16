@@ -17,7 +17,7 @@ const STYLE = /* css */ `
 
 class AnimatedSprite extends HTMLElement {
   static get observedAttributes() {
-    return ['cell-width', 'cell-height', 'scale', 'pixelated'];
+    return ['src', 'cell-width', 'cell-height', 'scale', 'pixelated'];
   }
 
   constructor() {
@@ -30,6 +30,12 @@ class AnimatedSprite extends HTMLElement {
     this._canvas = root.querySelector('canvas');
     this._ctx = this._canvas.getContext('2d');
 
+    this._sheet = null;
+    this._ready = false;
+    this._loadPromise = null;
+    this._loadSrc = null;
+    this._loadToken = 0;
+
     this._dirty = true;
 
     this._resize();
@@ -37,9 +43,16 @@ class AnimatedSprite extends HTMLElement {
 
   // ======================================================== Ciclo de vida
 
+  connectedCallback() {
+    if (this.src && !this._loadPromise && !this._ready) this.load().catch(() => {});
+  }
+
   attributeChangedCallback(name, oldVal, value) {
     if (oldVal === value) return;
     switch (name) {
+      case 'src':
+        if (this.isConnected && value) this.load().catch(() => {});
+        break;
       case 'cell-width': case 'cell-height': case 'scale':
         this._resize();
         break;
@@ -66,6 +79,9 @@ class AnimatedSprite extends HTMLElement {
     else this.removeAttribute(attr);
   }
 
+  get src() { return this.getAttribute('src'); }
+  set src(v) { v == null ? this.removeAttribute('src') : this.setAttribute('src', v); }
+
   get cellWidth() { return this._num('cell-width', 32); }
   set cellWidth(v) { this.setAttribute('cell-width', v); }
   get cellHeight() { return this._num('cell-height', 32); }
@@ -77,7 +93,65 @@ class AnimatedSprite extends HTMLElement {
   get pixelated() { return this._bool('pixelated', true); }
   set pixelated(v) { this._setBool('pixelated', v, true); }
 
+  get sheet() { return this._sheet; }
+  set sheet(img) {
+    this._loadToken++;           // invalida cargas por `src` en curso
+    this._loadPromise = null;
+    if (!img) { this._sheet = null; this._ready = false; this._invalidate(); return; }
+    if (typeof HTMLImageElement !== 'undefined' && img instanceof HTMLImageElement && !img.complete) {
+      img.addEventListener('load', () => this._setSheet(img), { once: true });
+      return;
+    }
+    this._setSheet(img);
+  }
+
+  get ready() { return this._ready; }
+
+  // ============================================================== Metodos
+
+  /** Carga el sprite sheet desde `src`. Idempotente para el mismo `src`. */
+  load() {
+    const src = this.src;
+    if (!src) {
+      return this._sheet ? Promise.resolve()
+        : Promise.reject(new Error('<animated-sprite>: falta el atributo "src".'));
+    }
+    if (this._loadPromise && this._loadSrc === src) return this._loadPromise;
+
+    this._loadSrc = src;
+    const token = ++this._loadToken;
+    this._ready = false;
+    this._loadPromise = new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        if (token === this._loadToken) this._setSheet(img);
+        resolve();
+      };
+      img.onerror = () => {
+        const error = new Error(`<animated-sprite>: no se pudo cargar "${src}".`);
+        if (token === this._loadToken) {
+          this._loadPromise = null; // permite reintentar
+          this._emit('sprite-error', { error });
+        }
+        reject(error);
+      };
+      img.src = src;
+    });
+    return this._loadPromise;
+  }
+
   // ============================================================ Internos
+
+  _emit(name, detail = {}) {
+    this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
+  }
+
+  _setSheet(img) {
+    this._sheet = img;
+    this._ready = true;
+    this._emit('sprite-load');
+    this._invalidate();
+  }
 
   _resize() {
     this._canvas.width = Math.round(this.cellWidth * this.scale);
