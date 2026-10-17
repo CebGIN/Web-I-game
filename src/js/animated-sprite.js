@@ -5,6 +5,8 @@
  * dentro de su Shadow DOM.
  */
 
+const DEFAULT_FPS = 12;
+
 const STYLE = /* css */ `
   :host { display: inline-block; line-height: 0; }
   :host([hidden]) { display: none; }
@@ -15,9 +17,18 @@ const STYLE = /* css */ `
   .canvas.smooth { image-rendering: auto; }
 `;
 
+/** Lista de columnas [from..to] (inclusive); admite rangos descendentes. */
+function range(from, to) {
+  const step = from <= to ? 1 : -1;
+  const out = [];
+  for (let i = from; i !== to + step; i += step) out.push(i);
+  return out;
+}
+
 class AnimatedSprite extends HTMLElement {
   static get observedAttributes() {
-    return ['src', 'cell-width', 'cell-height', 'columns', 'rows', 'scale', 'pixelated'];
+    return ['src', 'cell-width', 'cell-height', 'columns', 'rows', 'scale',
+            'pixelated', 'animations'];
   }
 
   constructor() {
@@ -35,6 +46,9 @@ class AnimatedSprite extends HTMLElement {
     this._loadPromise = null;
     this._loadSrc = null;
     this._loadToken = 0;
+
+    this._defs = {};          // descriptor tal como lo dio el usuario
+    this._anims = {};         // descriptor normalizado (con secuencia de frames)
 
     this._dirty = true;
 
@@ -62,6 +76,9 @@ class AnimatedSprite extends HTMLElement {
         break;
       case 'columns': case 'rows':
         this._invalidate();
+        break;
+      case 'animations':
+        this._parseAnimationsAttr(value);
         break;
     }
   }
@@ -107,6 +124,9 @@ class AnimatedSprite extends HTMLElement {
 
   get pixelated() { return this._bool('pixelated', true); }
   set pixelated(v) { this._setBool('pixelated', v, true); }
+
+  get animations() { return { ...this._defs }; }
+  set animations(defs) { this._defs = {}; this.setAnimations(defs); }
 
   get sheet() { return this._sheet; }
   set sheet(img) {
@@ -155,6 +175,14 @@ class AnimatedSprite extends HTMLElement {
     return this._loadPromise;
   }
 
+  /** Reemplaza/agrega animaciones al descriptor. */
+  setAnimations(defs = {}) {
+    this._defs = { ...this._defs, ...defs };
+    this._anims = this._normalize(this._defs);
+    this._invalidate();
+    return this;
+  }
+
   // ============================================================ Internos
 
   _emit(name, detail = {}) {
@@ -169,6 +197,32 @@ class AnimatedSprite extends HTMLElement {
     this._ready = true;
     this._emit('sprite-load');
     this._invalidate();
+  }
+
+  _normalize(defs) {
+    const out = {};
+    for (const [name, d] of Object.entries(defs)) {
+      const hasFrames = Array.isArray(d?.frames) && d.frames.length > 0;
+      if (!d || typeof d.row !== 'number' || (!hasFrames && typeof d.from !== 'number')) {
+        console.warn(`<animated-sprite>: descriptor invalido para "${name}" (requiere row + from/to o frames).`);
+        continue;
+      }
+      const list = hasFrames ? d.frames.slice() : range(d.from, typeof d.to === 'number' ? d.to : d.from);
+      const loop = d.loop !== false;
+      out[name] = {
+        ...d,
+        fps: d.fps > 0 ? d.fps : DEFAULT_FPS,
+        loop,
+        _seq: list,
+      };
+    }
+    return out;
+  }
+
+  _parseAnimationsAttr(value) {
+    if (!value) return;
+    try { this.animations = JSON.parse(value); }
+    catch (e) { console.warn('<animated-sprite>: el atributo "animations" no es JSON valido.', e); }
   }
 
   _resize() {
