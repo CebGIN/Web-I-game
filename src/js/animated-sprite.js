@@ -17,7 +17,7 @@ const STYLE = /* css */ `
 
 class AnimatedSprite extends HTMLElement {
   static get observedAttributes() {
-    return ['src', 'cell-width', 'cell-height', 'scale', 'pixelated'];
+    return ['src', 'cell-width', 'cell-height', 'columns', 'rows', 'scale', 'pixelated'];
   }
 
   constructor() {
@@ -60,6 +60,9 @@ class AnimatedSprite extends HTMLElement {
         this._canvas.classList.toggle('smooth', !this.pixelated);
         this._invalidate();
         break;
+      case 'columns': case 'rows':
+        this._invalidate();
+        break;
     }
   }
 
@@ -86,6 +89,18 @@ class AnimatedSprite extends HTMLElement {
   set cellWidth(v) { this.setAttribute('cell-width', v); }
   get cellHeight() { return this._num('cell-height', 32); }
   set cellHeight(v) { this.setAttribute('cell-height', v); }
+
+  /** Columnas / filas: del atributo o, si falta, inferidas del tamano de la imagen. */
+  get columns() {
+    const inferred = this._sheet ? Math.floor(this._imgW() / this.cellWidth) : 0;
+    return this._num('columns', inferred);
+  }
+  set columns(v) { this.setAttribute('columns', v); }
+  get rows() {
+    const inferred = this._sheet ? Math.floor(this._imgH() / this.cellHeight) : 0;
+    return this._num('rows', inferred);
+  }
+  set rows(v) { this.setAttribute('rows', v); }
 
   get scale() { return this._num('scale', 1); }
   set scale(v) { this.setAttribute('scale', v); }
@@ -146,6 +161,9 @@ class AnimatedSprite extends HTMLElement {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 
+  _imgW() { return this._sheet.naturalWidth || this._sheet.width; }
+  _imgH() { return this._sheet.naturalHeight || this._sheet.height; }
+
   _setSheet(img) {
     this._sheet = img;
     this._ready = true;
@@ -160,9 +178,27 @@ class AnimatedSprite extends HTMLElement {
     this._invalidate();
   }
 
-  /** Marca para redibujar. */
+  /** Marca para redibujar y dibuja si no hay bucle activo. */
   _invalidate() {
     this._dirty = true;
+    this._draw();
+  }
+
+  _draw() {
+    const { _ctx: ctx, _canvas: cv } = this;
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    this._dirty = false;
+    if (!this._ready) return;
+
+    ctx.imageSmoothingEnabled = !this.pixelated;
+    this._blit({ col: 0, row: 0 });
+  }
+
+  /** drawImage de una celda de la grilla. */
+  _blit({ col, row }) {
+    const { _ctx: ctx, _canvas: cv } = this;
+    const sw = this.cellWidth, sh = this.cellHeight;
+    ctx.drawImage(this._sheet, col * sw, row * sh, sw, sh, 0, 0, cv.width, cv.height);
   }
 }
 
