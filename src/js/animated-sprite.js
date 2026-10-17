@@ -29,7 +29,7 @@ function range(from, to) {
 class AnimatedSprite extends HTMLElement {
   static get observedAttributes() {
     return ['src', 'cell-width', 'cell-height', 'columns', 'rows', 'scale',
-            'pixelated', 'animation', 'animations'];
+            'pixelated', 'flip', 'animation', 'animations'];
   }
 
   constructor() {
@@ -91,7 +91,7 @@ class AnimatedSprite extends HTMLElement {
         this._canvas.classList.toggle('smooth', !this.pixelated);
         this._invalidate();
         break;
-      case 'columns': case 'rows':
+      case 'columns': case 'rows': case 'flip':
         this._invalidate();
         break;
       case 'animation':
@@ -144,6 +144,8 @@ class AnimatedSprite extends HTMLElement {
 
   get pixelated() { return this._bool('pixelated', true); }
   set pixelated(v) { this._setBool('pixelated', v, true); }
+  get flip() { return this._bool('flip', false); }
+  set flip(v) { this._setBool('flip', v, false); }
 
   get animation() { return this._current; }
   set animation(name) { this.play(name); }
@@ -226,6 +228,8 @@ class AnimatedSprite extends HTMLElement {
     this._invalidate();
     return this;
   }
+
+  setFlip(value) { this.flip = !!value; return this; }
 
   // ============================================================ Internos
 
@@ -379,14 +383,18 @@ class AnimatedSprite extends HTMLElement {
     if (!cell) return;
 
     ctx.imageSmoothingEnabled = !this.pixelated;
-    this._blit(cell);
+    this._blit(cell, this.flip);
   }
 
-  /** drawImage de una celda de la grilla. */
-  _blit({ col, row }) {
+  /** drawImage de una celda de la grilla, con espejado opcional. */
+  _blit({ col, row }, flip) {
     const { _ctx: ctx, _canvas: cv } = this;
     const sw = this.cellWidth, sh = this.cellHeight;
+    ctx.save();
+    ctx.translate(flip ? cv.width : 0, 0);
+    ctx.scale(flip ? -1 : 1, 1);
     ctx.drawImage(this._sheet, col * sw, row * sh, sw, sh, 0, 0, cv.width, cv.height);
+    ctx.restore();
   }
 }
 
