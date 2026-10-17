@@ -128,6 +128,9 @@ class AnimatedSprite extends HTMLElement {
   get cellHeight() { return this._num('cell-height', 32); }
   set cellHeight(v) { this.setAttribute('cell-height', v); }
 
+  get frameSize() { return { width: this.cellWidth, height: this.cellHeight }; }
+  set frameSize({ width, height }) { this.cellWidth = width; this.cellHeight = height; }
+
   /** Columnas / filas: del atributo o, si falta, inferidas del tamano de la imagen. */
   get columns() {
     const inferred = this._sheet ? Math.floor(this._imgW() / this.cellWidth) : 0;
@@ -139,6 +142,8 @@ class AnimatedSprite extends HTMLElement {
     return this._num('rows', inferred);
   }
   set rows(v) { this.setAttribute('rows', v); }
+  get grid() { return { columns: this.columns, rows: this.rows }; }
+  set grid({ columns, rows }) { this.columns = columns; this.rows = rows; }
 
   get scale() { return this._num('scale', 1); }
   set scale(v) { this.setAttribute('scale', v); }
@@ -166,6 +171,9 @@ class AnimatedSprite extends HTMLElement {
     this._setSheet(img);
   }
 
+  get currentAnimation() { return this._current; }
+  /** Posicion del frame dentro de la secuencia de la animacion (incluye `hold`). */
+  get currentFrame() { return this._pos; }
   get isPlaying() { return this._playing && !this._completed; }
   get ready() { return this._ready; }
 
@@ -219,6 +227,16 @@ class AnimatedSprite extends HTMLElement {
   /** Detiene el bucle y deja el frame actual. */
   stop() { this._playing = false; this._updateLoop(); return this; }
 
+  /** Fija manualmente un frame de la animacion actual (depuracion). */
+  setFrame(index) {
+    const a = this._anims[this._current];
+    if (!a) return this;
+    this._pos = Math.min(Math.max(0, index | 0), a._seq.length - 1);
+    this._accum = 0;
+    this._invalidate();
+    return this;
+  }
+
   /** Reemplaza/agrega animaciones al descriptor. */
   setAnimations(defs = {}) {
     this._defs = { ...this._defs, ...defs };
@@ -231,6 +249,14 @@ class AnimatedSprite extends HTMLElement {
   }
 
   setFlip(value) { this.flip = !!value; return this; }
+
+  /** Posiciona el componente con translate(x, y) (el host debe estar posicionado). */
+  setPosition(x, y) {
+    this.style.transform = `translate(${x}px, ${y}px)`;
+    return this;
+  }
+
+  toDataURL() { return this._canvas.toDataURL('image/png'); }
 
   // ============================================================ Internos
 
