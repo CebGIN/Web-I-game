@@ -54,6 +54,7 @@ class AnimatedSprite extends HTMLElement {
     this._pos = 0;            // posicion dentro de la secuencia de la animacion
     this._accum = 0;          // acumulador de tiempo (ms)
     this._playing = false;
+    this._completed = false;  // animacion sin loop ya terminada
     this._reflecting = false;
 
     this._raf = null;
@@ -162,7 +163,7 @@ class AnimatedSprite extends HTMLElement {
     this._setSheet(img);
   }
 
-  get isPlaying() { return this._playing; }
+  get isPlaying() { return this._playing && !this._completed; }
   get ready() { return this._ready; }
 
   // ============================================================== Metodos
@@ -252,11 +253,14 @@ class AnimatedSprite extends HTMLElement {
       }
       const list = hasFrames ? d.frames.slice() : range(d.from, typeof d.to === 'number' ? d.to : d.from);
       const loop = d.loop !== false;
+      const hold = loop ? 0 : Math.max(0, d.hold | 0);
+      const seq = list.concat(Array(hold).fill(list[list.length - 1]));
       out[name] = {
         ...d,
         fps: d.fps > 0 ? d.fps : DEFAULT_FPS,
         loop,
-        _seq: list,
+        hold,
+        _seq: seq,
       };
     }
     return out;
@@ -275,6 +279,7 @@ class AnimatedSprite extends HTMLElement {
     this._current = name;
     this._pos = 0;
     this._accum = 0;
+    this._completed = false;
     this._playing = playing;
 
     if (changed) {
@@ -319,12 +324,13 @@ class AnimatedSprite extends HTMLElement {
     this._last = ts;
 
     const anim = this._anims[this._current];
-    if (anim) {
+    if (anim && !this._completed) {
       this._accum += delta;
       const frameDuration = 1000 / anim.fps;
       while (this._accum >= frameDuration) {
         this._accum -= frameDuration;
         this._advanceFrame();
+        if (this._completed) break;
       }
     }
 
@@ -346,6 +352,9 @@ class AnimatedSprite extends HTMLElement {
       this._dirty = true;
       this._emit('animation-loop', { name });
       if (last > 0 && this._current === name) this._emit('frame', { name, index: 0 });
+    } else if (!this._completed) {
+      this._completed = true;
+      this._emit('animation-complete', { name });
     }
   }
 
