@@ -6,6 +6,7 @@
  */
 
 const DEFAULT_FPS = 12;
+const MAX_DELTA = 100; // ms. Limita saltos de tiempo (p. ej. al volver de otra pestaña).
 
 const STYLE = /* css */ `
   :host { display: inline-block; line-height: 0; }
@@ -51,9 +52,16 @@ class AnimatedSprite extends HTMLElement {
     this._anims = {};         // descriptor normalizado (con secuencia de frames)
     this._current = null;     // nombre de la animacion en curso
     this._pos = 0;            // posicion dentro de la secuencia de la animacion
+    this._accum = 0;          // acumulador de tiempo (ms)
+    this._playing = false;
     this._reflecting = false;
 
+    this._raf = null;
+    this._last = undefined;
+
     this._dirty = true;
+
+    this._tick = this._tick.bind(this);
 
     this._resize();
   }
@@ -62,6 +70,11 @@ class AnimatedSprite extends HTMLElement {
 
   connectedCallback() {
     if (this.src && !this._loadPromise && !this._ready) this.load().catch(() => {});
+    this._updateLoop();
+  }
+
+  disconnectedCallback() {
+    this._updateLoop(); // cancela el rAF (isConnected ya es false)
   }
 
   attributeChangedCallback(name, oldVal, value) {
@@ -149,6 +162,7 @@ class AnimatedSprite extends HTMLElement {
     this._setSheet(img);
   }
 
+  get isPlaying() { return this._playing; }
   get ready() { return this._ready; }
 
   // ============================================================== Metodos
@@ -190,9 +204,16 @@ class AnimatedSprite extends HTMLElement {
       console.warn(`<animated-sprite>: la animacion "${name}" no esta definida.`);
       return this;
     }
-    if (name === this._current && ignoreIfSame && !restart) return this;
+    if (name === this._current && ignoreIfSame && !restart) {
+      this._playing = true;      // por si estaba detenida con stop()
+      this._updateLoop();
+      return this;
+    }
     return this._select(name);
   }
+
+  /** Detiene el bucle y deja el frame actual. */
+  stop() { this._playing = false; this._updateLoop(); return this; }
 
   /** Reemplaza/agrega animaciones al descriptor. */
   setAnimations(defs = {}) {
@@ -247,18 +268,21 @@ class AnimatedSprite extends HTMLElement {
     catch (e) { console.warn('<animated-sprite>: el atributo "animations" no es JSON valido.', e); }
   }
 
-  _select(name) {
+  _select(name, playing = true) {
     const from = this._current;
     const changed = name !== from;
 
     this._current = name;
     this._pos = 0;
+    this._accum = 0;
+    this._playing = playing;
 
     if (changed) {
       this._reflecting = true;
       this.setAttribute('animation', name);
       this._reflecting = false;
     }
+    this._updateLoop();
     this._invalidate();
     if (changed) this._emit('animation-change', { from: from ?? null, to: name });
     return this;
@@ -269,6 +293,62 @@ class AnimatedSprite extends HTMLElement {
     return a ? { col: a._seq[this._pos], row: a.row } : null;
   }
 
+  _shouldRun() {
+    return this.isConnected && this._ready && this._playing && !document.hidden;
+  }
+
+  /** Arranca o cancela el rAF segun el estado actual. */
+  _updateLoop() {
+    if (this._shouldRun()) {
+      if (this._raf === null) {
+        this._last = undefined;
+        this._raf = requestAnimationFrame(this._tick);
+      }
+    } else if (this._raf !== null) {
+      cancelAnimationFrame(this._raf);
+      this._raf = null;
+    }
+  }
+
+  /** Bucle principal: avanza frames segun tiempo real (deltaTime). */
+  _tick(ts) {
+    this._raf = null;
+    if (!this._shouldRun()) return;
+
+    const delta = Math.min(ts - (this._last ?? ts), MAX_DELTA);
+    this._last = ts;
+
+    const anim = this._anims[this._current];
+    if (anim) {
+      this._accum += delta;
+      const frameDuration = 1000 / anim.fps;
+      while (this._accum >= frameDuration) {
+        this._accum -= frameDuration;
+        this._advanceFrame();
+      }
+    }
+
+    if (this._dirty) this._draw();
+    if (this._shouldRun() && this._raf === null) this._raf = requestAnimationFrame(this._tick);
+  }
+
+  _advanceFrame() {
+    const name = this._current;
+    const a = this._anims[name];
+    const last = a._seq.length - 1;
+
+    if (this._pos < last) {
+      this._pos++;
+      this._dirty = true;
+      this._emit('frame', { name, index: this._pos });
+    } else if (a.loop) {
+      this._pos = 0;
+      this._dirty = true;
+      this._emit('animation-loop', { name });
+      if (last > 0 && this._current === name) this._emit('frame', { name, index: 0 });
+    }
+  }
+
   _resize() {
     this._canvas.width = Math.round(this.cellWidth * this.scale);
     this._canvas.height = Math.round(this.cellHeight * this.scale);
@@ -276,10 +356,10 @@ class AnimatedSprite extends HTMLElement {
     this._invalidate();
   }
 
-  /** Marca para redibujar y dibuja si no hay bucle activo. */
+  /** Marca para redibujar; si el bucle no corre, dibuja de inmediato. */
   _invalidate() {
     this._dirty = true;
-    this._draw();
+    if (this._raf === null) this._draw();
   }
 
   _draw() {
