@@ -28,7 +28,7 @@ function range(from, to) {
 class AnimatedSprite extends HTMLElement {
   static get observedAttributes() {
     return ['src', 'cell-width', 'cell-height', 'columns', 'rows', 'scale',
-            'pixelated', 'animations'];
+            'pixelated', 'animation', 'animations'];
   }
 
   constructor() {
@@ -49,6 +49,9 @@ class AnimatedSprite extends HTMLElement {
 
     this._defs = {};          // descriptor tal como lo dio el usuario
     this._anims = {};         // descriptor normalizado (con secuencia de frames)
+    this._current = null;     // nombre de la animacion en curso
+    this._pos = 0;            // posicion dentro de la secuencia de la animacion
+    this._reflecting = false;
 
     this._dirty = true;
 
@@ -76,6 +79,9 @@ class AnimatedSprite extends HTMLElement {
         break;
       case 'columns': case 'rows':
         this._invalidate();
+        break;
+      case 'animation':
+        if (!this._reflecting && value && this._ready) this.play(value);
         break;
       case 'animations':
         this._parseAnimationsAttr(value);
@@ -124,6 +130,9 @@ class AnimatedSprite extends HTMLElement {
 
   get pixelated() { return this._bool('pixelated', true); }
   set pixelated(v) { this._setBool('pixelated', v, true); }
+
+  get animation() { return this._current; }
+  set animation(name) { this.play(name); }
 
   get animations() { return { ...this._defs }; }
   set animations(defs) { this._defs = {}; this.setAnimations(defs); }
@@ -175,10 +184,23 @@ class AnimatedSprite extends HTMLElement {
     return this._loadPromise;
   }
 
+  /** Reproduce la animacion `name`. options: { restart = false, ignoreIfSame = true } */
+  play(name, { restart = false, ignoreIfSame = true } = {}) {
+    if (!this._anims[name]) {
+      console.warn(`<animated-sprite>: la animacion "${name}" no esta definida.`);
+      return this;
+    }
+    if (name === this._current && ignoreIfSame && !restart) return this;
+    return this._select(name);
+  }
+
   /** Reemplaza/agrega animaciones al descriptor. */
   setAnimations(defs = {}) {
     this._defs = { ...this._defs, ...defs };
     this._anims = this._normalize(this._defs);
+    if (this._current && !this._anims[this._current]) this._current = null;
+    const a = this._anims[this._current];
+    if (a) this._pos = Math.min(this._pos, a._seq.length - 1);
     this._invalidate();
     return this;
   }
@@ -225,6 +247,28 @@ class AnimatedSprite extends HTMLElement {
     catch (e) { console.warn('<animated-sprite>: el atributo "animations" no es JSON valido.', e); }
   }
 
+  _select(name) {
+    const from = this._current;
+    const changed = name !== from;
+
+    this._current = name;
+    this._pos = 0;
+
+    if (changed) {
+      this._reflecting = true;
+      this.setAttribute('animation', name);
+      this._reflecting = false;
+    }
+    this._invalidate();
+    if (changed) this._emit('animation-change', { from: from ?? null, to: name });
+    return this;
+  }
+
+  _cell() {
+    const a = this._anims[this._current];
+    return a ? { col: a._seq[this._pos], row: a.row } : null;
+  }
+
   _resize() {
     this._canvas.width = Math.round(this.cellWidth * this.scale);
     this._canvas.height = Math.round(this.cellHeight * this.scale);
@@ -242,10 +286,11 @@ class AnimatedSprite extends HTMLElement {
     const { _ctx: ctx, _canvas: cv } = this;
     ctx.clearRect(0, 0, cv.width, cv.height);
     this._dirty = false;
-    if (!this._ready) return;
+    const cell = this._ready ? this._cell() : null;
+    if (!cell) return;
 
     ctx.imageSmoothingEnabled = !this.pixelated;
-    this._blit({ col: 0, row: 0 });
+    this._blit(cell);
   }
 
   /** drawImage de una celda de la grilla. */
