@@ -29,7 +29,7 @@ function range(from, to) {
 class AnimatedSprite extends HTMLElement {
   static get observedAttributes() {
     return ['src', 'cell-width', 'cell-height', 'columns', 'rows', 'scale',
-            'pixelated', 'flip', 'animation', 'animations'];
+            'pixelated', 'flip', 'animation', 'autoplay', 'paused', 'animations'];
   }
 
   constructor() {
@@ -42,6 +42,7 @@ class AnimatedSprite extends HTMLElement {
     this._canvas = root.querySelector('canvas');
     this._ctx = this._canvas.getContext('2d');
 
+    // --- Estado interno (los atributos son la fuente de verdad de la configuracion)
     this._sheet = null;
     this._ready = false;
     this._loadPromise = null;
@@ -56,14 +57,15 @@ class AnimatedSprite extends HTMLElement {
     this._playing = false;
     this._completed = false;  // animacion sin loop ya terminada
     this._fade = null;        // { cell, flip, start, dur } para transiciones
-    this._reflecting = false;
+    this._dirty = true;
 
     this._raf = null;
     this._last = undefined;
-
-    this._dirty = true;
+    this._destroyed = false;
+    this._reflecting = false;
 
     this._tick = this._tick.bind(this);
+    this._onVisibility = () => this._updateLoop();
 
     this._resize();
   }
@@ -71,11 +73,14 @@ class AnimatedSprite extends HTMLElement {
   // ======================================================== Ciclo de vida
 
   connectedCallback() {
+    if (this._destroyed) return;
+    document.addEventListener('visibilitychange', this._onVisibility);
     if (this.src && !this._loadPromise && !this._ready) this.load().catch(() => {});
     this._updateLoop();
   }
 
   disconnectedCallback() {
+    document.removeEventListener('visibilitychange', this._onVisibility);
     this._updateLoop(); // cancela el rAF (isConnected ya es false)
   }
 
@@ -97,6 +102,9 @@ class AnimatedSprite extends HTMLElement {
         break;
       case 'animation':
         if (!this._reflecting && value && this._ready) this.play(value);
+        break;
+      case 'paused':
+        this._updateLoop();
         break;
       case 'animations':
         this._parseAnimationsAttr(value);
@@ -152,6 +160,10 @@ class AnimatedSprite extends HTMLElement {
   set pixelated(v) { this._setBool('pixelated', v, true); }
   get flip() { return this._bool('flip', false); }
   set flip(v) { this._setBool('flip', v, false); }
+  get autoplay() { return this._bool('autoplay', true); }
+  set autoplay(v) { this._setBool('autoplay', v, true); }
+  get paused() { return this._bool('paused', false); }
+  set paused(v) { this._setBool('paused', v, false); }
 
   get animation() { return this._current; }
   set animation(name) { this.play(name); }
@@ -174,7 +186,7 @@ class AnimatedSprite extends HTMLElement {
   get currentAnimation() { return this._current; }
   /** Posicion del frame dentro de la secuencia de la animacion (incluye `hold`). */
   get currentFrame() { return this._pos; }
-  get isPlaying() { return this._playing && !this._completed; }
+  get isPlaying() { return this._playing && !this.paused && !this._completed; }
   get ready() { return this._ready; }
 
   // ============================================================== Metodos
@@ -194,7 +206,7 @@ class AnimatedSprite extends HTMLElement {
     this._loadPromise = new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        if (token === this._loadToken) this._setSheet(img);
+        if (token === this._loadToken && !this._destroyed) this._setSheet(img);
         resolve();
       };
       img.onerror = () => {
@@ -221,11 +233,20 @@ class AnimatedSprite extends HTMLElement {
       this._updateLoop();
       return this;
     }
-    return this._select(name);
+    return this._select(name, true);
   }
 
   /** Detiene el bucle y deja el frame actual. */
   stop() { this._playing = false; this._updateLoop(); return this; }
+  /** Pausa el bucle conservando el frame (equivale al atributo `paused`). */
+  pause() { this.paused = true; return this; }
+  /** Reanuda el bucle. */
+  resume() {
+    if (this._current) this._playing = true;
+    this.paused = false;
+    this._updateLoop();
+    return this;
+  }
 
   /** Fija manualmente un frame de la animacion actual (depuracion). */
   setFrame(index) {
@@ -244,6 +265,7 @@ class AnimatedSprite extends HTMLElement {
     if (this._current && !this._anims[this._current]) this._current = null;
     const a = this._anims[this._current];
     if (a) this._pos = Math.min(this._pos, a._seq.length - 1);
+    this._applyDeclared();
     this._invalidate();
     return this;
   }
@@ -258,6 +280,20 @@ class AnimatedSprite extends HTMLElement {
 
   toDataURL() { return this._canvas.toDataURL('image/png'); }
 
+  /** Detiene el bucle, libera listeners y recursos. El componente queda inutilizable. */
+  destroy() {
+    this._destroyed = true;
+    this._loadToken++;
+    this._loadPromise = null;
+    this._playing = false;
+    this._fade = null;
+    document.removeEventListener('visibilitychange', this._onVisibility);
+    this._updateLoop();
+    this._sheet = null;
+    this._ready = false;
+    this._ctx.clearRect(0, 0, this._canvas.width, this._canvas.height);
+  }
+
   // ============================================================ Internos
 
   _emit(name, detail = {}) {
@@ -270,7 +306,10 @@ class AnimatedSprite extends HTMLElement {
   _setSheet(img) {
     this._sheet = img;
     this._ready = true;
-    this._emit('sprite-load');
+    this._resize();
+    this._emit('sprite-load');   // primero "listo"; despues la animacion declarada
+    this._applyDeclared();
+    this._updateLoop();
     this._invalidate();
   }
 
@@ -304,12 +343,19 @@ class AnimatedSprite extends HTMLElement {
     catch (e) { console.warn('<animated-sprite>: el atributo "animations" no es JSON valido.', e); }
   }
 
-  _select(name, playing = true) {
+  /** Aplica la animacion declarada por atributo cuando ya hay sheet y descriptor. */
+  _applyDeclared() {
+    if (!this._ready || this._current) return;
+    const name = this.getAttribute('animation');
+    if (name && this._anims[name]) this._select(name, this.autoplay);
+  }
+
+  _select(name, playing) {
     const def = this._anims[name];
     const from = this._current;
     const changed = name !== from;
 
-    this._fade = (changed && def.transition > 0 && from && this._ready)
+    this._fade = (changed && def.transition > 0 && from && this._ready && !this.paused)
       ? { cell: this._cell(), flip: this.flip, start: performance.now(), dur: def.transition }
       : null;
 
@@ -336,7 +382,8 @@ class AnimatedSprite extends HTMLElement {
   }
 
   _shouldRun() {
-    return this.isConnected && this._ready && this._playing && !document.hidden;
+    return this.isConnected && !this._destroyed && this._ready && this._playing
+      && !this.paused && !document.hidden;
   }
 
   /** Arranca o cancela el rAF segun el estado actual. */
