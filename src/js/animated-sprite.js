@@ -55,6 +55,7 @@ class AnimatedSprite extends HTMLElement {
     this._accum = 0;          // acumulador de tiempo (ms)
     this._playing = false;
     this._completed = false;  // animacion sin loop ya terminada
+    this._fade = null;        // { cell, flip, start, dur } para transiciones
     this._reflecting = false;
 
     this._raf = null;
@@ -264,6 +265,7 @@ class AnimatedSprite extends HTMLElement {
         fps: d.fps > 0 ? d.fps : DEFAULT_FPS,
         loop,
         hold,
+        transition: Math.max(0, d.transition || 0),
         _seq: seq,
       };
     }
@@ -277,8 +279,13 @@ class AnimatedSprite extends HTMLElement {
   }
 
   _select(name, playing = true) {
+    const def = this._anims[name];
     const from = this._current;
     const changed = name !== from;
+
+    this._fade = (changed && def.transition > 0 && from && this._ready)
+      ? { cell: this._cell(), flip: this.flip, start: performance.now(), dur: def.transition }
+      : null;
 
     this._current = name;
     this._pos = 0;
@@ -316,6 +323,7 @@ class AnimatedSprite extends HTMLElement {
     } else if (this._raf !== null) {
       cancelAnimationFrame(this._raf);
       this._raf = null;
+      this._fade = null; // una transicion congelada no tiene sentido al reanudar
     }
   }
 
@@ -338,7 +346,7 @@ class AnimatedSprite extends HTMLElement {
       }
     }
 
-    if (this._dirty) this._draw();
+    if (this._dirty || this._fade) this._draw(ts);
     if (this._shouldRun() && this._raf === null) this._raf = requestAnimationFrame(this._tick);
   }
 
@@ -375,7 +383,7 @@ class AnimatedSprite extends HTMLElement {
     if (this._raf === null) this._draw();
   }
 
-  _draw() {
+  _draw(now = performance.now()) {
     const { _ctx: ctx, _canvas: cv } = this;
     ctx.clearRect(0, 0, cv.width, cv.height);
     this._dirty = false;
@@ -383,14 +391,22 @@ class AnimatedSprite extends HTMLElement {
     if (!cell) return;
 
     ctx.imageSmoothingEnabled = !this.pixelated;
-    this._blit(cell, this.flip);
+    this._blit(cell, 1, this.flip);
+
+    // Transicion: ultimo frame anterior con alpha decreciente.
+    if (this._fade) {
+      const t = (now - this._fade.start) / this._fade.dur;
+      if (t >= 1) this._fade = null;
+      else this._blit(this._fade.cell, 1 - t, this._fade.flip);
+    }
   }
 
-  /** drawImage de una celda de la grilla, con espejado opcional. */
-  _blit({ col, row }, flip) {
+  /** drawImage de una celda de la grilla, con alpha y espejado opcionales. */
+  _blit({ col, row }, alpha, flip) {
     const { _ctx: ctx, _canvas: cv } = this;
     const sw = this.cellWidth, sh = this.cellHeight;
     ctx.save();
+    ctx.globalAlpha = alpha;
     ctx.translate(flip ? cv.width : 0, 0);
     ctx.scale(flip ? -1 : 1, 1);
     ctx.drawImage(this._sheet, col * sw, row * sh, sw, sh, 0, 0, cv.width, cv.height);
