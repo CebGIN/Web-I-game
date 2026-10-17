@@ -11,9 +11,12 @@ const MAX_DELTA = 100; // ms. Limita saltos de tiempo (p. ej. al volver de otra 
 const STYLE = /* css */ `
   :host { display: inline-block; line-height: 0; }
   :host([hidden]) { display: none; }
+  .stage { background: var(--sprite-background, transparent); }
   .canvas {
     display: block;
-    image-rendering: pixelated;
+    width: var(--sprite-width, auto);
+    height: var(--sprite-height, auto);
+    image-rendering: var(--sprite-image-rendering, pixelated);
   }
   .canvas.smooth { image-rendering: auto; }
 `;
@@ -38,7 +41,7 @@ class AnimatedSprite extends HTMLElement {
     // --- Shadow DOM: <div class="stage"><canvas class="canvas"></canvas></div>
     const root = this.attachShadow({ mode: 'open' });
     root.innerHTML = `<style>${STYLE}</style>
-      <div class="stage"><canvas class="canvas"></canvas></div>`;
+      <div class="stage" part="stage"><canvas class="canvas" part="canvas"></canvas></div>`;
     this._canvas = root.querySelector('canvas');
     this._ctx = this._canvas.getContext('2d');
 
