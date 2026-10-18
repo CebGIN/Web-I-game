@@ -1,8 +1,32 @@
 /**
  * <animated-sprite> — Web Component de sprite animado en Canvas.
  *
- * Dibuja fotogramas de un sprite sheet (grilla uniforme) en un <canvas>
- * dentro de su Shadow DOM.
+ * Dibuja fotogramas de un sprite sheet (grilla uniforme) en un <canvas> dentro
+ * de su Shadow DOM. Reproduce animaciones nombradas, con transiciones, flip,
+ * escalado pixelado y eventos. Es agnostico al juego: no conoce teclado,
+ * fisica ni escenario.
+ *
+ * HTML:
+ *   <animated-sprite src="./sprites/player.png" cell-width="32"
+ *     cell-height="32" columns="6" rows="3" scale="3" pixelated></animated-sprite>
+ *
+ * JS:
+ *   await sprite.load();
+ *   sprite.animations = { idle: { row:0, from:0, to:3, fps:6 }, ... };
+ *   sprite.play('idle');
+ *
+ * Atributos:   src, cell-width, cell-height, columns, rows, scale, pixelated,
+ *              flip, animation, autoplay, paused, animations (JSON)
+ * Propiedades: sheet, frameSize, grid, animations, currentAnimation,
+ *              currentFrame, isPlaying, ready
+ * Metodos:     load(), play(name, opts), stop(), pause(), resume(),
+ *              setFrame(i), setAnimations(defs), setFlip(v), setPosition(x,y),
+ *              toDataURL(), destroy()
+ * Eventos:     sprite-load, sprite-error, animation-change, frame,
+ *              animation-loop, animation-complete
+ * Tema:        variables CSS --sprite-image-rendering, --sprite-background,
+ *              --sprite-width, --sprite-height;
+ *              Partes: ::part(stage), ::part(canvas)
  */
 
 const DEFAULT_FPS = 12;
