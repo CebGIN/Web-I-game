@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demo — animated-sprite</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main class="demo">
+    <h1>animated-sprite</h1>
+
+    <div class="viewport" role="img" aria-label="Zorro pixel-art corriendo y saltando entre plataformas">
+      <div class="world">
+        <animated-sprite
+          id="player"
+          src="./assets/sprites/player.png"
+          cell-width="32"
+          cell-height="32"
+          columns="6"
+          rows="3"
+          scale="3"
+          pixelated
+          animation="idle"
+        ></animated-sprite>
+      </div>
+    </div>
+
+    <p class="hud">
+      <span><kbd>←</kbd> <kbd>→</kbd> caminar</span>
+      <span><kbd>↑</kbd> <kbd>Espacio</kbd> saltar</span>
+      <span id="status" aria-live="off">animación: idle</span>
+    </p>
+  </main>
+
+  <script type="module" src="./js/animated-sprite.js"></script>
+  <script type="module" src="./js/script.js"></script>
+</body>
+</html>
