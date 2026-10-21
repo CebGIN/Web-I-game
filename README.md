@@ -1,6 +1,6 @@
 # Asignación 2 — `<animated-sprite>`
 
-Web Component vanilla que dibuja un **sprite animado en Canvas** a partir de un *sprite sheet*, más una **demo de plataformas** que lo mueve con las flechas del teclado.
+Web Component vanilla que dibuja un **sprite animado en Canvas** a partir de un *sprite sheet*, más una **demo simple** que lo mueve con las flechas del teclado.
 
 | | |
 |---|---|
@@ -28,7 +28,7 @@ El componente es **infraestructura reutilizable y agnóstica**; la demo es un si
 ```
 src/js/animated-sprite.js   Web Component: carga, recorte (drawImage), animaciones,
                             transiciones, flip, escala pixelada, eventos.
-src/js/script.js            Demo: teclado, gravedad, colisiones AABB, cámara.
+src/js/script.js            Demo: teclado, gravedad, salto, cámara.
                             Solo le dice al componente QUÉ animación y DÓNDE.
 ```
 
@@ -96,7 +96,7 @@ Referencia detallada: [`docs/animated-sprite.md`](docs/animated-sprite.md).
 - **Animación por `deltaTime`.** Un acumulador avanza frames cada `1000/fps` ms, independiente de los Hz del monitor. El bucle se cancela con la pestaña oculta, en pausa o al desconectarse (RNF-02, RNF-06).
 - **`hold` como secuencia.** Los frames repetidos se expanden al normalizar el descriptor, así `frame`, `animation-complete` y `currentFrame` quedan consistentes.
 - **Crossfade simple.** Frame nuevo + frame anterior con `globalAlpha` decreciente; con `transition: 0` es corte seco.
-- **Física con colisión por barrido en Y.** La demo comprueba si el personaje venía *por encima* de la plataforma, así no la atraviesa aunque caiga rápido. Incluye *coyote time* (80 ms) y *jump buffer* (100 ms) para un salto más permisivo.
+- **Física mínima.** La demo se limita a caminar y saltar con gravedad sobre un suelo plano; sin plataformas, pozos ni colisiones. La cámara sigue al personaje con suavizado y respeta los límites del mundo.
 
 ## Estado de los requisitos
 
