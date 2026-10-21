@@ -78,11 +78,6 @@ animated-sprite {
   top: 0;
   z-index: 2; /* siempre por delante del suelo */
   will-change: transform;
-  /* Tematizacion desde afuera (ver docs/animated-sprite.md §Tematizacion) */
-  --sprite-background: transparent;
-}
-animated-sprite::part(canvas) {
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.25));
 }
 
 /* --------------------------------------------------------------- HUD */

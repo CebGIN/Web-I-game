@@ -9,7 +9,7 @@ import './animated-sprite.js';
 // ------------------------------------------------------------ Parametros
 const GRAVITY = 2000;     // px/s²
 const JUMP_SPEED = 700;   // px/s
-const MOVE_SPEED = 220;   // px/s
+const MOVE_SPEED = 380;   // px/s
 const MAX_FALL = 1200;    // px/s
 const CAMERA_LERP = 8;    // suavidad de la camara (mayor = mas rapida)
 const GROUND_H = 60;      // debe coincidir con .ground en styles.css
@@ -53,7 +53,7 @@ function update(dt) {
   // Horizontal
   const dir = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
   player.vx = dir * MOVE_SPEED;
-  if (dir !== 0) sprite.setFlip(dir < 0);
+  if (dir !== 0) sprite.flip = dir < 0;
 
   // Salto (solo desde el suelo)
   if (onGround && (keys.has('ArrowUp') || keys.has('Space'))) {
@@ -76,7 +76,8 @@ function update(dt) {
 
   // Le dice al componente QUE animacion y DONDE (nada mas).
   sprite.play(pickAnimation());
-  sprite.setPosition(Math.round(player.x - HITBOX.offX), Math.round(player.y - HITBOX.offY));
+  sprite.style.transform =
+    `translate(${Math.round(player.x - HITBOX.offX)}px, ${Math.round(player.y - HITBOX.offY)}px)`;
 }
 
 function updateCamera(dt) {
@@ -90,12 +91,12 @@ function updateCamera(dt) {
 }
 
 // ------------------------------------------------------------- Arranque
-sprite.setAnimations({
+sprite.animations = {
   idle: { row: 0, from: 0, to: 3, fps: 6, loop: true },
-  run:  { row: 1, from: 0, to: 5, fps: 12, loop: true, transition: 80 },
-  jump: { row: 2, from: 0, to: 1, fps: 8, loop: false, hold: 1 },
+  run:  { row: 1, from: 0, to: 5, fps: 12, loop: true },
+  jump: { row: 2, from: 0, to: 1, fps: 8, loop: false },
   fall: { row: 2, from: 2, to: 2, fps: 1, loop: true },
-});
+};
 
 sprite.addEventListener('animation-change', (e) => {
   status.textContent = `animación: ${e.detail.to}`;
