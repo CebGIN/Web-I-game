@@ -5,7 +5,6 @@ Web Component vanilla que dibuja un **sprite animado en Canvas** a partir de un 
 | | |
 |---|---|
 | **Curso** | Web I |
-| **Integrantes** | _[COMPLETAR: nombre 1]_, _[COMPLETAR: nombre 2]_, _[COMPLETAR: nombre 3]_ |
 | **Entrega** | Miércoles 21/10/2026 |
 | **Stack** | HTML5, CSS3, JavaScript ES6+ · Canvas 2D + Custom Elements + Shadow DOM |
 | **Restricciones** | Sin frameworks, sin dependencias, sin build |
