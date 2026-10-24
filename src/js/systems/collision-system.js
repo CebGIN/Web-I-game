@@ -1,0 +1,104 @@
+import { System } from '../engine/scheduler.js';
+import { emit } from '../engine/events.js';
+import { overlapX, overlapY, touches } from '../engine/math/aabb.js';
+
+const PASSES = 2;
+
+/**
+ * Sólido vs sólido: resolución por el eje de menor penetración (MTV), `blocked`/`onFloor` y
+ * collision-enter/exit. Trigger vs sólido: contactos con trigger-enter/exit. Trigger vs trigger: ignorado.
+ * Broadphase O(n²) (suficiente para ~20 cuerpos); el orden es estable (orden DOM).
+ */
+export class CollisionSystem extends System {
+  static name = 'collision';
+  stage = 'fixedUpdate';
+  order = 20;
+
+  constructor() {
+    super();
+    this._solids = []; this._triggers = [];
+    this._sPrev = new Map(); this._sNext = new Map();
+    this._tPrev = new Map(); this._tNext = new Map();
+    this._uid = 1;
+  }
+
+  fixedUpdate(world) {
+    const solids = this._solids, triggers = this._triggers;
+    solids.length = 0; triggers.length = 0;
+    for (const e of world.activeEntities) {
+      for (const c of e.components) {
+        if (!c.bodyType || !c.participates) continue;
+        if (c._uid === undefined) c._uid = this._uid++;
+        (c.bodyType === 'trigger' ? triggers : solids).push(c);
+      }
+    }
+
+    for (let pass = 0; pass < PASSES; pass++) {
+      for (let i = 0; i < solids.length; i++) {
+        for (let j = i + 1; j < solids.length; j++) {
+          const a = solids[i], b = solids[j];
+          if ((!a.movable && !b.movable) || a.entity === b.entity || !a.collidesWith(b)) continue;
+          this._resolve(a, b);
+        }
+      }
+    }
+
+    // contactos sólido ↔ sólido (solo si alguno es móvil)
+    const sNext = this._sNext;
+    for (let i = 0; i < solids.length; i++) {
+      for (let j = i + 1; j < solids.length; j++) {
+        const a = solids[i], b = solids[j];
+        if ((!a.movable && !b.movable) || a.entity === b.entity || !a.collidesWith(b)) continue;
+        if (!touches(a.aabb, b.aabb)) continue;
+        const key = a._uid < b._uid ? a._uid * 1048576 + b._uid : b._uid * 1048576 + a._uid;
+        sNext.set(key, this._sPrev.get(key) ?? { a, b });
+      }
+    }
+    for (const [k, r] of sNext) if (!this._sPrev.has(k)) this._fireSolid('collision-enter', r.a, r.b);
+    for (const [k, r] of this._sPrev) if (!sNext.has(k)) this._fireSolid('collision-exit', r.a, r.b);
+    [this._sPrev, this._sNext] = [sNext, this._sPrev]; this._sNext.clear();
+
+    // triggers ↔ sólidos (solapamiento estricto)
+    const tNext = this._tNext;
+    for (const t of triggers) {
+      for (const s of solids) {
+        if (t.entity === s.entity || !t.collidesWith(s)) continue;
+        const A = t.aabb, B = s.aabb;
+        if (overlapX(A, B) <= 0 || overlapY(A, B) <= 0) continue;
+        const key = t._uid * 1048576 + s._uid;
+        tNext.set(key, this._tPrev.get(key) ?? { t, s });
+      }
+    }
+    for (const [k, r] of tNext) if (!this._tPrev.has(k)) this._fireTrigger('trigger-enter', r.t, r.s);
+    for (const [k, r] of this._tPrev) if (!tNext.has(k)) this._fireTrigger('trigger-exit', r.t, r.s);
+    [this._tPrev, this._tNext] = [tNext, this._tPrev]; this._tNext.clear();
+  }
+
+  _resolve(a, b) {
+    const A = a.aabb, B = b.aabb;
+    const ox = overlapX(A, B), oy = overlapY(A, B);
+    if (ox <= 0 || oy <= 0) return;
+    const both = a.movable && b.movable;
+    if (ox < oy) {
+      const dir = A.x + A.w / 2 < B.x + B.w / 2 ? -1 : 1;     // sentido en que se empuja `a`
+      if (a.movable) { a.entity.x += dir * ox * (both ? 0.5 : 1); this._stop(a, 'x'); }
+      if (b.movable) { b.entity.x -= dir * ox * (both ? 0.5 : 1); this._stop(b, 'x'); }
+    } else {
+      const dir = A.y + A.h / 2 < B.y + B.h / 2 ? -1 : 1;
+      if (a.movable) { a.entity.y += dir * oy * (both ? 0.5 : 1); this._stop(a, 'y'); if (dir < 0) a.onFloor = true; }
+      if (b.movable) { b.entity.y -= dir * oy * (both ? 0.5 : 1); this._stop(b, 'y'); if (dir > 0) b.onFloor = true; }
+    }
+  }
+
+  _stop(body, axis) { body.velocity[axis] = 0; body._knock[axis] = 0; body.blocked[axis] = true; }
+
+  _fireSolid(name, a, b) {
+    if (a.isConnected) emit(a, name, { body: a, entity: a.entity, other: b.entity, otherBody: b });
+    if (b.isConnected) emit(b, name, { body: b, entity: b.entity, other: a.entity, otherBody: a });
+  }
+
+  _fireTrigger(name, t, s) {
+    if (name === 'trigger-enter') t.contacts.add(s); else t.contacts.delete(s);
+    if (t.isConnected) emit(t, name, { trigger: t, entity: t.entity, other: s.entity, otherBody: s });
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "format": "game-scene",
+  "version": 2,
+  "id": "arena",
+  "world": {
+    "width": 1280,
+    "height": 720,
+    "gravity": 0,
+    "fixed-hz": 60
+  },
+  "objects": [
+    { "name": "player", "use": "../objects/player.json", "x": 160, "y": 346 },
+    { "name": "boss", "use": "../objects/boss.json", "x": 960, "y": 330 },
+    { "name": "coin-1", "use": "../objects/coin.json", "x": 300, "y": 150 },
+    { "name": "coin-2", "use": "../objects/coin.json", "x": 560, "y": 120 },
+    { "name": "coin-3", "use": "../objects/coin.json", "x": 560, "y": 560 },
+    { "name": "coin-4", "use": "../objects/coin.json", "x": 340, "y": 540 },
+    { "name": "coin-5", "use": "../objects/coin.json", "x": 1100, "y": 120 },
+    { "name": "wall-north", "use": "../objects/wall-h.json", "x": 0, "y": 0 },
+    { "name": "wall-south", "use": "../objects/wall-h.json", "x": 0, "y": 688 },
+    { "name": "wall-west", "use": "../objects/wall-v.json", "x": 0, "y": 0 },
+    { "name": "wall-east", "use": "../objects/wall-v.json", "x": 1248, "y": 0 },
+    { "name": "pillar-nw", "use": "../objects/pillar.json", "x": 420, "y": 210 },
+    { "name": "pillar-ne", "use": "../objects/pillar.json", "x": 800, "y": 210 },
+    { "name": "pillar-sw", "use": "../objects/pillar.json", "x": 420, "y": 454 },
+    { "name": "pillar-se", "use": "../objects/pillar.json", "x": 800, "y": 454 }
+  ]
+}

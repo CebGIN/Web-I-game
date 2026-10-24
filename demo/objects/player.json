@@ -1,0 +1,45 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "body": {
+      "type": "game-character-body",
+      "width": 24,
+      "height": 28,
+      "layer": "player",
+      "mask": "world,enemy"
+    },
+    "sprite": {
+      "type": "animated-sprite",
+      "use": "../components/player.json",
+      "scale": 2,
+      "animation": "idle-down",
+      "offset-x": -20,
+      "offset-y": -30
+    },
+    "attack": {
+      "type": "game-attack",
+      "width": 30,
+      "height": 26,
+      "reach": 24,
+      "damage": 1,
+      "cooldown": 350,
+      "duration": 120,
+      "knockback": 0,
+      "layer": "player-attack",
+      "mask": "enemy"
+    },
+    "health": {
+      "type": "game-health",
+      "max": 5,
+      "invulnerability": 900
+    },
+    "state": {
+      "type": "game-animation-state"
+    },
+    "controller": {
+      "type": "game-player-controller",
+      "speed": 220
+    }
+  }
+}

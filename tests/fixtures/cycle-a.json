@@ -1,0 +1,5 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "use": "./cycle-b.json"
+}

@@ -1,0 +1,8 @@
+{
+  "format": "game-scene",
+  "version": 2,
+  "id": "minimal",
+  "objects": [
+    { "name": "marker", "x": 10, "y": 20 }
+  ]
+}

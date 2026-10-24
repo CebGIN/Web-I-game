@@ -1,122 +1,118 @@
-# `<animated-sprite>` — Documentación de la API
+# `<animated-sprite>` — API
 
-Web Component vanilla que dibuja fotogramas de un *sprite sheet* en un `<canvas>` dentro de su Shadow DOM. Es **agnóstico al juego**: no conoce teclado, física ni escenario.
+Componente visual del engine y continuación de la A2. Dibuja celdas de un sprite sheet
+en un `<canvas>` dentro de su Shadow DOM. No conoce teclado, física ni escenario.
 
-## Inclusión
-
-```html
-<script type="module" src="./js/animated-sprite.js"></script>
-```
-
-El módulo se **auto-registra** (`customElements.define('animated-sprite', …)`). Hay que servirlo por **HTTP** (los `import` no funcionan desde `file://`).
-
-## Uso rápido
+## Uso standalone
 
 ```html
-<animated-sprite src="./assets/sprites/player.png"
+<animated-sprite id="player" src="./assets/sprites/player.png"
   cell-width="32" cell-height="32" scale="3"></animated-sprite>
 ```
 
 ```js
 const sprite = document.querySelector('#player');
-
 sprite.animations = {
   idle: { row: 0, from: 0, to: 3, fps: 6 },
-  run:  { row: 1, from: 0, to: 5, fps: 12 },
   jump: { row: 2, from: 0, to: 1, fps: 8, loop: false },
-  fall: { row: 2, from: 2, to: 2, fps: 1 },
 };
-
 await sprite.load();
-sprite.play('run');
-sprite.flip = true;                            // espejar horizontalmente
-sprite.style.transform = 'translate(240px, 300px)';
+sprite.play('idle');
+sprite.flip = true;
 ```
 
-> `load()` es idempotente: si el elemento tiene `src` y ya se está cargando, devuelve la misma promesa. `play()` se puede llamar antes de que termine la carga; la animación empieza cuando la imagen está lista.
+`play()` puede llamarse antes de que termine la carga. Una animación con `loop: false`
+queda en su último frame; volver a llamar `play()` con el mismo nombre no la reinicia.
+Para repetirla: `play(name, { restart: true })`.
+
+## Uso con `use`
+
+```html
+<animated-sprite use="../components/player.json" scale="2"></animated-sprite>
+```
+
+El fragmento `game-component` puede contener `src`, `cell-width`, `cell-height` y
+`animations`:
+
+```json
+{
+  "format": "game-component",
+  "version": 1,
+  "type": "animated-sprite",
+  "src": "../assets/sprites/player.png",
+  "cell-width": 32,
+  "cell-height": 32,
+  "animations": {
+    "idle": { "row": 0, "from": 0, "to": 3, "fps": 6 }
+  }
+}
+```
+
+Los atributos locales pisan los del fragmento. `animations` se aplica antes de cargar la
+imagen.
 
 ## Atributos
 
-| Atributo | Tipo | Descripción | Defecto |
+| Atributo | Tipo | Defecto | Descripción |
 |---|---|---|---|
-| `src` | string | URL del sprite sheet. | — |
-| `cell-width` | number | Ancho de cada celda (px). | `32` |
-| `cell-height` | number | Alto de cada celda (px). | `32` |
-| `scale` | number | Factor de escala (1 = original). | `1` |
-| `flip` | boolean | Espeja horizontalmente. | `false` |
+| `src` | string | — | URL del sprite sheet. |
+| `cell-width` | number | `32` | Ancho de celda. |
+| `cell-height` | number | `32` | Alto de celda. |
+| `scale` | number | `1` | Escala del canvas. |
+| `flip` | boolean | `false` | Espeja horizontalmente. |
+| `pixelated` | boolean | `true` | Desactiva el suavizado. |
+| `offset-x` | number | `0` | Desplazamiento visual horizontal. |
+| `offset-y` | number | `0` | Desplazamiento visual vertical. |
+| `animation` | string | — | Animación inicial. |
+| `autoplay` | boolean | `true` | Arranca al cargar. |
+| `paused` | boolean | `false` | Detiene el avance de frames. |
 
-Cambiar `src` vuelve a cargar la imagen. Cambiar `cell-width`, `cell-height` o `scale` redimensiona el canvas.
+## Datos
 
-## Propiedades
+`animations` es una propiedad, no un atributo:
 
-| Propiedad | Tipo | Descripción |
-|---|---|---|
-| `animations` | `Record<string, AnimationDef>` (solo escritura) | Define las animaciones. Asignarlo **reemplaza** el descriptor anterior y reinicia la animación actual. |
-| `animation` | `string \| null` (solo lectura) | Nombre de la animación en curso. |
+```js
+sprite.animations = { idle: { row, from, to, fps, loop, hold } };
+```
 
-También existen `src`, `cellWidth`, `cellHeight`, `scale` y `flip` como propiedades de lectura/escritura que reflejan los atributos.
-
-## Descriptor de animaciones
-
-Grilla **uniforme**: cada animación ocupa una fila y un rango de columnas.
-
-| Campo | Tipo | Oblig. | Descripción |
+| Campo | Obligatorio | Defecto | Descripción |
 |---|---|---|---|
-| `row` | number | sí | Fila (0-based). |
-| `from` | number | sí | Columna inicial (inclusive). |
-| `to` | number | no | Columna final (inclusive). Por defecto, igual a `from`. |
-| `fps` | number | no | Fotogramas por segundo (defecto `12`). |
-| `loop` | boolean | no | Se repite (defecto `true`). Sin loop se queda en el último frame. |
+| `row` | sí | — | Fila de la grilla. |
+| `from` | sí | — | Columna inicial. |
+| `to` | no | `from` | Columna final. |
+| `fps` | no | `12` | Fotogramas por segundo. |
+| `loop` | no | `true` | Repite o se detiene al final. |
+| `hold` | no | `0` | ms que sostiene el último frame antes de `animation-complete`. |
 
-Un descriptor inválido (sin `row` o `from`) se ignora con un `console.warn`.
+## Propiedades y métodos
 
-## Métodos
+```js
+sprite.animation        // nombre actual
+sprite.currentFrame
+sprite.isPlaying
+sprite.flip
+sprite.play(name, { restart = false, ignoreIfSame = true })
+sprite.stop()
+sprite.pause()
+sprite.resume()
+sprite.setFrame(index)
+sprite.toDataURL()
+await sprite.load()
+```
 
-| Método | Descripción |
-|---|---|
-| `load()` → `Promise<void>` | Carga el sprite sheet desde `src`. Rechaza si falta `src` o falla la imagen. |
-| `play(name)` | Reproduce `name`. Si ya es la actual, no hace nada. Devuelve el componente. |
-
-`play()` no mueve ni posiciona el componente: eso lo decide quien lo usa (por ejemplo con `style.transform`).
+`pause()` cancela el `rAF` interno y conserva el frame dibujado; `resume()` lo reanuda.
+El `RenderSystem` pausa/reanuda los sprites cuando el mundo cambia de pausa.
 
 ## Eventos
 
-Todos con `bubbles: true` y `composed: true` (atraviesan el Shadow DOM).
+| Evento | `detail` |
+|---|---|
+| `sprite-load` | `{}` |
+| `sprite-error` | `{ error }` |
+| `animation-change` | `{ from, to }` |
+| `frame` | `{ name, frame }` |
+| `animation-loop` | `{ name }` |
+| `animation-complete` | `{ name }` |
 
-| Evento | `detail` | Cuándo |
-|---|---|---|
-| `animation-change` | `{ from, to }` | Cambió la animación (`from` es `null` la primera vez). |
-
-```js
-sprite.addEventListener('animation-change', (e) => {
-  console.log(`${e.detail.from} → ${e.detail.to}`);
-});
-```
-
-## Bucle de animación
-
-- El bucle usa `requestAnimationFrame` y avanza por **tiempo real**: acumula `deltaTime` y avanza un frame cada `1000 / fps` ms, así la velocidad no depende de los Hz del monitor. El `deltaTime` se limita a 100 ms para evitar saltos tras una pausa larga.
-- El bucle **solo corre** si el componente está conectado al DOM y la imagen terminó de cargar.
-- Al desconectarse, el `requestAnimationFrame` se cancela; al reconectarse se reanuda.
-
-## Espejado y escalado
-
-- El canvas mide `cellWidth × scale` por `cellHeight × scale` píxeles reales.
-- `flip` espeja con `ctx.translate` + `ctx.scale(-1, 1)` antes de `drawImage`. El sprite sheet debe dibujarse **mirando a la derecha**.
-- El dibujo usa `imageSmoothingEnabled = false` e `image-rendering: pixelated`. Usá **escala entera** (2, 3, …) para máxima nitidez.
-
-## Estructura interna (Shadow DOM, `mode: 'open'`)
-
-```html
-<div class="stage">
-  <canvas class="canvas"></canvas>
-</div>
-```
-
-## Cómo hacer tu propio sprite sheet
-
-1. Grilla uniforme de celdas del mismo tamaño (la demo usa 32×32, 6 columnas × 3 filas = 192×96 px).
-2. Una animación por fila; dibujá mirando a la **derecha**.
-3. PNG con transparencia. Si algo se ve "cortado", revisá que `cell-width`/`cell-height` coincidan con la grilla real.
-
-El sprite de la demo se genera con `python3 tools/make_sprite.py` (requiere Pillow); podés editar ese script o reemplazar `player.png` por tu propio arte.
+`sprite-load`, `sprite-error` y `animation-change` son eventos DOM; `frame` y
+`animation-loop` se emiten sin burbujeo para evitar tráfico en el mundo.

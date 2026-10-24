@@ -1,0 +1,39 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "body": {
+      "type": "game-rigid-body",
+      "width": 12,
+      "height": 12,
+      "layer": "projectile",
+      "mask": "world",
+      "gravity-scale": 0,
+      "max-speed": 600
+    },
+    "sprite": {
+      "type": "animated-sprite",
+      "use": "../components/projectile.json",
+      "scale": 2,
+      "animation": "fly",
+      "offset-x": -10,
+      "offset-y": -10
+    },
+    "attack": {
+      "type": "game-attack",
+      "width": 14,
+      "height": 14,
+      "reach": 0,
+      "damage": 1,
+      "cooldown": 0,
+      "duration": 0,
+      "knockback": 220,
+      "layer": "enemy-projectile",
+      "mask": "player"
+    },
+    "life": {
+      "type": "game-projectile",
+      "ttl": 4000
+    }
+  }
+}
