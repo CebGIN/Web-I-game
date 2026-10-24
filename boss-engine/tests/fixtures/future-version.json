@@ -1,0 +1,7 @@
+{
+  "format": "game-scene",
+  "version": 99,
+  "root": {
+    "type": "game-world"
+  }
+}

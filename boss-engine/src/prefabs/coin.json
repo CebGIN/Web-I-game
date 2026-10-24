@@ -1,0 +1,36 @@
+{
+  "format": "game-scene",
+  "version": 1,
+  "id": "coin",
+  "resources": [
+    "../resources/sprites/coin.json"
+  ],
+  "root": {
+    "type": "game-object",
+    "attrs": {
+      "x": 0,
+      "y": 0
+    },
+    "components": [
+      {
+        "type": "game-pickup",
+        "attrs": {
+          "width": 20,
+          "height": 20,
+          "value": 1,
+          "kind": "score"
+        }
+      },
+      {
+        "type": "animated-sprite",
+        "attrs": {
+          "scale": 2,
+          "animation": "spin",
+          "offset-x": -6,
+          "offset-y": -6
+        },
+        "resource": "coin"
+      }
+    ]
+  }
+}

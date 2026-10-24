@@ -1,0 +1,73 @@
+{
+  "format": "sprite-resource",
+  "version": 1,
+  "id": "player",
+  "src": "../../assets/sprites/player.png",
+  "cellWidth": 32,
+  "cellHeight": 32,
+  "animations": {
+    "idle-down": {
+      "row": 0,
+      "from": 0,
+      "to": 3,
+      "fps": 6,
+      "loop": true
+    },
+    "walk-down": {
+      "row": 1,
+      "from": 0,
+      "to": 5,
+      "fps": 10,
+      "loop": true
+    },
+    "idle-side": {
+      "row": 2,
+      "from": 0,
+      "to": 3,
+      "fps": 6,
+      "loop": true
+    },
+    "walk-side": {
+      "row": 3,
+      "from": 0,
+      "to": 5,
+      "fps": 10,
+      "loop": true
+    },
+    "attack-side": {
+      "row": 4,
+      "from": 0,
+      "to": 2,
+      "fps": 16,
+      "loop": false
+    },
+    "idle-up": {
+      "row": 5,
+      "from": 0,
+      "to": 3,
+      "fps": 6,
+      "loop": true
+    },
+    "walk-up": {
+      "row": 6,
+      "from": 0,
+      "to": 5,
+      "fps": 10,
+      "loop": true
+    },
+    "attack-down": {
+      "row": 7,
+      "from": 0,
+      "to": 2,
+      "fps": 16,
+      "loop": false
+    },
+    "attack-up": {
+      "row": 8,
+      "from": 0,
+      "to": 2,
+      "fps": 16,
+      "loop": false
+    }
+  }
+}

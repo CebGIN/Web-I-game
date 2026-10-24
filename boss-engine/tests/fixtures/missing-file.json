@@ -1,0 +1,13 @@
+{
+  "format": "game-scene",
+  "version": 1,
+  "root": {
+    "type": "game-world",
+    "children": [
+      {
+        "type": "scene-instance",
+        "src": "./no-existe.json"
+      }
+    ]
+  }
+}

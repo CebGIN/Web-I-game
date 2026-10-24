@@ -1,0 +1,341 @@
+{
+  "format": "game-scene",
+  "version": 1,
+  "id": "arena",
+  "resources": [
+    "../resources/sprites/player.json",
+    "../resources/sprites/boss.json",
+    "../resources/sprites/coin.json"
+  ],
+  "root": {
+    "type": "game-world",
+    "attrs": {
+      "world-width": 1280,
+      "world-height": 720,
+      "gravity": 0
+    },
+    "children": [
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "player",
+          "x": 160,
+          "y": 346
+        },
+        "components": [
+          {
+            "type": "game-character-body",
+            "attrs": {
+              "width": 24,
+              "height": 28,
+              "layer": "player",
+              "mask": "world,enemy"
+            }
+          },
+          {
+            "type": "animated-sprite",
+            "attrs": {
+              "scale": 2,
+              "animation": "idle-down",
+              "offset-x": -20,
+              "offset-y": -30
+            },
+            "resource": "player"
+          },
+          {
+            "type": "game-attack",
+            "attrs": {
+              "width": 30,
+              "height": 26,
+              "reach": 24,
+              "damage": 1,
+              "cooldown": 350,
+              "duration": 120,
+              "knockback": 0,
+              "layer": "player-attack",
+              "mask": "enemy"
+            }
+          },
+          {
+            "type": "game-health",
+            "attrs": {
+              "max": 5,
+              "invulnerability": 900
+            }
+          },
+          {
+            "type": "game-animation-state"
+          },
+          {
+            "type": "game-player-controller",
+            "attrs": {
+              "speed": 220
+            }
+          }
+        ]
+      },
+      {
+        "type": "scene-instance",
+        "src": "../prefabs/boss.json",
+        "attrs": {
+          "id": "boss",
+          "x": 960,
+          "y": 330
+        }
+      },
+      {
+        "type": "scene-instance",
+        "src": "../prefabs/coin.json",
+        "attrs": {
+          "id": "coin-1",
+          "x": 300,
+          "y": 150
+        }
+      },
+      {
+        "type": "scene-instance",
+        "src": "../prefabs/coin.json",
+        "attrs": {
+          "id": "coin-2",
+          "x": 560,
+          "y": 120
+        }
+      },
+      {
+        "type": "scene-instance",
+        "src": "../prefabs/coin.json",
+        "attrs": {
+          "id": "coin-3",
+          "x": 560,
+          "y": 560
+        }
+      },
+      {
+        "type": "scene-instance",
+        "src": "../prefabs/coin.json",
+        "attrs": {
+          "id": "coin-4",
+          "x": 340,
+          "y": 540
+        }
+      },
+      {
+        "type": "scene-instance",
+        "src": "../prefabs/coin.json",
+        "attrs": {
+          "id": "coin-5",
+          "x": 1100,
+          "y": 120
+        }
+      },
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "wall-north",
+          "x": 0,
+          "y": 0
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 1280,
+              "height": 32,
+              "layer": "world"
+            }
+          },
+          {
+            "type": "game-wall-visual",
+            "attrs": {
+              "width": 1280,
+              "height": 32,
+              "color": "#221d30"
+            }
+          }
+        ]
+      },
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "wall-south",
+          "x": 0,
+          "y": 688
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 1280,
+              "height": 32,
+              "layer": "world"
+            }
+          },
+          {
+            "type": "game-wall-visual",
+            "attrs": {
+              "width": 1280,
+              "height": 32,
+              "color": "#221d30"
+            }
+          }
+        ]
+      },
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "wall-west",
+          "x": 0,
+          "y": 0
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 32,
+              "height": 720,
+              "layer": "world"
+            }
+          },
+          {
+            "type": "game-wall-visual",
+            "attrs": {
+              "width": 32,
+              "height": 720,
+              "color": "#221d30"
+            }
+          }
+        ]
+      },
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "wall-east",
+          "x": 1248,
+          "y": 0
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 32,
+              "height": 720,
+              "layer": "world"
+            }
+          },
+          {
+            "type": "game-wall-visual",
+            "attrs": {
+              "width": 32,
+              "height": 720,
+              "color": "#221d30"
+            }
+          }
+        ]
+      },
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "pillar-nw",
+          "x": 420,
+          "y": 210
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 56,
+              "height": 56,
+              "layer": "world"
+            }
+          },
+          {
+            "type": "game-wall-visual",
+            "attrs": {
+              "width": 56,
+              "height": 56,
+              "color": "#3a3250"
+            }
+          }
+        ]
+      },
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "pillar-ne",
+          "x": 800,
+          "y": 210
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 56,
+              "height": 56,
+              "layer": "world"
+            }
+          },
+          {
+            "type": "game-wall-visual",
+            "attrs": {
+              "width": 56,
+              "height": 56,
+              "color": "#3a3250"
+            }
+          }
+        ]
+      },
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "pillar-sw",
+          "x": 420,
+          "y": 454
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 56,
+              "height": 56,
+              "layer": "world"
+            }
+          },
+          {
+            "type": "game-wall-visual",
+            "attrs": {
+              "width": 56,
+              "height": 56,
+              "color": "#3a3250"
+            }
+          }
+        ]
+      },
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "pillar-se",
+          "x": 800,
+          "y": 454
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 56,
+              "height": 56,
+              "layer": "world"
+            }
+          },
+          {
+            "type": "game-wall-visual",
+            "attrs": {
+              "width": 56,
+              "height": 56,
+              "color": "#3a3250"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

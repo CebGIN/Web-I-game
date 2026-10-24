@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor del engine</title>
+  <link rel="stylesheet" href="./editor.css">
+</head>
+<body>
+  <header>
+    <h1>Editor</h1>
+    <nav role="tablist">
+      <button role="tab" aria-selected="true" data-tab="sprites">Sprites</button>
+      <button role="tab" aria-selected="false" data-tab="scene">Escena</button>
+    </nav>
+  </header>
+
+  <section id="sprites">
+    <div class="col">
+      <label class="file">Imagen del sprite sheet <input id="img-file" type="file" accept="image/*"></label>
+      <div class="row">
+        <label>Id <input id="res-id" value="nuevo-sprite"></label>
+        <label>Ancho de celda <input id="cell-w" type="number" min="1" value="32"></label>
+        <label>Alto de celda <input id="cell-h" type="number" min="1" value="32"></label>
+      </div>
+      <div class="canvas-wrap"><canvas id="sheet"></canvas></div>
+      <p class="hint">Hacé clic en una celda para tomar su fila y su columna.</p>
+    </div>
+    <div class="col">
+      <h2>Animaciones</h2>
+      <table id="anims"><thead><tr><th>Nombre</th><th>Fila</th><th>Desde</th><th>Hasta</th><th>FPS</th><th>Loop</th><th></th></tr></thead><tbody></tbody></table>
+      <div class="row"><button id="add-anim" type="button">Agregar animación</button></div>
+      <h2>Vista previa</h2>
+      <div class="row"><select id="preview-anim" aria-label="Animación a previsualizar"></select><canvas id="preview" width="128" height="128"></canvas></div>
+      <div class="row"><button id="export-res" type="button" class="primary">Descargar sprite-resource</button></div>
+      <p id="sprite-msg" class="msg" role="status"></p>
+    </div>
+  </section>
+
+  <section id="scene" hidden>
+    <div class="col">
+      <div class="row">
+        <label class="file">Abrir escena o prefab <input id="scene-file" type="file" accept="application/json,.json"></label>
+        <button id="export-scene" type="button" class="primary">Descargar JSON</button>
+      </div>
+      <p id="scene-msg" class="msg" role="status"></p>
+      <h2>Entidades</h2>
+      <ul id="tree"></ul>
+    </div>
+    <div class="col">
+      <h2 id="inspector-title">Inspector</h2>
+      <div id="inspector"><p class="hint">Elegí una entidad del árbol.</p></div>
+      <h2>Vista previa</h2>
+      <div id="preview-viewport"><div id="preview-stage"><game-world paused></game-world></div></div>
+    </div>
+  </section>
+
+  <script type="module">
+    import './sprite-editor.js';
+    import './scene-inspector.js';
+    for (const tab of document.querySelectorAll('[role=tab]')) tab.addEventListener('click', () => {
+      for (const t of document.querySelectorAll('[role=tab]')) t.setAttribute('aria-selected', String(t === tab));
+      for (const s of document.querySelectorAll('body > section')) s.hidden = s.id !== tab.dataset.tab;
+    });
+  </script>
+</body>
+</html>

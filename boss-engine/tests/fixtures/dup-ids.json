@@ -1,0 +1,43 @@
+{
+  "format": "game-scene",
+  "version": 1,
+  "root": {
+    "type": "game-world",
+    "children": [
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "a",
+          "x": 0,
+          "y": 0
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 10,
+              "height": 10
+            }
+          }
+        ]
+      },
+      {
+        "type": "game-object",
+        "attrs": {
+          "id": "a",
+          "x": 0,
+          "y": 0
+        },
+        "components": [
+          {
+            "type": "game-static-body",
+            "attrs": {
+              "width": 10,
+              "height": 10
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

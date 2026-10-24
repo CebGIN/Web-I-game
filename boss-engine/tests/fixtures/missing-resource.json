@@ -1,0 +1,18 @@
+{
+  "format": "game-scene",
+  "version": 1,
+  "root": {
+    "type": "game-world",
+    "children": [
+      {
+        "type": "game-object",
+        "components": [
+          {
+            "type": "animated-sprite",
+            "resource": "no-existe"
+          }
+        ]
+      }
+    ]
+  }
+}

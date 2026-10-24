@@ -1,0 +1,8 @@
+{
+  "format": "game-scene",
+  "version": 1,
+  "root": {
+    "type": "scene-instance",
+    "src": "./cycle-a.json"
+  }
+}
