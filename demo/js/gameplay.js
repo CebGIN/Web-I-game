@@ -16,9 +16,7 @@ export class GameHealth extends GameComponent {
       invulnerability: { type: 'number', default: 0, min: 0, description: 'ms tras recibir daño.' },
       'start-full': { type: 'boolean', default: true },
     },
-  };
-
-  isHealth = true;
+  }
 
   constructor() {
     super();

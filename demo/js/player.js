@@ -22,7 +22,7 @@ export class GamePlayerController extends GameComponent {
   fixedUpdate() {
     const e = this.gameObject, body = e?.body, input = this.world?.input;
     if (!body || !input) return;
-    if (e.health?.dead) { body.velocity.x = 0; body.velocity.y = 0; return; }
+    if (e.getComponent('game-health')?.dead) { body.velocity.x = 0; body.velocity.y = 0; return; }
 
     let { x, y } = input.vector('left', 'right', 'up', 'down', this._a.diagonal);
     if (!this._a.diagonal && x !== 0 && y !== 0) y = 0;      // sin diagonales: prioridad horizontal

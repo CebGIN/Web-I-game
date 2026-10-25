@@ -28,7 +28,7 @@ export function createHUD(world, root, { onRestart, onResume } = {}) {
     [...hearts.children].forEach((h, i) => h.classList.toggle('empty', i >= hp));
   };
 
-  const readHealth = (id) => world.query(`#${id}`)[0]?.health ?? null;
+  const readHealth = (id) => world.query(`#${id}`)[0]?.getComponent('game-health') ?? null;
 
   function refresh() {
     score = 0; scoreEl.textContent = '0';
