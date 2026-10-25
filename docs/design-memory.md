@@ -96,8 +96,9 @@ pausa y reanuda.
 - `<game-rigid-body>`: sólido integrado por física.
 - `<game-trigger>`: sensor; emite `trigger-enter` / `trigger-exit`.
 
-`game-attack` y `game-pickup` son triggers especializados. `velocity` es una propiedad
-del cuerpo; `onFloor` es un flag.
+`game-attack` y `game-pickup` son especializaciones de `game-trigger` que viven en la
+capa de juego (`demo/js/`), no en el engine. `velocity` es una propiedad del cuerpo;
+`onFloor` es un flag.
 
 ### D07 — Sprites
 
@@ -184,24 +185,32 @@ src/js/
     scene-loader.js     validación, hidratación, replace/append, toJSON
     fragments.js        use, caché, merge, guard de ciclos
     validation.js       envelope y nodos
-    scheduler.js        stages y orden
-    input.js            teclado
-    events.js           EventBus + eventos DOM
-    time.js             constantes del loop
-    math/               vec2, aabb
-  components/           cuerpos, sprites, salud, ataque, pickup, animation-state
-  systems/              input, física, colisión, combate, cámara, render, debug
+    scheduler.js        stages, orden y constantes del loop
+    input.js            teclado + InputSystem
+    events.js           eventos DOM
+    math.js             vec2 + aabb
+  components/
+    bodies.js           cuerpos: estático, character, rigid, trigger
+    sprites.js          sprite sheet, static-sprite, animated-sprite
+  systems/
+    physics.js          física + colisión
+    camera-system.js    cámara
+    render-system.js    culling, y-sort, pausa
+    debug-system.js     overlay
   index.js              registro y exports
 
 demo/
   index.html            escenario y HUD
-  js/                   main, player-controller, boss-ai, projectile, wall-visual, hud
+  js/                   main, player, boss, gameplay, ui
   scenes/               arena.json
   objects/              player, boss, coin, projectile, walls, pillar
   components/           fragmentos de sprite
   assets/sprites/       PNG
   css/styles.css
 ```
+
+El motor expone mecanismos; la demo concentra las reglas. `demo/js/gameplay.js` reúne
+`game-health`, `game-attack`, `game-pickup`, `CombatSystem` y `KnockbackSystem`.
 
 `game-world` es el contenedor; no se serializa como nodo del documento. El documento
 describe la lista de objetos y, opcionalmente, la configuración del mundo.
@@ -212,7 +221,7 @@ describe la lista de objetos y, opcionalmente, la configuración del mundo.
 |---|---|---|
 | input | sistemas | teclas → acciones |
 | fixedUpdate | componentes | controller y boss AI escriben `velocity` |
-| fixedUpdate | sistemas | física, colisión, combate |
+| fixedUpdate | sistemas | física, colisión, knockback (demo), combate (demo) |
 | update | componentes | timers, animación, invulnerabilidad |
 | update | sistemas | lógica global |
 | lateUpdate | componentes | lo que depende de la posición final |

@@ -2,7 +2,7 @@
 
 > Generado desde `static schema` de cada componente (`node` + jsdom, ver `tools/`). No editar a mano: si cambia un schema, regenerar.
 
-Los tags de `demo/js/` (player-controller, boss-ai, projectile, wall-visual) pertenecen a la capa de juego, no al engine.
+El motor aporta mecanismos (`src/js/`). Las reglas de la demo viven en `demo/js/` (player, boss, gameplay, ui) y se registran al importar esos módulos.
 
 ## `<game-world>`
 

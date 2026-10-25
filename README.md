@@ -16,18 +16,24 @@ Controles: WASD o flechas para moverte, Espacio o J para atacar, Esc o P para pa
 ## Estructura
 
 ```text
-src/js/engine/       núcleo: world, object, component, loader, validación, fragmentos
-src/js/components/   componentes genéricos: cuerpos, sprites, salud, ataques, pickups
-src/js/systems/      input, física, colisión, combate, cámara, render, debug
-demo/                juego: HTML/JSON, JS de gameplay, escena, objetos, componentes, arte
+src/js/engine/       núcleo: world, object, component, loader, validación, fragmentos, math
+src/js/components/   mecanismos: cuerpos y sprites
+src/js/systems/      input, física/colisión, cámara, render, debug
+demo/js/             reglas de la demo: player, boss, gameplay, ui y main
+demo/                juego: HTML/JSON, escena, objetos, componentes, arte
 tests/               suite del engine y de la integración con la demo
 docs/                formato, memoria de diseño, especificación y componentes
 tools/               tests en Node y generación de docs
 ```
 
+El motor expone **mecanismos** (cuerpos, triggers, sprites, input, colisión, cámara);
+la demo compone las **reglas** (vida, ataques, recogida, combate, knockback y animación
+del jugador). Por eso los prefabs de la demo se cargan importando `demo/js/main.js` o
+sus módulos: `src/js/index.js` por sí solo no registra `game-health`, `game-attack`,
+`game-pickup`, etc.
+
 `game-world` es el contenedor de runtime. `demo/index.html` carga una escena JSON y
-`demo/html-scene.html` declara la misma lista de objetos directamente en HTML. El motor
-no depende del juego salvo por los componentes de `demo/js/`.
+`demo/html-scene.html` declara la misma lista de objetos directamente en HTML.
 
 ## Modelo de documentos
 
