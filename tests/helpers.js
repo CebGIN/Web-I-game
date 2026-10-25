@@ -1,8 +1,7 @@
 import '../src/js/index.js';
-import '../demo/js/player-controller.js';
-import '../demo/js/boss-ai.js';
-import '../demo/js/projectile.js';
-import '../demo/js/wall-visual.js';
+import '../demo/js/player.js';
+import '../demo/js/boss.js';
+import '../demo/js/ui.js';
 import '../demo/js/gameplay.js';
 import { PhysicsSystem, CollisionSystem } from '../src/js/index.js';
 import { CombatSystem, KnockbackSystem } from '../demo/js/gameplay.js';

@@ -1,14 +1,13 @@
 import '../../src/js/index.js';
-import './player-controller.js';
-import './boss-ai.js';
-import './projectile.js';
-import './wall-visual.js';
+import './player.js';
+import './boss.js';
 import './gameplay.js';
+import './ui.js';
 import {
   InputSystem, PhysicsSystem, CollisionSystem, CameraSystem, RenderSystem, DebugSystem,
 } from '../../src/js/index.js';
 import { CombatSystem, KnockbackSystem } from './gameplay.js';
-import { createHUD } from './hud.js';
+import { createHUD } from './ui.js';
 
 const SCENE = './scenes/arena.json';
 const world = document.querySelector('game-world');

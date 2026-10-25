@@ -8,7 +8,6 @@ import './components/bodies/game-static-body.js';
 import './components/bodies/game-character-body.js';
 import './components/bodies/game-rigid-body.js';
 import './components/bodies/game-trigger.js';
-import './components/gameplay/game-animation-state.js';
 
 export { GameWorld } from './engine/game-world.js';
 export { GameObject } from './engine/game-object.js';
