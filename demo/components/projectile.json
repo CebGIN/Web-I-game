@@ -1,0 +1,11 @@
+{
+  "format": "game-component",
+  "version": 1,
+  "type": "animated-sprite",
+  "src": "../assets/sprites/projectile.png",
+  "cell-width": 16,
+  "cell-height": 16,
+  "animations": {
+    "fly": { "row": 0, "from": 0, "to": 3, "fps": 12, "loop": true }
+  }
+}

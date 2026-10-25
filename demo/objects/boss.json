@@ -1,0 +1,44 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "body": {
+      "type": "game-character-body",
+      "width": 64,
+      "height": 64,
+      "layer": "enemy",
+      "mask": "world"
+    },
+    "sprite": {
+      "type": "animated-sprite",
+      "use": "../components/boss.json",
+      "scale": 2,
+      "animation": "idle",
+      "offset-x": -16,
+      "offset-y": -24
+    },
+    "attack": {
+      "type": "game-attack",
+      "width": 150,
+      "height": 150,
+      "reach": 0,
+      "damage": 1,
+      "cooldown": 0,
+      "duration": 150,
+      "knockback": 380,
+      "layer": "enemy-attack",
+      "mask": "player"
+    },
+    "health": {
+      "type": "game-health",
+      "max": 20,
+      "invulnerability": 120
+    },
+    "ai": {
+      "type": "game-boss-ai",
+      "speed": 90,
+      "attack-cooldown": 1800,
+      "projectile-prefab": "./projectile.json"
+    }
+  }
+}

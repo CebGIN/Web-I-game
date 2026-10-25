@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arena del Guardián — escena HTML</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <main class="stage">
+    <div id="viewport">
+      <!-- La escena declarada directamente en HTML, sin template. -->
+      <game-world world-width="1280" world-height="720" gravity="0" fixed-hz="60">
+        <game-object id="player" x="160" y="346" use="./objects/player.json"></game-object>
+        <game-object id="boss" x="960" y="330" use="./objects/boss.json">
+          <game-health name="health" max="20"></game-health>
+        </game-object>
+
+        <game-object id="coin-1" x="300" y="150" use="./objects/coin.json"></game-object>
+        <game-object id="coin-2" x="560" y="120" use="./objects/coin.json"></game-object>
+        <game-object id="coin-3" x="560" y="560" use="./objects/coin.json"></game-object>
+        <game-object id="coin-4" x="340" y="540" use="./objects/coin.json"></game-object>
+        <game-object id="coin-5" x="1100" y="120" use="./objects/coin.json"></game-object>
+
+        <game-object id="wall-north" x="0" y="0" use="./objects/wall-h.json"></game-object>
+        <game-object id="wall-south" x="0" y="688" use="./objects/wall-h.json"></game-object>
+        <game-object id="wall-west" x="0" y="0" use="./objects/wall-v.json"></game-object>
+        <game-object id="wall-east" x="1248" y="0" use="./objects/wall-v.json"></game-object>
+
+        <game-object id="pillar-nw" x="420" y="210" use="./objects/pillar.json"></game-object>
+        <game-object id="pillar-ne" x="800" y="210" use="./objects/pillar.json"></game-object>
+        <game-object id="pillar-sw" x="420" y="454" use="./objects/pillar.json"></game-object>
+        <game-object id="pillar-se" x="800" y="454" use="./objects/pillar.json"></game-object>
+      </game-world>
+      <pre id="error" hidden></pre>
+    </div>
+    <p class="help">
+      Escena declarada en HTML con <code>use</code> · Mover: WASD o flechas ·
+      Atacar: Espacio o J · <a href="./index.html">volver a la demo JSON</a>
+    </p>
+  </main>
+
+  <script type="module">
+    import '../src/js/index.js';
+    import './js/player-controller.js';
+    import './js/boss-ai.js';
+    import './js/projectile.js';
+    import './js/wall-visual.js';
+    import {
+      InputSystem, PhysicsSystem, CollisionSystem, CombatSystem,
+      CameraSystem, RenderSystem, DebugSystem,
+    } from '../src/js/index.js';
+
+    const world = document.querySelector('game-world');
+    world.input.bind({
+      left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
+      up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],
+      attack: ['Space', 'KeyJ'],
+    });
+
+    world
+      .use(new InputSystem())
+      .use(new PhysicsSystem())
+      .use(new CollisionSystem())
+      .use(new CombatSystem())
+      .use(new CameraSystem({ target: '#player', lerp: 8 }))
+      .use(new RenderSystem())
+      .use(new DebugSystem());
+
+    try {
+      const result = await world.startWhenSettled();
+      if (!result.ok) console.warn(`[demo-html] escena parcial: ${result.errors.length} error(es)`);
+    } catch (error) {
+      console.error(error);
+      const box = document.querySelector('#error');
+      box.hidden = false;
+      box.textContent = String(error.message ?? error);
+    }
+
+    window.world = world;
+  </script>
+</body>
+</html>

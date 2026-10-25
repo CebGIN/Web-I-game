@@ -1,0 +1,18 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "body": {
+      "type": "game-static-body",
+      "width": 1280,
+      "height": 32,
+      "layer": "world"
+    },
+    "visual": {
+      "type": "game-wall-visual",
+      "width": 1280,
+      "height": 32,
+      "color": "#221d30"
+    }
+  }
+}

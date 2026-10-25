@@ -1,0 +1,21 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "pickup": {
+      "type": "game-pickup",
+      "width": 20,
+      "height": 20,
+      "value": 1,
+      "kind": "score"
+    },
+    "sprite": {
+      "type": "animated-sprite",
+      "use": "../components/coin.json",
+      "scale": 2,
+      "animation": "spin",
+      "offset-x": -6,
+      "offset-y": -6
+    }
+  }
+}
