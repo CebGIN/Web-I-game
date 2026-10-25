@@ -1,9 +1,8 @@
 import { GameComponent, defineComponent } from '../../src/js/engine/game-component.js';
 import { System } from '../../src/js/engine/scheduler.js';
 import { emit } from '../../src/js/engine/events.js';
-import { overlapX, overlapY } from '../../src/js/engine/math/aabb.js';
-import { DIRS } from '../../src/js/engine/math/vec2.js';
-import { GameTrigger, TRIGGER_ATTRS } from '../../src/js/components/bodies/game-trigger.js';
+import { overlapX, overlapY, DIRS } from '../../src/js/engine/math.js';
+import { GameTrigger, TRIGGER_ATTRS } from '../../src/js/components/bodies.js';
 
 // Reglas de la demo: vida, ataques, recogida y combate. El motor solo aporta
 // los mecanismos (cuerpos, triggers, colisiones); todo esto vive en la capa de juego.

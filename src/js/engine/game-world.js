@@ -2,8 +2,7 @@ import { GameObject } from './game-object.js';
 import { GameComponent } from './game-component.js';
 import { EventBus, emit } from './events.js';
 import { InputAPI } from './input.js';
-import { sortSystems, STAGE_METHOD } from './scheduler.js';
-import { MAX_FRAME_DT, MAX_STEPS, STAGES } from './time.js';
+import { sortSystems, STAGE_METHOD, MAX_FRAME_DT, MAX_STEPS } from './scheduler.js';
 import { loadScene, loadDocumentData, instantiate, worldToJSON } from './scene-loader.js';
 
 const DEFAULTS = { worldWidth: 960, worldHeight: 540, gravity: 0, fixedHz: 60, viewWidth: 0, viewHeight: 0 };

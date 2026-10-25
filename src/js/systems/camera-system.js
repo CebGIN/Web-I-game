@@ -1,5 +1,5 @@
 import { System } from '../engine/scheduler.js';
-import { clamp } from '../engine/math/vec2.js';
+import { clamp } from '../engine/math.js';
 
 /** Sigue a un objetivo con suavizado y clampea a los límites del mundo. Aplica el transform al <game-world>. */
 export class CameraSystem extends System {

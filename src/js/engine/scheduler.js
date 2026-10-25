@@ -1,4 +1,6 @@
-import { STAGES } from './time.js';
+export const MAX_FRAME_DT = 0.25; // s: tope de un frame para evitar saltos
+export const MAX_STEPS = 5;       // pasos fijos máximos por frame
+export const STAGES = ['input', 'fixedUpdate', 'update', 'lateUpdate', 'render'];
 
 /** Contrato de sistema (§6.1). Los sistemas concretos sobrescriben solo lo que usan. */
 export class System {
