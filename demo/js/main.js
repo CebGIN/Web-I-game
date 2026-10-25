@@ -3,9 +3,11 @@ import './player-controller.js';
 import './boss-ai.js';
 import './projectile.js';
 import './wall-visual.js';
+import './gameplay.js';
 import {
-  InputSystem, PhysicsSystem, CollisionSystem, CombatSystem, CameraSystem, RenderSystem, DebugSystem,
+  InputSystem, PhysicsSystem, CollisionSystem, CameraSystem, RenderSystem, DebugSystem,
 } from '../../src/js/index.js';
+import { CombatSystem, KnockbackSystem } from './gameplay.js';
 import { createHUD } from './hud.js';
 
 const SCENE = './scenes/arena.json';
@@ -58,6 +60,7 @@ world
   .use(new InputSystem())
   .use(new PhysicsSystem())
   .use(new CollisionSystem())
+  .use(new KnockbackSystem())
   .use(new CombatSystem())
   .use(new CameraSystem({ target: '#player', lerp: 8 }))
   .use(new RenderSystem())

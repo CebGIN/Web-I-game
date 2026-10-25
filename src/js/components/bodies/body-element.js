@@ -25,7 +25,7 @@ export class BodyElement extends GameComponent {
   constructor() {
     super();
     this._aabb = { x: 0, y: 0, w: 0, h: 0 };
-    // Los defaults del schema (p. ej. layer "pickup" en game-pickup) ya están en this._a.
+    // Los defaults del schema (p. ej. layer "pickup" en la demo) ya están en this._a.
     this.layerSet = toSet(this._a.layer);
     this.maskSet = toSet(this._a.mask);
     this._maskAll = this.maskSet.has('*');
@@ -64,15 +64,5 @@ export class MovingBody extends BodyElement {
     this.velocity = { x: 0, y: 0 };
     this.blocked = { x: false, y: false };
     this.onFloor = false;
-    this._knock = { x: 0, y: 0 };
-  }
-
-  /**
-   * Impulso (knockback). Se suma a `velocity` y, como el controller reescribe la velocidad
-   * cada paso, también a un vector aparte que decae con el tiempo.
-   */
-  applyImpulse(x, y) {
-    this.velocity.x += x; this.velocity.y += y;
-    this._knock.x += x; this._knock.y += y;
   }
 }

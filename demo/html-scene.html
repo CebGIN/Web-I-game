@@ -46,10 +46,12 @@
     import './js/boss-ai.js';
     import './js/projectile.js';
     import './js/wall-visual.js';
+    import './js/gameplay.js';
     import {
-      InputSystem, PhysicsSystem, CollisionSystem, CombatSystem,
+      InputSystem, PhysicsSystem, CollisionSystem,
       CameraSystem, RenderSystem, DebugSystem,
     } from '../src/js/index.js';
+    import { CombatSystem, KnockbackSystem } from './js/gameplay.js';
 
     const world = document.querySelector('game-world');
     world.input.bind({
@@ -62,6 +64,7 @@
       .use(new InputSystem())
       .use(new PhysicsSystem())
       .use(new CollisionSystem())
+      .use(new KnockbackSystem())
       .use(new CombatSystem())
       .use(new CameraSystem({ target: '#player', lerp: 8 }))
       .use(new RenderSystem())

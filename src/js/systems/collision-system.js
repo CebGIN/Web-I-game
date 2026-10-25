@@ -90,7 +90,7 @@ export class CollisionSystem extends System {
     }
   }
 
-  _stop(body, axis) { body.velocity[axis] = 0; body._knock[axis] = 0; body.blocked[axis] = true; }
+  _stop(body, axis) { body.velocity[axis] = 0; body.blocked[axis] = true; }
 
   _fireSolid(name, a, b) {
     if (a.isConnected) emit(a, name, { body: a, entity: a.entity, other: b.entity, otherBody: b });

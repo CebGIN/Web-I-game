@@ -197,8 +197,6 @@ export class GameObject extends HTMLElement {
   set scale(v) { if (v !== this._scale) { this._scale = v; this._dirty = true; } }
   get zIndex() { return this._z; }
   set zIndex(v) { this._z = v; this.style.zIndex = v ? String(v) : ''; }
-  get worldX() { return this._x; }
-  get worldY() { return this._y; }
 
   _applyTransform() {
     let t = `translate(${this._x}px, ${this._y}px)`;
@@ -215,11 +213,10 @@ export class GameObject extends HTMLElement {
   }
   _index() {
     if (!this._idx) {
-      const idx = { body: null, sprite: null, health: null };
+      const idx = { body: null, sprite: null };
       for (const c of this.components) {
         if (!idx.body && c.bodyType && c.bodyType !== 'trigger') idx.body = c;
         if (!idx.sprite && c.isSprite) idx.sprite = c;
-        if (!idx.health && c.isHealth) idx.health = c;
       }
       this._idx = idx;
     }
@@ -227,7 +224,6 @@ export class GameObject extends HTMLElement {
   }
   get body() { return this._index().body; }
   get sprite() { return this._index().sprite; }
-  get health() { return this._index().health; }
   get world() { return this._world ?? this.closest('game-world'); }
 
   getComponent(name) {

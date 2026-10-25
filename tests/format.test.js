@@ -1,5 +1,6 @@
 import { test, assert, assertEq } from './test-runner.js';
 import '../src/js/index.js';
+import '../demo/js/gameplay.js';
 import {
   validateScene, validateObjectFragment, validateComponentFragment, SceneValidationError,
 } from '../src/js/engine/validation.js';
