@@ -3,7 +3,7 @@
   "version": 1,
   "components": {
     "body": {
-      "type": "game-static-body",
+      "type": "pyrus-static-body",
       "width": 32,
       "height": 720,
       "layer": "world"

@@ -57,7 +57,7 @@ test('una imagen faltante elimina el objeto y lo reporta', async () => {
     await world.loadDocumentData({
       format: 'game-object', version: 1,
       components: {
-        sprite: { type: 'animated-sprite', src: './missing.png' },
+        sprite: { type: 'pyrus-animated-sprite', src: './missing.png' },
       },
     }, fixtureURL('minimal-scene.json'));
     const result = await world.whenSettled();
@@ -73,7 +73,7 @@ test('los sistemas saltean entidades que todavía no están listas', async () =>
   const world = newWorld({ systems: true });
   const slow = spawn(world, {
     id: 'slow',
-    comps: [['game-character-body', { width: 10, height: 10 }], ['test-slow']],
+    comps: [['pyrus-character-body', { width: 10, height: 10 }], ['test-slow']],
   });
   const body = slow.body;
   body.velocity.x = 100;

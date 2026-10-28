@@ -26,7 +26,7 @@ export function schemaDefaults(schema) {
  * - Los datos de escena viven en atributos; `this._a` es su caché tipada (camelCase).
  * - `use` se resuelve antes de `onInit`; los atributos locales tienen prioridad.
  * - La inicialización es asíncrona: `connectedCallback` arranca `_init()` y cada componente
- *   expone `whenSettled()`. El game-object espera a sus componentes; el mundo espera a sus objetos.
+ *   expone `whenSettled()`. El pyrus-object espera a sus componentes; el mundo espera a sus objetos.
  */
 export class GameComponent extends HTMLElement {
   static schema = { tag: '', category: 'misc', attributes: {}, data: {} };
@@ -58,8 +58,8 @@ export class GameComponent extends HTMLElement {
     const start = async () => {
       if (!this.isConnected) return { ok: false, error: new Error('componente desconectado') };
       this._attached = true;
-      this._owner = this.closest('game-object');
-      this._world = this.closest('game-world');
+      this._owner = this.closest('pyrus-object');
+      this._world = this.closest('pyrus-world');
       this._owner?._register?.(this);
       this.onAttach?.();
       // El objeto resuelve su `use` antes de liberar a sus componentes.
@@ -68,9 +68,9 @@ export class GameComponent extends HTMLElement {
       this._state = 'loading';
       return this._init();
     };
-    const owner = this.closest('game-object');
+    const owner = this.closest('pyrus-object');
     this._initPromise = owner && typeof owner._register !== 'function'
-      ? customElements.whenDefined('game-object').then(start)
+      ? customElements.whenDefined('pyrus-object').then(start)
       : start();
   }
 
@@ -133,9 +133,9 @@ export class GameComponent extends HTMLElement {
   get state() { return this._state; }
   get error() { return this._error; }
 
-  get gameObject() { return this._owner ?? this.closest('game-object'); }
+  get gameObject() { return this._owner ?? this.closest('pyrus-object'); }
   get entity() { return this.gameObject; }
-  get world() { return this._world ?? this.closest('game-world'); }
+  get world() { return this._world ?? this.closest('pyrus-world'); }
 
   onAttach() {}
   onDetach() {}

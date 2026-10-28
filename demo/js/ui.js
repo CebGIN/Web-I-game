@@ -63,7 +63,7 @@ export function createHUD(world, root, { onRestart, onResume } = {}) {
   return { setMode, refresh };
 }
 
-/** Relleno visual de paredes y pilares (el cuerpo de colisión es un game-static-body aparte). */
+/** Relleno visual de paredes y pilares (el cuerpo de colisión es un pyrus-static-body aparte). */
 export class GameWallVisual extends GameComponent {
   static schema = {
     tag: 'game-wall-visual', category: 'game', description: 'Rectángulo decorativo para paredes.',

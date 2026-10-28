@@ -69,14 +69,14 @@ export class MovingBody extends BodyElement {
 
 /** Sólido inmóvil: paredes y obstáculos. */
 export class GameStaticBody extends BodyElement {
-  static schema = { tag: 'game-static-body', category: 'physics', description: 'Sólido inmóvil.', attributes: { ...BODY_ATTRS } };
+  static schema = { tag: 'pyrus-static-body', category: 'physics', description: 'Sólido inmóvil.', attributes: { ...BODY_ATTRS } };
   bodyType = 'static';
 }
 defineComponent(GameStaticBody);
 
 /** Sólido movido por su controller; la física integra `velocity`. */
 export class GameCharacterBody extends MovingBody {
-  static schema = { tag: 'game-character-body', category: 'physics', description: 'Cuerpo sólido movido por su controller.', attributes: { ...BODY_ATTRS } };
+  static schema = { tag: 'pyrus-character-body', category: 'physics', description: 'Cuerpo sólido movido por su controller.', attributes: { ...BODY_ATTRS } };
   bodyType = 'character';
 }
 defineComponent(GameCharacterBody);
@@ -87,7 +87,7 @@ defineComponent(GameCharacterBody);
  * hay tunneling, así que se limita con `max-speed` (velocidad × dt debe ser menor que el cuerpo).
  */
 export class GameRigidBody extends MovingBody {
-  static schema = { tag: 'game-rigid-body', category: 'physics', description: 'Cuerpo movido por la física.', attributes: { ...BODY_ATTRS } };
+  static schema = { tag: 'pyrus-rigid-body', category: 'physics', description: 'Cuerpo movido por la física.', attributes: { ...BODY_ATTRS } };
   bodyType = 'rigid';
 }
 defineComponent(GameRigidBody);
@@ -96,7 +96,7 @@ export const TRIGGER_ATTRS = { ...BODY_ATTRS, name: { type: 'string', descriptio
 
 /** Sensor: no resuelve ni mueve. Emite trigger-enter / trigger-exit (lo hace el CollisionSystem). */
 export class GameTrigger extends BodyElement {
-  static schema = { tag: 'game-trigger', category: 'physics', description: 'Sensor de solapamiento.', attributes: { ...TRIGGER_ATTRS } };
+  static schema = { tag: 'pyrus-trigger', category: 'physics', description: 'Sensor de solapamiento.', attributes: { ...TRIGGER_ATTRS } };
   bodyType = 'trigger';
   /** Cuerpos con los que está en contacto ahora (lo mantiene el CollisionSystem). */
   contacts = new Set();

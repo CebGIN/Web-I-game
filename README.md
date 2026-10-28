@@ -1,6 +1,7 @@
-# Arena del Guardián — engine y demo
+# Arena del Guardián — demo de Pyrus Engine
 
-Engine 2D top-down con Web Components y Canvas 2D, más una demo de jefe con tres fases.
+**Pyrus Engine** es un motor 2D top-down con Web Components y Canvas 2D, más una demo de jefe con tres fases.
+Los componentes propios del motor usan el prefijo `pyrus-`; los de la demo conservan el prefijo `game-`.
 JavaScript ES2022, **sin build y sin dependencias**: se sirve con cualquier servidor HTTP.
 
 ```bash
@@ -32,7 +33,7 @@ del jugador). Por eso los prefabs de la demo se cargan importando `demo/js/main.
 sus módulos: `src/js/index.js` por sí solo no registra `game-health`, `game-attack`,
 `game-pickup`, etc.
 
-`game-world` es el contenedor de runtime. `demo/index.html` carga una escena JSON y
+`pyrus-world` es el contenedor de runtime. `demo/index.html` carga una escena JSON y
 `demo/html-scene.html` declara la misma lista de objetos directamente en HTML.
 
 ## Modelo de documentos
@@ -66,7 +67,7 @@ componente trae su `src`, celdas y animaciones.
 {
   "format": "game-component",
   "version": 1,
-  "type": "animated-sprite",
+  "type": "pyrus-animated-sprite",
   "src": "../assets/sprites/boss.png",
   "cell-width": 48,
   "cell-height": 48,
@@ -83,12 +84,12 @@ heredado y cambiar el `type` de un componente es error.
 La misma escena en HTML no necesita template:
 
 ```html
-<game-world world-width="1280" world-height="720">
-  <game-object id="player" x="160" y="346" use="./objects/player.json"></game-object>
-  <game-object id="boss" x="960" y="330" use="./objects/boss.json">
+<pyrus-world world-width="1280" world-height="720">
+  <pyrus-object id="player" x="160" y="346" use="./objects/player.json"></pyrus-object>
+  <pyrus-object id="boss" x="960" y="330" use="./objects/boss.json">
     <game-health name="health" max="20"></game-health>
-  </game-object>
-</game-world>
+  </pyrus-object>
+</pyrus-world>
 ```
 
 ## Carga asíncrona
@@ -102,7 +103,7 @@ const result = await world.whenSettled();
 world.start();
 ```
 
-- Mientras carga, `game-world[data-state="loading"]` está oculto.
+- Mientras carga, `pyrus-world[data-state="loading"]` está oculto.
 - Al terminar queda `ready` o `partial`.
 - Un objeto que falla se elimina y se reporta en consola; la escena arranca con el resto.
 - Las entidades dinámicas se integran cuando están listas y los sistemas las saltean

@@ -7,10 +7,10 @@ import { loadScene, loadDocumentData, instantiate, worldToJSON } from './scene-l
 
 const DEFAULTS = { worldWidth: 960, worldHeight: 540, gravity: 0, fixedHz: 60, viewWidth: 0, viewHeight: 0 };
 
-/** `<game-world>`: dueño del loop, los sistemas, el input y el estado de carga. */
+/** `<pyrus-world>`: dueño del loop, los sistemas, el input y el estado de carga. */
 export class GameWorld extends HTMLElement {
   static schema = {
-    tag: 'game-world', category: 'core', description: 'Contenedor del mundo y del loop de simulación.',
+    tag: 'pyrus-world', category: 'core', description: 'Contenedor del mundo y del loop de simulación.',
     attributes: {
       'world-width': { type: 'number', default: 960, min: 1 },
       'world-height': { type: 'number', default: 540, min: 1 },
@@ -150,7 +150,7 @@ export class GameWorld extends HTMLElement {
   whenSettled() {
     if (this._settled) return this._settled;
     this._settled = (async () => {
-      await customElements.whenDefined('game-object');
+      await customElements.whenDefined('pyrus-object');
       const initial = this.entities;
       const results = await Promise.all(initial.map((e) => e.whenSettled()));
       const errors = [...this._loadErrors];
@@ -185,7 +185,7 @@ export class GameWorld extends HTMLElement {
     this._running = false;
     cancelAnimationFrame(this._raf);
     this._raf = 0;
-    for (const s of this.querySelectorAll('animated-sprite')) s.pause?.();
+    for (const s of this.querySelectorAll('pyrus-animated-sprite')) s.pause?.();
     emit(this, 'world-stop');
   }
 
@@ -346,4 +346,4 @@ export class GameWorld extends HTMLElement {
   toJSON(options) { return worldToJSON(this, options && typeof options === 'object' ? options : {}); }
 }
 
-if (!customElements.get('game-world')) customElements.define('game-world', GameWorld);
+if (!customElements.get('pyrus-world')) customElements.define('pyrus-world', GameWorld);

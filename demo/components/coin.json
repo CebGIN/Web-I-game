@@ -1,7 +1,7 @@
 {
   "format": "game-component",
   "version": 1,
-  "type": "animated-sprite",
+  "type": "pyrus-animated-sprite",
   "src": "../assets/sprites/coin.png",
   "cell-width": 16,
   "cell-height": 16,

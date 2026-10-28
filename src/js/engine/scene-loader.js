@@ -110,7 +110,7 @@ export async function loadDocumentData(world, json, baseURL = document.baseURI, 
 }
 
 function hydrateObject(world, node, baseURL, path, ctx) {
-  const el = document.createElement('game-object');
+  const el = document.createElement('pyrus-object');
   if (node.name) el.setAttribute('id', node.name);
   for (const [key, value] of Object.entries(node)) {
     if (key === 'name' || key === 'components' || key === 'use' || key === 'format' || key === 'version') continue;

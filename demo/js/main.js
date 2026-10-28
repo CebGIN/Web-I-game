@@ -10,7 +10,7 @@ import { CombatSystem, KnockbackSystem } from './gameplay.js';
 import { createHUD } from './ui.js';
 
 const SCENE = './scenes/arena.json';
-const world = document.querySelector('game-world');
+const world = document.querySelector('pyrus-world');
 
 world.input.bind({
   left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],

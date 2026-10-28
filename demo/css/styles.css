@@ -27,8 +27,8 @@ body {
 }
 .help { margin: 10px 4px 0; color: var(--muted); font-size: 13px; }
 
-game-world[data-state="loading"] { visibility: hidden; }
-game-world {
+pyrus-world[data-state="loading"] { visibility: hidden; }
+pyrus-world {
   z-index: 0;
   isolation: isolate;
   background-color: var(--floor);
@@ -37,8 +37,8 @@ game-world {
     linear-gradient(90deg, var(--floor-line) 1px, transparent 1px);
   background-size: 64px 64px;
 }
-game-object { pointer-events: none; }
-animated-sprite, static-sprite { image-rendering: pixelated; }
+pyrus-object { pointer-events: none; }
+pyrus-animated-sprite, pyrus-static-sprite { image-rendering: pixelated; }
 
 /* ---------- HUD ---------- */
 #hud { position: absolute; inset: 0; z-index: 10; pointer-events: none; }

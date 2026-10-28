@@ -134,10 +134,10 @@ export class SpriteSheetElement extends GameComponent {
   toDataURL() { return this._canvas.toDataURL(); }
 }
 
-/** `<static-sprite>`: una sola celda del sheet. No usa requestAnimationFrame. */
+/** `<pyrus-static-sprite>`: una sola celda del sheet. No usa requestAnimationFrame. */
 export class StaticSprite extends SpriteSheetElement {
   static schema = {
-    tag: 'static-sprite', category: 'sprite', description: 'Dibuja una celda fija de un sprite sheet.',
+    tag: 'pyrus-static-sprite', category: 'sprite', description: 'Dibuja una celda fija de un sprite sheet.',
     attributes: {
       ...SPRITE_ATTRS,
       row: { type: 'number', default: 0, min: 0 },
@@ -156,13 +156,13 @@ defineComponent(StaticSprite);
 const MAX_DELTA = 100; // ms: tope de avance por frame de animación
 
 /**
- * `<animated-sprite>`: recorta frames según un mapa de animaciones.
+ * `<pyrus-animated-sprite>`: recorta frames según un mapa de animaciones.
  * Es el único componente con requestAnimationFrame propio y puede pausarse desde afuera.
  * Descriptor: { row, from, to, fps, loop = true, hold = 0 }
  */
 export class AnimatedSprite extends SpriteSheetElement {
   static schema = {
-    tag: 'animated-sprite', category: 'sprite', description: 'Sprite animado desde un sprite sheet.',
+    tag: 'pyrus-animated-sprite', category: 'sprite', description: 'Sprite animado desde un sprite sheet.',
     attributes: {
       ...SPRITE_ATTRS,
       animation: { type: 'string', description: 'Animación inicial.' },
@@ -231,7 +231,7 @@ export class AnimatedSprite extends SpriteSheetElement {
 
   play(name, { restart = false, ignoreIfSame = true } = {}) {
     const a = this._anims[name];
-    if (!a) { console.warn(`[animated-sprite] la animación "${name}" no existe`); return this; }
+    if (!a) { console.warn(`[pyrus-animated-sprite] la animación "${name}" no existe`); return this; }
     // Una animación no cíclica ya terminada no debe reiniciarse al volver a llamar
     // play() (comportamiento A2); para repetirla hay que pasar restart: true.
     if (this._anim === name && ignoreIfSame && !restart && (this._playing || this._completed)) return this;

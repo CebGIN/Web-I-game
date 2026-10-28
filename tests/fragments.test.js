@@ -58,7 +58,7 @@ test('use en un componente resuelve src y animaciones', async () => {
     objects: [{
       name: 'solo',
       components: {
-        sprite: { type: 'animated-sprite', use: demoURL('components/player.json'), scale: 3 },
+        sprite: { type: 'pyrus-animated-sprite', use: demoURL('components/player.json'), scale: 3 },
       },
     }],
   }, fixtureURL('minimal-scene.json'));

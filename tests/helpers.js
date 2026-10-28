@@ -6,11 +6,11 @@ import '../demo/js/gameplay.js';
 import { PhysicsSystem, CollisionSystem } from '../src/js/index.js';
 import { CombatSystem, KnockbackSystem } from '../demo/js/gameplay.js';
 
-/** Crea un <game-world> aislado dentro del documento. */
+/** Crea un <pyrus-world> aislado dentro del documento. */
 export function newWorld({ systems = false, attrs = {} } = {}) {
   const host = document.createElement('div');
   (document.querySelector('#sandbox') ?? document.body).append(host);
-  const world = document.createElement('game-world');
+  const world = document.createElement('pyrus-world');
   for (const [key, value] of Object.entries(attrs)) world.setAttribute(key, value);
   host.append(world);
   if (systems) world.use(new PhysicsSystem()).use(new CollisionSystem()).use(new KnockbackSystem()).use(new CombatSystem());
@@ -27,7 +27,7 @@ export const steps = (world, n) => { for (let i = 0; i < n; i++) world.step(); }
 
 /** Crea una entidad con componentes: comps = [[tag, {attrs}], ...]. */
 export function spawn(world, { id, x = 0, y = 0, comps = [] } = {}) {
-  const e = document.createElement('game-object');
+  const e = document.createElement('pyrus-object');
   if (id) e.setAttribute('id', id);
   e.setAttribute('x', x); e.setAttribute('y', y);
   for (const [tag, attrs = {}] of comps) {

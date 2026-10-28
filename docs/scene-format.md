@@ -1,7 +1,7 @@
 # Formato de documentos — escenas, objetos y componentes
 
-Un documento describe objetos planos y componentes. No hay árbol de `game-object` ni
-raíz de escena: `game-world` es el contenedor de runtime.
+Un documento describe objetos planos y componentes. No hay árbol de `pyrus-object` ni
+raíz de escena: `pyrus-world` es el contenedor de runtime.
 
 Hay tres formatos:
 
@@ -30,8 +30,8 @@ Hay tres formatos:
       "x": 160,
       "y": 346,
       "components": {
-        "body": { "type": "game-character-body", "width": 24, "height": 28 },
-        "sprite": { "type": "animated-sprite", "use": "../components/player.json", "scale": 2 }
+        "body": { "type": "pyrus-character-body", "width": 24, "height": 28 },
+        "sprite": { "type": "pyrus-animated-sprite", "use": "../components/player.json", "scale": 2 }
       }
     },
     { "name": "boss", "use": "../objects/boss.json", "x": 960, "y": 330 }
@@ -51,8 +51,8 @@ Hay tres formatos:
   "format": "game-object",
   "version": 1,
   "components": {
-    "body": { "type": "game-character-body", "width": 64, "height": 64, "layer": "enemy" },
-    "sprite": { "type": "animated-sprite", "use": "../components/boss.json", "scale": 2 },
+    "body": { "type": "pyrus-character-body", "width": 64, "height": 64, "layer": "enemy" },
+    "sprite": { "type": "pyrus-animated-sprite", "use": "../components/boss.json", "scale": 2 },
     "health": { "type": "game-health", "max": 20 }
   }
 }
@@ -67,7 +67,7 @@ de un solo objeto.
 {
   "format": "game-component",
   "version": 1,
-  "type": "animated-sprite",
+  "type": "pyrus-animated-sprite",
   "src": "../assets/sprites/player.png",
   "cell-width": 32,
   "cell-height": 32,
@@ -87,8 +87,8 @@ de un solo objeto.
 
 ```json
 "components": {
-  "body": { "type": "game-character-body", "width": 64, "height": 64 },
-  "sprite": { "type": "animated-sprite", "use": "../components/boss.json" },
+  "body": { "type": "pyrus-character-body", "width": 64, "height": 64 },
+  "sprite": { "type": "pyrus-animated-sprite", "use": "../components/boss.json" },
   "health": { "type": "game-health", "max": 20 }
 }
 ```
@@ -157,15 +157,15 @@ el JSON resultante es plano y no conserva la procedencia de cada componente.
 Un componente puede usarse solo como Web Component:
 
 ```html
-<animated-sprite src="./assets/sprites/player.png" cell-width="32" cell-height="32"></animated-sprite>
+<pyrus-animated-sprite src="./assets/sprites/player.png" cell-width="32" cell-height="32"></pyrus-animated-sprite>
 ```
 
 En una escena HTML, cada objeto y componente puede usar `use`:
 
 ```html
-<game-object id="boss" x="900" y="300" use="../objects/boss.json">
+<pyrus-object id="boss" x="900" y="300" use="../objects/boss.json">
   <game-health name="health" max="20"></game-health>
-</game-object>
+</pyrus-object>
 ```
 
 El motor espera la resolución de `use` antes de dar por listo el objeto, así que no hace

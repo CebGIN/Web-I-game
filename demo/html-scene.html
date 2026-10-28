@@ -10,28 +10,28 @@
   <main class="stage">
     <div id="viewport">
       <!-- La escena declarada directamente en HTML, sin template. -->
-      <game-world world-width="1280" world-height="720" gravity="0" fixed-hz="60">
-        <game-object id="player" x="160" y="346" use="./objects/player.json"></game-object>
-        <game-object id="boss" x="960" y="330" use="./objects/boss.json">
+      <pyrus-world world-width="1280" world-height="720" gravity="0" fixed-hz="60">
+        <pyrus-object id="player" x="160" y="346" use="./objects/player.json"></pyrus-object>
+        <pyrus-object id="boss" x="960" y="330" use="./objects/boss.json">
           <game-health name="health" max="20"></game-health>
-        </game-object>
+        </pyrus-object>
 
-        <game-object id="coin-1" x="300" y="150" use="./objects/coin.json"></game-object>
-        <game-object id="coin-2" x="560" y="120" use="./objects/coin.json"></game-object>
-        <game-object id="coin-3" x="560" y="560" use="./objects/coin.json"></game-object>
-        <game-object id="coin-4" x="340" y="540" use="./objects/coin.json"></game-object>
-        <game-object id="coin-5" x="1100" y="120" use="./objects/coin.json"></game-object>
+        <pyrus-object id="coin-1" x="300" y="150" use="./objects/coin.json"></pyrus-object>
+        <pyrus-object id="coin-2" x="560" y="120" use="./objects/coin.json"></pyrus-object>
+        <pyrus-object id="coin-3" x="560" y="560" use="./objects/coin.json"></pyrus-object>
+        <pyrus-object id="coin-4" x="340" y="540" use="./objects/coin.json"></pyrus-object>
+        <pyrus-object id="coin-5" x="1100" y="120" use="./objects/coin.json"></pyrus-object>
 
-        <game-object id="wall-north" x="0" y="0" use="./objects/wall-h.json"></game-object>
-        <game-object id="wall-south" x="0" y="688" use="./objects/wall-h.json"></game-object>
-        <game-object id="wall-west" x="0" y="0" use="./objects/wall-v.json"></game-object>
-        <game-object id="wall-east" x="1248" y="0" use="./objects/wall-v.json"></game-object>
+        <pyrus-object id="wall-north" x="0" y="0" use="./objects/wall-h.json"></pyrus-object>
+        <pyrus-object id="wall-south" x="0" y="688" use="./objects/wall-h.json"></pyrus-object>
+        <pyrus-object id="wall-west" x="0" y="0" use="./objects/wall-v.json"></pyrus-object>
+        <pyrus-object id="wall-east" x="1248" y="0" use="./objects/wall-v.json"></pyrus-object>
 
-        <game-object id="pillar-nw" x="420" y="210" use="./objects/pillar.json"></game-object>
-        <game-object id="pillar-ne" x="800" y="210" use="./objects/pillar.json"></game-object>
-        <game-object id="pillar-sw" x="420" y="454" use="./objects/pillar.json"></game-object>
-        <game-object id="pillar-se" x="800" y="454" use="./objects/pillar.json"></game-object>
-      </game-world>
+        <pyrus-object id="pillar-nw" x="420" y="210" use="./objects/pillar.json"></pyrus-object>
+        <pyrus-object id="pillar-ne" x="800" y="210" use="./objects/pillar.json"></pyrus-object>
+        <pyrus-object id="pillar-sw" x="420" y="454" use="./objects/pillar.json"></pyrus-object>
+        <pyrus-object id="pillar-se" x="800" y="454" use="./objects/pillar.json"></pyrus-object>
+      </pyrus-world>
       <pre id="error" hidden></pre>
     </div>
     <p class="help">
@@ -52,7 +52,7 @@
     } from '../src/js/index.js';
     import { CombatSystem, KnockbackSystem } from './js/gameplay.js';
 
-    const world = document.querySelector('game-world');
+    const world = document.querySelector('pyrus-world');
     world.input.bind({
       left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
       up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'],

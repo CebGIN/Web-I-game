@@ -1,4 +1,4 @@
-# Memoria de diseño — engine de componentes y demo
+# Memoria de diseño — Pyrus Engine y demo
 
 > Documento de contexto y decisiones. Explica **qué** se construyó, **por qué** y **qué
 > se descartó**, para que cualquier integrante pueda retomar el proyecto sin reconstruir
@@ -19,9 +19,9 @@
 La A3 convierte la demo de la A2 en un **motor de componentes reutilizable** más una
 micro-aventura top-down con un jefe.
 
-- `<game-world>` es el contenedor de runtime y el dueño del loop.
-- `<game-object>` es una entidad plana con transform.
-- Los componentes son custom elements hijos del `game-object`.
+- `<pyrus-world>` es el contenedor de runtime y el dueño del loop.
+- `<pyrus-object>` es una entidad plana con transform.
+- Los componentes son custom elements hijos del `pyrus-object`.
 - Los sistemas son módulos JS registrados con `world.use(...)`.
 - Los documentos JSON describen objetos y componentes; no hay árbol de escena.
 - Cada componente resuelve su `use` y sus recursos; el objeto espera a sus componentes;
@@ -32,7 +32,7 @@ micro-aventura top-down con un jefe.
 
 1. **Vanilla y sin build.** Módulos ES, Custom Elements, Canvas 2D. Se sirve por HTTP.
 2. **Composición, no herencia.** Una entidad es lo que sus componentes hacen.
-3. **Mundo plano.** No hay `game-object` anidados en esta entrega.
+3. **Mundo plano.** No hay `pyrus-object` anidados en esta entrega.
 4. **Datos declarativos, runtime explícito.** JSON para documentos; DOM para el runtime.
 5. **Una sola fuente de verdad por schema.** `static schema` alimenta validación, loader
    y documentación.
@@ -44,7 +44,7 @@ micro-aventura top-down con un jefe.
 
 ### D01 — ECS híbrido nativo del DOM
 
-Las entidades son `<game-object>`; los componentes son custom elements; los sistemas son
+Las entidades son `<pyrus-object>`; los componentes son custom elements; los sistemas son
 módulos JS. Se aprovecha el DOM como registro visible y se evita un ECS data-oriented.
 
 **Costo:** las consultas y el orden del DOM importan; para decenas de entidades alcanza.
@@ -56,8 +56,8 @@ Los sistemas no son elementos HTML: se registran con `world.use(...)`.
 
 ### D03 — Mundo plano
 
-No hay `game-object` dentro de `game-object`. Todos son hijos directos de `game-world`.
-Esto simplifica transform, física, render y serialización. Un `game-object` con
+No hay `pyrus-object` dentro de `pyrus-object`. Todos son hijos directos de `pyrus-world`.
+Esto simplifica transform, física, render y serialización. Un `pyrus-object` con
 `children` es un error de validación.
 
 **Puerta abierta:** si el juego necesitara objetos compuestos, se migra a una jerarquía
@@ -68,13 +68,13 @@ explícita; los componentes no cambiarían.
 La carga es asíncrona y se coordina de abajo hacia arriba:
 
 ```text
-componente → game-object → game-world
+componente → pyrus-object → pyrus-world
 ```
 
 - Cada componente expone `whenSettled()`.
 - El objeto espera a todos sus componentes.
 - El mundo espera a todos los objetos iniciales.
-- La escena está oculta con `game-world[data-state="loading"]`.
+- La escena está oculta con `pyrus-world[data-state="loading"]`.
 - Al terminar queda `ready` o `partial`; recién ahí arranca el juego.
 
 **Motivo:** permite HTML directo, componentes standalone, `use` asíncrono y carga
@@ -85,26 +85,26 @@ listas.
 
 ### D05 — Un solo loop
 
-`<game-world>` corre un único `requestAnimationFrame`, acumula tiempo y ejecuta pasos
-fijos de `1 / fixed-hz`. `animated-sprite` conserva su `rAF` interno, pero el mundo lo
+`<pyrus-world>` corre un único `requestAnimationFrame`, acumula tiempo y ejecuta pasos
+fijos de `1 / fixed-hz`. `pyrus-animated-sprite` conserva su `rAF` interno, pero el mundo lo
 pausa y reanuda.
 
 ### D06 — Taxonomía de cuerpos
 
-- `<game-static-body>`: sólido inmóvil.
-- `<game-character-body>`: sólido movido por su controller.
-- `<game-rigid-body>`: sólido integrado por física.
-- `<game-trigger>`: sensor; emite `trigger-enter` / `trigger-exit`.
+- `<pyrus-static-body>`: sólido inmóvil.
+- `<pyrus-character-body>`: sólido movido por su controller.
+- `<pyrus-rigid-body>`: sólido integrado por física.
+- `<pyrus-trigger>`: sensor; emite `trigger-enter` / `trigger-exit`.
 
-`game-attack` y `game-pickup` son especializaciones de `game-trigger` que viven en la
+`game-attack` y `game-pickup` son especializaciones de `pyrus-trigger` que viven en la
 capa de juego (`demo/js/`), no en el engine. `velocity` es una propiedad del cuerpo;
 `onFloor` es un flag.
 
 ### D07 — Sprites
 
-`<animated-sprite>` y `<static-sprite>` comparten `SpriteSheetElement` (carga, recorte,
-escala, flip, offsets). El pivote del `game-object` es la esquina superior izquierda.
-`animated-sprite` es el único componente con `rAF` propio.
+`<pyrus-animated-sprite>` y `<pyrus-static-sprite>` comparten `SpriteSheetElement` (carga, recorte,
+escala, flip, offsets). El pivote del `pyrus-object` es la esquina superior izquierda.
+`pyrus-animated-sprite` es el único componente con `rAF` propio.
 
 El sprite ya no usa `resource` ni un registro global: su `use` es su definición.
 
@@ -191,7 +191,7 @@ src/js/
     math.js             vec2 + aabb
   components/
     bodies.js           cuerpos: estático, character, rigid, trigger
-    sprites.js          sprite sheet, static-sprite, animated-sprite
+    sprites.js          sprite sheet, pyrus-static-sprite, pyrus-animated-sprite
   systems/
     physics.js          física + colisión
     camera-system.js    cámara
@@ -212,7 +212,7 @@ demo/
 El motor expone mecanismos; la demo concentra las reglas. `demo/js/gameplay.js` reúne
 `game-health`, `game-attack`, `game-pickup`, `CombatSystem` y `KnockbackSystem`.
 
-`game-world` es el contenedor; no se serializa como nodo del documento. El documento
+`pyrus-world` es el contenedor; no se serializa como nodo del documento. El documento
 describe la lista de objetos y, opcionalmente, la configuración del mundo.
 
 ## 5. Pipeline de un paso
@@ -261,7 +261,7 @@ entidad y la escena sigue parcial.
 ## 8. Descartado / abierto
 
 - Editor visual: se retoma en otra iteración.
-- Jerarquía de `game-object`: fuera de alcance; el mundo es plano.
+- Jerarquía de `pyrus-object`: fuera de alcance; el mundo es plano.
 - `sprite-resource` y `resource`: eliminados.
 - Sonido, guardado, segundo nivel: fuera del MVP.
 - Benchmark formal de 60 fps: pendiente.

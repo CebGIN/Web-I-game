@@ -10,7 +10,7 @@
       "kind": "score"
     },
     "sprite": {
-      "type": "animated-sprite",
+      "type": "pyrus-animated-sprite",
       "use": "../components/coin.json",
       "scale": 2,
       "animation": "spin",
