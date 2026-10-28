@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gato naranja — prueba de sprite</title>
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      gap: 24px;
+      background: #22242c;
+      color: #e8e4dc;
+      font: 14px/1.4 ui-monospace, monospace;
+    }
+    .checker {
+      padding: 32px;
+      background-color: #3b3e48;
+      background-image:
+        linear-gradient(45deg, #343742 25%, transparent 25%),
+        linear-gradient(-45deg, #343742 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #343742 75%),
+        linear-gradient(-45deg, transparent 75%, #343742 75%);
+      background-size: 32px 32px;
+      background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+      border-radius: 10px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 640px;
+    }
+    button {
+      padding: 8px 14px;
+      border: 1px solid #5b5f6e;
+      border-radius: 6px;
+      background: #2e313b;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:hover { background: #3a3e4a; }
+    label { display: flex; align-items: center; gap: 6px; }
+    .hint { color: #9aa0ae; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="checker">
+    <pyrus-animated-sprite id="cat" use="./components/cat.json" animation="idle-side" scale="6"></pyrus-animated-sprite>
+  </div>
+
+  <div class="controls">
+    <button data-anim="idle-side">Idle</button>
+    <button data-anim="jump-side">Saltar</button>
+    <button data-anim="fall-side">Caer</button>
+    <button data-anim="land-side">Aterrizar</button>
+    <button data-anim="dash-side">Dash</button>
+    <button data-anim="walk-side">Caminar</button>
+    <label><input id="flip" type="checkbox"> Espejar</label>
+  </div>
+
+  <p class="hint">Celdas 32×32 · escala 6 · <code>use="./components/cat.json"</code></p>
+
+  <script type="module">
+    import '../src/js/components/sprites.js';
+
+    const cat = document.querySelector('#cat');
+    const flip = document.querySelector('#flip');
+
+    const settled = await cat.whenSettled();
+    if (!settled.ok) console.error(settled.error);
+
+    for (const button of document.querySelectorAll('[data-anim]')) {
+      button.addEventListener('click', () => cat.play(button.dataset.anim, { restart: true }));
+    }
+    flip.addEventListener('change', () => { cat.flip = flip.checked; });
+
+    window.cat = cat;
+  </script>
+</body>
+</html>
