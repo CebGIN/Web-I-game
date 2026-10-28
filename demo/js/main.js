@@ -1,15 +1,16 @@
 import '../../src/js/index.js';
-import './player-controller.js';
-import './boss-ai.js';
-import './projectile.js';
-import './wall-visual.js';
+import './player.js';
+import './boss.js';
+import './gameplay.js';
+import './ui.js';
 import {
-  InputSystem, PhysicsSystem, CollisionSystem, CombatSystem, CameraSystem, RenderSystem, DebugSystem,
+  InputSystem, PhysicsSystem, CollisionSystem, CameraSystem, RenderSystem, DebugSystem,
 } from '../../src/js/index.js';
-import { createHUD } from './hud.js';
+import { CombatSystem, KnockbackSystem } from './gameplay.js';
+import { createHUD } from './ui.js';
 
 const SCENE = './scenes/arena.json';
-const world = document.querySelector('game-world');
+const world = document.querySelector('pyrus-world');
 
 world.input.bind({
   left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'],
@@ -58,6 +59,7 @@ world
   .use(new InputSystem())
   .use(new PhysicsSystem())
   .use(new CollisionSystem())
+  .use(new KnockbackSystem())
   .use(new CombatSystem())
   .use(new CameraSystem({ target: '#player', lerp: 8 }))
   .use(new RenderSystem())

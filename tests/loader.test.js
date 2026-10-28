@@ -8,8 +8,8 @@ test('loadScene carga la arena y espera a que todo esté listo', async () => {
   const result = await world.whenSettled();
   assert(result.ok, `errores: ${result.errors}`);
   assertEq(world.entities.length, 15);
-  assertEq(world.query('#player')[0].health.max, 5);
-  assertEq(world.query('#boss')[0].health.max, 20);
+  assertEq(world.query('#player')[0].getComponent('game-health').max, 5);
+  assertEq(world.query('#boss')[0].getComponent('game-health').max, 20);
   assertEq(world.getAttribute('data-state'), 'ready');
   world.dispose();
 });

@@ -2,9 +2,9 @@
 
 > Generado desde `static schema` de cada componente (`node` + jsdom, ver `tools/`). No editar a mano: si cambia un schema, regenerar.
 
-Los tags de `demo/js/` (player-controller, boss-ai, projectile, wall-visual) pertenecen a la capa de juego, no al engine.
+Pyrus Engine aporta los mecanismos (`src/js/`). Las reglas de la demo viven en `demo/js/` (player, boss, gameplay, ui) y se registran al importar esos módulos.
 
-## `<game-world>`
+## `<pyrus-world>`
 
 Contenedor del mundo y del loop de simulación.
 
@@ -21,7 +21,7 @@ Categoría: `core`
 | `paused` | boolean | `false` |  |
 | `debug` | boolean | `false` |  |
 
-## `<game-object>`
+## `<pyrus-object>`
 
 Entidad del mundo con posición y componentes.
 
@@ -37,7 +37,7 @@ Categoría: `core`
 | `z-index` | number | `0` |  |
 | `hidden` | boolean | `false` |  |
 
-## `<animated-sprite>`
+## `<pyrus-animated-sprite>`
 
 Sprite animado desde un sprite sheet.
 
@@ -63,7 +63,7 @@ Datos (no son atributos HTML):
 |---|---|---|
 | `animations` | object | Mapa de animaciones nombradas. |
 
-## `<static-sprite>`
+## `<pyrus-static-sprite>`
 
 Dibuja una celda fija de un sprite sheet.
 
@@ -82,7 +82,7 @@ Categoría: `sprite`
 | `row` | number | `0` | mín 0 |
 | `column` | number | `0` | mín 0 |
 
-## `<game-static-body>`
+## `<pyrus-static-body>`
 
 Sólido inmóvil.
 
@@ -102,7 +102,7 @@ Categoría: `physics`
 | `max-fall` | number | `1200` | mín 0 |
 | `continuous` | boolean | `false` | Swept AABB (no implementado en v1). |
 
-## `<game-character-body>`
+## `<pyrus-character-body>`
 
 Cuerpo sólido movido por su controller.
 
@@ -122,7 +122,7 @@ Categoría: `physics`
 | `max-fall` | number | `1200` | mín 0 |
 | `continuous` | boolean | `false` | Swept AABB (no implementado en v1). |
 
-## `<game-rigid-body>`
+## `<pyrus-rigid-body>`
 
 Cuerpo movido por la física.
 
@@ -142,7 +142,7 @@ Categoría: `physics`
 | `max-fall` | number | `1200` | mín 0 |
 | `continuous` | boolean | `false` | Swept AABB (no implementado en v1). |
 
-## `<game-trigger>`
+## `<pyrus-trigger>`
 
 Sensor de solapamiento.
 

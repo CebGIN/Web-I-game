@@ -2,7 +2,7 @@ import { test, assert, assertEq } from './test-runner.js';
 import '../src/js/index.js';
 
 test('play() no reinicia una animación no cíclica ya terminada', () => {
-  const sprite = document.createElement('animated-sprite');
+  const sprite = document.createElement('pyrus-animated-sprite');
   sprite.animations = { jump: { row: 0, from: 0, to: 1, fps: 10, loop: false } };
   sprite.play('jump');
   sprite._advance(1000);
@@ -20,7 +20,7 @@ test('play() no reinicia una animación no cíclica ya terminada', () => {
 });
 
 test('flip conserva el reflejo del atributo', () => {
-  const sprite = document.createElement('animated-sprite');
+  const sprite = document.createElement('pyrus-animated-sprite');
   sprite.flip = true;
   assert(sprite.flip && sprite.hasAttribute('flip'));
   sprite.flip = false;
@@ -28,7 +28,7 @@ test('flip conserva el reflejo del atributo', () => {
 });
 
 test('un descriptor sin to/fps usa los defaults', () => {
-  const sprite = document.createElement('animated-sprite');
+  const sprite = document.createElement('pyrus-animated-sprite');
   sprite.animations = { idle: { row: 0, from: 2 } };
   sprite.play('idle');
   sprite._advance(500);
@@ -37,10 +37,10 @@ test('un descriptor sin to/fps usa los defaults', () => {
   sprite.stop();
 });
 
-test('animated-sprite acepta animaciones como dato del fragmento', () => {
-  const sprite = document.createElement('animated-sprite');
+test('pyrus-animated-sprite acepta animaciones como dato del fragmento', () => {
+  const sprite = document.createElement('pyrus-animated-sprite');
   sprite.applyFragment({
-    type: 'animated-sprite',
+    type: 'pyrus-animated-sprite',
     src: './jugador.png',
     'cell-width': 32,
     'cell-height': 32,

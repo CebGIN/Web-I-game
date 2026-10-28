@@ -1,3 +1,5 @@
+import { System } from './scheduler.js';
+
 /** Acciones de input sobre teclado. Escucha eventos y mantiene sets: no consulta el DOM por frame. */
 export class InputAPI {
   constructor() {
@@ -82,4 +84,13 @@ export class InputAPI {
   endStep() { this._pressed.clear(); this._released.clear(); }
   /** Evita teclas "pegadas" (blur / pestaña oculta). */
   reset() { this._keys.clear(); this._pressed.clear(); this._released.clear(); }
+}
+
+/** Activa la escucha de teclado de `world.input` (el mapa de acciones lo configura la capa de juego). */
+export class InputSystem extends System {
+  static name = 'input';
+  stage = 'input';
+  order = 0;
+  init(world) { this._world = world; world.input.attach(window); }
+  dispose() { this._world?.input.detach(); }
 }

@@ -3,7 +3,7 @@
   "version": 1,
   "components": {
     "body": {
-      "type": "game-rigid-body",
+      "type": "pyrus-rigid-body",
       "width": 12,
       "height": 12,
       "layer": "projectile",
@@ -12,7 +12,7 @@
       "max-speed": 600
     },
     "sprite": {
-      "type": "animated-sprite",
+      "type": "pyrus-animated-sprite",
       "use": "../components/projectile.json",
       "scale": 2,
       "animation": "fly",

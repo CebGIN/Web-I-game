@@ -3,14 +3,14 @@
   "version": 1,
   "components": {
     "body": {
-      "type": "game-character-body",
+      "type": "pyrus-character-body",
       "width": 24,
       "height": 28,
       "layer": "player",
       "mask": "world,enemy"
     },
     "sprite": {
-      "type": "animated-sprite",
+      "type": "pyrus-animated-sprite",
       "use": "../components/player.json",
       "scale": 2,
       "animation": "idle-down",

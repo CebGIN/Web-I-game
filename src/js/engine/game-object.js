@@ -4,10 +4,10 @@ import { resolveUse } from './fragments.js';
 
 const domOrder = (a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1);
 
-/** `<game-object>`: entidad con transform. Mundo plano en v1. */
+/** `<pyrus-object>`: entidad con transform. Mundo plano en v1. */
 export class GameObject extends HTMLElement {
   static schema = {
-    tag: 'game-object', category: 'core', description: 'Entidad del mundo con posición y componentes.',
+    tag: 'pyrus-object', category: 'core', description: 'Entidad del mundo con posición y componentes.',
     attributes: {
       id: { type: 'string' },
       x: { type: 'number', default: 0 },
@@ -50,7 +50,7 @@ export class GameObject extends HTMLElement {
   }
 
   connectedCallback() {
-    this._world = this.closest('game-world');
+    this._world = this.closest('pyrus-world');
     const s = this.style;
     s.position = 'absolute'; s.left = '0px'; s.top = '0px'; s.willChange = 'transform';
     this._applyTransform();
@@ -71,8 +71,8 @@ export class GameObject extends HTMLElement {
 
   _checkChild(node) {
     if (node instanceof GameComponent) return;
-    if (node.localName === 'game-object') console.warn('[engine] un game-object no puede contener otro game-object (v1 plano):', this.id || this);
-    else console.warn(`[engine] hijo no reconocido <${node.localName}> en game-object "${this.id}": se ignora`);
+    if (node.localName === 'pyrus-object') console.warn('[engine] un pyrus-object no puede contener otro pyrus-object (v1 plano):', this.id || this);
+    else console.warn(`[engine] hijo no reconocido <${node.localName}> en pyrus-object "${this.id}": se ignora`);
   }
 
   _register(c) {
@@ -197,8 +197,6 @@ export class GameObject extends HTMLElement {
   set scale(v) { if (v !== this._scale) { this._scale = v; this._dirty = true; } }
   get zIndex() { return this._z; }
   set zIndex(v) { this._z = v; this.style.zIndex = v ? String(v) : ''; }
-  get worldX() { return this._x; }
-  get worldY() { return this._y; }
 
   _applyTransform() {
     let t = `translate(${this._x}px, ${this._y}px)`;
@@ -215,11 +213,10 @@ export class GameObject extends HTMLElement {
   }
   _index() {
     if (!this._idx) {
-      const idx = { body: null, sprite: null, health: null };
+      const idx = { body: null, sprite: null };
       for (const c of this.components) {
         if (!idx.body && c.bodyType && c.bodyType !== 'trigger') idx.body = c;
         if (!idx.sprite && c.isSprite) idx.sprite = c;
-        if (!idx.health && c.isHealth) idx.health = c;
       }
       this._idx = idx;
     }
@@ -227,8 +224,7 @@ export class GameObject extends HTMLElement {
   }
   get body() { return this._index().body; }
   get sprite() { return this._index().sprite; }
-  get health() { return this._index().health; }
-  get world() { return this._world ?? this.closest('game-world'); }
+  get world() { return this._world ?? this.closest('pyrus-world'); }
 
   getComponent(name) {
     for (const c of this.components) if (c.localName === name || c.getAttribute('name') === name) return c;
@@ -252,4 +248,4 @@ export class GameObject extends HTMLElement {
   dispose() { for (const c of [...this._set]) { try { c.dispose(); } catch (e) { console.error(e); } } }
 }
 
-if (!customElements.get('game-object')) customElements.define('game-object', GameObject);
+if (!customElements.get('pyrus-object')) customElements.define('pyrus-object', GameObject);

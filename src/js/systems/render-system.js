@@ -16,7 +16,7 @@ export class RenderSystem extends System {
   render(world) {
     if (world.paused !== this._wasPaused) {
       this._wasPaused = world.paused;
-      for (const s of world.querySelectorAll('animated-sprite')) {
+      for (const s of world.querySelectorAll('pyrus-animated-sprite')) {
         if (world.paused) s.pause(); else if (!s.hasAttribute('paused')) s.resume();
       }
     }

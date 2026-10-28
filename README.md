@@ -1,6 +1,7 @@
-# Arena del Guardián — engine y demo
+# Arena del Guardián — demo de Pyrus Engine
 
-Engine 2D top-down con Web Components y Canvas 2D, más una demo de jefe con tres fases.
+**Pyrus Engine** es un motor 2D top-down con Web Components y Canvas 2D, más una demo de jefe con tres fases.
+Los componentes propios del motor usan el prefijo `pyrus-`; los de la demo conservan el prefijo `game-`.
 JavaScript ES2022, **sin build y sin dependencias**: se sirve con cualquier servidor HTTP.
 
 ```bash
@@ -16,18 +17,24 @@ Controles: WASD o flechas para moverte, Espacio o J para atacar, Esc o P para pa
 ## Estructura
 
 ```text
-src/js/engine/       núcleo: world, object, component, loader, validación, fragmentos
-src/js/components/   componentes genéricos: cuerpos, sprites, salud, ataques, pickups
-src/js/systems/      input, física, colisión, combate, cámara, render, debug
-demo/                juego: HTML/JSON, JS de gameplay, escena, objetos, componentes, arte
+src/js/engine/       núcleo: world, object, component, loader, validación, fragmentos, math
+src/js/components/   mecanismos: cuerpos y sprites
+src/js/systems/      input, física/colisión, cámara, render, debug
+demo/js/             reglas de la demo: player, boss, gameplay, ui y main
+demo/                juego: HTML/JSON, escena, objetos, componentes, arte
 tests/               suite del engine y de la integración con la demo
 docs/                formato, memoria de diseño, especificación y componentes
 tools/               tests en Node y generación de docs
 ```
 
-`game-world` es el contenedor de runtime. `demo/index.html` carga una escena JSON y
-`demo/html-scene.html` declara la misma lista de objetos directamente en HTML. El motor
-no depende del juego salvo por los componentes de `demo/js/`.
+El motor expone **mecanismos** (cuerpos, triggers, sprites, input, colisión, cámara);
+la demo compone las **reglas** (vida, ataques, recogida, combate, knockback y animación
+del jugador). Por eso los prefabs de la demo se cargan importando `demo/js/main.js` o
+sus módulos: `src/js/index.js` por sí solo no registra `game-health`, `game-attack`,
+`game-pickup`, etc.
+
+`pyrus-world` es el contenedor de runtime. `demo/index.html` carga una escena JSON y
+`demo/html-scene.html` declara la misma lista de objetos directamente en HTML.
 
 ## Modelo de documentos
 
@@ -60,7 +67,7 @@ componente trae su `src`, celdas y animaciones.
 {
   "format": "game-component",
   "version": 1,
-  "type": "animated-sprite",
+  "type": "pyrus-animated-sprite",
   "src": "../assets/sprites/boss.png",
   "cell-width": 48,
   "cell-height": 48,
@@ -77,12 +84,12 @@ heredado y cambiar el `type` de un componente es error.
 La misma escena en HTML no necesita template:
 
 ```html
-<game-world world-width="1280" world-height="720">
-  <game-object id="player" x="160" y="346" use="./objects/player.json"></game-object>
-  <game-object id="boss" x="960" y="330" use="./objects/boss.json">
+<pyrus-world world-width="1280" world-height="720">
+  <pyrus-object id="player" x="160" y="346" use="./objects/player.json"></pyrus-object>
+  <pyrus-object id="boss" x="960" y="330" use="./objects/boss.json">
     <game-health name="health" max="20"></game-health>
-  </game-object>
-</game-world>
+  </pyrus-object>
+</pyrus-world>
 ```
 
 ## Carga asíncrona
@@ -96,7 +103,7 @@ const result = await world.whenSettled();
 world.start();
 ```
 
-- Mientras carga, `game-world[data-state="loading"]` está oculto.
+- Mientras carga, `pyrus-world[data-state="loading"]` está oculto.
 - Al terminar queda `ready` o `partial`.
 - Un objeto que falla se elimina y se reporta en consola; la escena arranca con el resto.
 - Las entidades dinámicas se integran cuando están listas y los sistemas las saltean

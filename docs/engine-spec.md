@@ -1,4 +1,4 @@
-# Especificación del engine
+# Pyrus Engine — especificación
 
 > Contrato técnico del motor, los componentes, los documentos y la demo.
 > Complementa [`design-memory.md`](./design-memory.md) (por qué) y
@@ -14,19 +14,22 @@
 ## 1. Estructura
 
 ```text
-src/js/engine/       núcleo y loader
-src/js/components/   componentes reutilizables
-src/js/systems/      sistemas globales
-demo/                juego y datos
+src/js/engine/       núcleo y loader (incluye math y scheduler)
+src/js/components/   mecanismos: bodies.js y sprites.js
+src/js/systems/      sistemas globales (física/colisión, cámara, render, debug)
+demo/                juego, reglas y datos
 tests/               suite
 tools/               tests Node y docs
 docs/                documentación
 ```
 
-`src/js/index.js` registra `game-object`, `game-world` y los componentes genéricos.
-Los componentes de `demo/js/` se importan desde la demo y no forman parte del engine.
+Los componentes y mecanismos del engine usan el prefijo `pyrus-`; los componentes de la
+demo conservan el prefijo `game-`. `src/js/index.js` registra `pyrus-object`, `pyrus-world` y
+los mecanismos del engine (cuerpos y sprites). Las reglas de la demo (`game-health`, `game-attack`, `game-pickup`,
+`game-animation-state`, combate y knockback) viven en `demo/js/` y se registran al
+importar sus módulos.
 
-## 2. `<game-world>`
+## 2. `<pyrus-world>`
 
 Contenedor del loop, los sistemas, el input y el estado de carga.
 
@@ -49,7 +52,7 @@ Propiedades: `entities` (todas), `activeEntities` (solo `ready`), `query`, `reso
 Atributos: `world-width`, `world-height`, `gravity`, `fixed-hz`, `view-width`,
 `view-height`, `paused`, `debug`.
 
-## 3. `<game-object>`
+## 3. `<pyrus-object>`
 
 Entidad plana con transform. Sus hijos directos son componentes.
 
@@ -59,14 +62,14 @@ Propiedades/métodos: `x`, `y`, `rotation`, `scale`, `zIndex`, `body`, `sprite`,
 `health`, `components`, `getComponent(name)`, `hasComponent`, `addComponent`,
 `removeComponent`, `whenSettled()`, `ready`, `state`, `error`.
 
-- `use` resuelve un `game-object` y aplica sus props/componentes antes de liberar a los
+- `use` resuelve un `pyrus-object` y aplica sus props/componentes antes de liberar a los
   componentes locales.
-- Un `game-object` anidado es rechazado por el validador y advertido en runtime.
+- Un `pyrus-object` anidado es rechazado por el validador y advertido en runtime.
 - Si un componente falla, el objeto se elimina y emite `object-error`.
 
-## 4. `<game-component>`
+## 4. Base de componentes (`GameComponent`)
 
-Base de todos los componentes.
+Clase base de todos los componentes.
 
 ```js
 static schema = {
@@ -117,12 +120,14 @@ Sistemas del engine:
 | `InputSystem` | input | adjunta el teclado |
 | `PhysicsSystem` | fixedUpdate | integra velocidad y gravedad |
 | `CollisionSystem` | fixedUpdate | resuelve AABB y triggers |
-| `CombatSystem` | fixedUpdate | aplica daño de `game-attack` |
 | `CameraSystem` | lateUpdate | sigue un target |
 | `RenderSystem` | render | culling, y-sort, pausa de sprites |
 | `DebugSystem` | render | overlay F1/F2/F3 |
 
 Los sistemas de simulación deben iterar `world.activeEntities`.
+
+La demo agrega sus propios sistemas en `demo/js/gameplay.js`: `KnockbackSystem`
+(fixedUpdate, order 25) y `CombatSystem` (fixedUpdate, order 30).
 
 ## 6. Documentos
 
@@ -154,23 +159,23 @@ queda intacto si falla la validación o la hidratación antes del swap.
 
 ## 8. Readiness y errores
 
-- `game-world[data-state="loading"]` está oculto.
+- `pyrus-world[data-state="loading"]` está oculto.
 - `whenSettled()` espera a los objetos iniciales (no a los dinámicos).
 - Estado final: `ready` (todo bien) o `partial` (algún objeto eliminado).
 - Un objeto con error se elimina y se loguea:
-  `[scene] object "coin-3" failed: <animated-sprite> (use="..."): ...`
+  `[scene] object "coin-3" failed: <pyrus-animated-sprite> (use="..."): ...`
 - Los sistemas saltean entidades no listas.
 - Las entidades dinámicas se integran cuando terminan.
 
 ## 9. Sprites
 
-`<animated-sprite>` y `<static-sprite>` comparten `SpriteSheetElement`.
+`<pyrus-animated-sprite>` y `<pyrus-static-sprite>` comparten `SpriteSheetElement`.
 
 Atributos comunes: `src`, `cell-width`, `cell-height`, `scale`, `flip`, `pixelated`,
 `offset-x`, `offset-y`.
 
-`animated-sprite` agrega `animation`, `autoplay`, `paused` y el dato `animations`.
-`static-sprite` agrega `row` y `column`.
+`pyrus-animated-sprite` agrega `animation`, `autoplay`, `paused` y el dato `animations`.
+`pyrus-static-sprite` agrega `row` y `column`.
 
 `src` se resuelve relativo al archivo que lo declara. Un fragmento `use` puede aportar
 `src`, celdas y `animations`; los atributos locales tienen prioridad.
@@ -178,11 +183,14 @@ Atributos comunes: `src`, `cell-width`, `cell-height`, `scale`, `flip`, `pixelat
 ## 10. Demo
 
 - `demo/index.html`: escenario y HUD.
-- `demo/js/main.js`: importa el engine y los componentes del juego, registra sistemas,
+- `demo/js/main.js`: importa el engine y las reglas del juego, registra sistemas,
   carga `scenes/arena.json`, espera `whenSettled()` y arranca.
+- `demo/js/player.js`: controlador del jugador y selección de animación.
+- `demo/js/boss.js`: IA del jefe y proyectiles.
+- `demo/js/gameplay.js`: vida, ataques, recogida, combate y knockback.
+- `demo/js/ui.js`: HUD y relleno visual de paredes.
 - `demo/objects/`: player, boss, coin, projectile, walls, pillar.
 - `demo/components/`: fragmentos de sprite.
-- `demo/js/hud.js`: corazones, barra del jefe, pausa, victoria, derrota y reinicio.
 
 ## 11. Tests
 

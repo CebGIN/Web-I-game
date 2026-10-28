@@ -13,7 +13,7 @@ test('un objeto usa un fragmento y resuelve sus componentes', async () => {
   assert(sprite.getAttribute('src').endsWith('/demo/assets/sprites/boss.png'), sprite.getAttribute('src'));
   assert(sprite.animations.idle, 'animación idle');
   assertEq(sprite.animations.idle.fps, 5);
-  assertEq(boss.health.max, 20);
+  assertEq(boss.getComponent('game-health').max, 20);
   world.dispose();
 });
 
@@ -29,7 +29,7 @@ test('los overrides locales pisan el fragmento de objeto', async () => {
   }, fixtureURL('minimal-scene.json'));
   await world.whenSettled();
   const boss = world.query('#boss')[0];
-  assertEq(boss.health.max, 30);
+  assertEq(boss.getComponent('game-health').max, 30);
   assertEq(boss.components.length, 5);
   world.dispose();
 });
@@ -58,7 +58,7 @@ test('use en un componente resuelve src y animaciones', async () => {
     objects: [{
       name: 'solo',
       components: {
-        sprite: { type: 'animated-sprite', use: demoURL('components/player.json'), scale: 3 },
+        sprite: { type: 'pyrus-animated-sprite', use: demoURL('components/player.json'), scale: 3 },
       },
     }],
   }, fixtureURL('minimal-scene.json'));

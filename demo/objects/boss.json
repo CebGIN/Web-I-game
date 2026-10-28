@@ -3,14 +3,14 @@
   "version": 1,
   "components": {
     "body": {
-      "type": "game-character-body",
+      "type": "pyrus-character-body",
       "width": 64,
       "height": 64,
       "layer": "enemy",
       "mask": "world"
     },
     "sprite": {
-      "type": "animated-sprite",
+      "type": "pyrus-animated-sprite",
       "use": "../components/boss.json",
       "scale": 2,
       "animation": "idle",

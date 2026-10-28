@@ -1,7 +1,7 @@
 import { System } from '../engine/scheduler.js';
-import { clamp } from '../engine/math/vec2.js';
+import { clamp } from '../engine/math.js';
 
-/** Sigue a un objetivo con suavizado y clampea a los límites del mundo. Aplica el transform al <game-world>. */
+/** Sigue a un objetivo con suavizado y clampea a los límites del mundo. Aplica el transform al <pyrus-world>. */
 export class CameraSystem extends System {
   static name = 'camera';
   stage = 'lateUpdate';

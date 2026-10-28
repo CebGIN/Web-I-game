@@ -1,5 +1,6 @@
 import { test, assert, assertEq } from './test-runner.js';
 import '../src/js/index.js';
+import '../demo/js/gameplay.js';
 import {
   validateScene, validateObjectFragment, validateComponentFragment, SceneValidationError,
 } from '../src/js/engine/validation.js';
@@ -18,7 +19,7 @@ test('un game-scene mínimo es válido', () => {
 });
 
 test('el formato viejo con root no es válido', () => {
-  fails(() => validateScene({ format: 'game-scene', version: 1, root: { type: 'game-world' } }), (e) => {
+  fails(() => validateScene({ format: 'game-scene', version: 1, root: { type: 'pyrus-world' } }), (e) => {
     assert(e instanceof SceneValidationError);
     assertEq(e.path, 'scene.version');
   });
@@ -43,7 +44,7 @@ test('game-object es un documento válido', () => {
     format: 'game-object', version: 1,
     components: {
       health: { type: 'game-health', max: 3 },
-      sprite: { type: 'animated-sprite', src: './player.png' },
+      sprite: { type: 'pyrus-animated-sprite', src: './player.png' },
     },
   };
   validateObjectFragment(json);
@@ -52,7 +53,7 @@ test('game-object es un documento válido', () => {
 
 test('game-component acepta src y animations', () => {
   const json = {
-    format: 'game-component', version: 1, type: 'animated-sprite',
+    format: 'game-component', version: 1, type: 'pyrus-animated-sprite',
     src: './player.png', 'cell-width': 32, 'cell-height': 32,
     animations: { idle: { row: 0, from: 0, to: 3, fps: 6 } },
   };

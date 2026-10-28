@@ -1,13 +1,13 @@
-# `<animated-sprite>` — API
+# `<pyrus-animated-sprite>` — API
 
-Componente visual del engine y continuación de la A2. Dibuja celdas de un sprite sheet
+Componente visual de Pyrus Engine y continuación de la A2. Dibuja celdas de un sprite sheet
 en un `<canvas>` dentro de su Shadow DOM. No conoce teclado, física ni escenario.
 
 ## Uso standalone
 
 ```html
-<animated-sprite id="player" src="./assets/sprites/player.png"
-  cell-width="32" cell-height="32" scale="3"></animated-sprite>
+<pyrus-animated-sprite id="player" src="./assets/sprites/player.png"
+  cell-width="32" cell-height="32" scale="3"></pyrus-animated-sprite>
 ```
 
 ```js
@@ -28,7 +28,7 @@ Para repetirla: `play(name, { restart: true })`.
 ## Uso con `use`
 
 ```html
-<animated-sprite use="../components/player.json" scale="2"></animated-sprite>
+<pyrus-animated-sprite use="../components/player.json" scale="2"></pyrus-animated-sprite>
 ```
 
 El fragmento `game-component` puede contener `src`, `cell-width`, `cell-height` y
@@ -38,7 +38,7 @@ El fragmento `game-component` puede contener `src`, `cell-width`, `cell-height` 
 {
   "format": "game-component",
   "version": 1,
-  "type": "animated-sprite",
+  "type": "pyrus-animated-sprite",
   "src": "../assets/sprites/player.png",
   "cell-width": 32,
   "cell-height": 32,

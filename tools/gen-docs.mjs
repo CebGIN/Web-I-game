@@ -11,9 +11,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 await import(pathToFileURL(ROOT + '/src/js/index.js'));
-for (const f of ['player-controller','boss-ai','projectile','wall-visual']) await import(pathToFileURL(ROOT + `/demo/js/${f}.js`));
-const tags = ['game-world','game-object','animated-sprite','static-sprite','game-static-body','game-character-body','game-rigid-body','game-trigger','game-attack','game-pickup','game-health','game-animation-state','game-player-controller','game-boss-ai','game-projectile','game-wall-visual'];
-let md = '# Componentes\n\n> Generado desde `static schema` de cada componente (`node` + jsdom, ver `tools/`). No editar a mano: si cambia un schema, regenerar.\n\nLos tags de `demo/js/` (player-controller, boss-ai, projectile, wall-visual) pertenecen a la capa de juego, no al engine.\n';
+for (const f of ['player','boss','gameplay','ui']) await import(pathToFileURL(ROOT + `/demo/js/${f}.js`));
+const tags = ['pyrus-world','pyrus-object','pyrus-animated-sprite','pyrus-static-sprite','pyrus-static-body','pyrus-character-body','pyrus-rigid-body','pyrus-trigger','game-attack','game-pickup','game-health','game-animation-state','game-player-controller','game-boss-ai','game-projectile','game-wall-visual'];
+let md = '# Componentes\n\n> Generado desde `static schema` de cada componente (`node` + jsdom, ver `tools/`). No editar a mano: si cambia un schema, regenerar.\n\nPyrus Engine aporta los mecanismos (`src/js/`). Las reglas de la demo viven en `demo/js/` (player, boss, gameplay, ui) y se registran al importar esos módulos.\n';
 for (const t of tags) {
   const s = customElements.get(t).schema;
   md += `\n## \`<${t}>\`\n\n${s.description ?? ''}\n\nCategoría: \`${s.category}\`\n\n| Atributo | Tipo | Defecto | Notas |\n|---|---|---|---|\n`;

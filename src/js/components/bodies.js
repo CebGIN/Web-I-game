@@ -1,4 +1,4 @@
-import { GameComponent } from '../../engine/game-component.js';
+import { GameComponent, defineComponent } from '../engine/game-component.js';
 
 export const BODY_ATTRS = {
   width: { type: 'number', default: 32, min: 1 },
@@ -25,7 +25,7 @@ export class BodyElement extends GameComponent {
   constructor() {
     super();
     this._aabb = { x: 0, y: 0, w: 0, h: 0 };
-    // Los defaults del schema (p. ej. layer "pickup" en game-pickup) ya están en this._a.
+    // Los defaults del schema (p. ej. layer "pickup" en la demo) ya están en this._a.
     this.layerSet = toSet(this._a.layer);
     this.maskSet = toSet(this._a.mask);
     this._maskAll = this.maskSet.has('*');
@@ -64,15 +64,41 @@ export class MovingBody extends BodyElement {
     this.velocity = { x: 0, y: 0 };
     this.blocked = { x: false, y: false };
     this.onFloor = false;
-    this._knock = { x: 0, y: 0 };
-  }
-
-  /**
-   * Impulso (knockback). Se suma a `velocity` y, como el controller reescribe la velocidad
-   * cada paso, también a un vector aparte que decae con el tiempo.
-   */
-  applyImpulse(x, y) {
-    this.velocity.x += x; this.velocity.y += y;
-    this._knock.x += x; this._knock.y += y;
   }
 }
+
+/** Sólido inmóvil: paredes y obstáculos. */
+export class GameStaticBody extends BodyElement {
+  static schema = { tag: 'pyrus-static-body', category: 'physics', description: 'Sólido inmóvil.', attributes: { ...BODY_ATTRS } };
+  bodyType = 'static';
+}
+defineComponent(GameStaticBody);
+
+/** Sólido movido por su controller; la física integra `velocity`. */
+export class GameCharacterBody extends MovingBody {
+  static schema = { tag: 'pyrus-character-body', category: 'physics', description: 'Cuerpo sólido movido por su controller.', attributes: { ...BODY_ATTRS } };
+  bodyType = 'character';
+}
+defineComponent(GameCharacterBody);
+
+/**
+ * Como character pero sin controller: la física lo mueve (proyectiles, cajas).
+ * Límite documentado: `continuous` (swept AABB) NO está implementado en v1; con velocidades altas
+ * hay tunneling, así que se limita con `max-speed` (velocidad × dt debe ser menor que el cuerpo).
+ */
+export class GameRigidBody extends MovingBody {
+  static schema = { tag: 'pyrus-rigid-body', category: 'physics', description: 'Cuerpo movido por la física.', attributes: { ...BODY_ATTRS } };
+  bodyType = 'rigid';
+}
+defineComponent(GameRigidBody);
+
+export const TRIGGER_ATTRS = { ...BODY_ATTRS, name: { type: 'string', description: 'Para getComponent(name).' } };
+
+/** Sensor: no resuelve ni mueve. Emite trigger-enter / trigger-exit (lo hace el CollisionSystem). */
+export class GameTrigger extends BodyElement {
+  static schema = { tag: 'pyrus-trigger', category: 'physics', description: 'Sensor de solapamiento.', attributes: { ...TRIGGER_ATTRS } };
+  bodyType = 'trigger';
+  /** Cuerpos con los que está en contacto ahora (lo mantiene el CollisionSystem). */
+  contacts = new Set();
+}
+defineComponent(GameTrigger);
