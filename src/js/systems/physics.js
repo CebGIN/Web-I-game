@@ -16,8 +16,12 @@ export class PhysicsSystem extends System {
         const v = c.velocity;
         c.blocked.x = false; c.blocked.y = false; c.onFloor = false;
         if (g !== 0 && c.gravityScale !== 0) v.y += g * c.gravityScale * dt;
-        const speed = Math.hypot(v.x, v.y);
-        if (speed > c.maxSpeed) { v.x *= c.maxSpeed / speed; v.y *= c.maxSpeed / speed; }
+        const speedSq = v.x * v.x + v.y * v.y;
+        if (speedSq > c.maxSpeed * c.maxSpeed) {
+          const speed = Math.sqrt(speedSq);
+          v.x *= c.maxSpeed / speed;
+          v.y *= c.maxSpeed / speed;
+        }
         if (v.y > c.maxFall) v.y = c.maxFall;
         e.x += v.x * dt;
         e.y += v.y * dt;
@@ -29,8 +33,9 @@ export class PhysicsSystem extends System {
 const PASSES = 2;
 
 /**
- * Sólido vs sólido: resolución por el eje de menor penetración (MTV), `blocked`/`onFloor` y
- * collision-enter/exit. Trigger vs sólido: contactos con trigger-enter/exit. Trigger vs trigger: ignorado.
+ * Sólido vs sólido: resolución separada por eje para platformer.
+ * - Siempre resuelve X primero, luego Y, para que onFloor solo se establezca al aterrizar.
+ * - MTV (Minimum Translation Vector) por eje; `blocked` y `onFloor` gestionados por eje.
  * Broadphase O(n²) (suficiente para ~20 cuerpos); el orden es estable (orden DOM).
  */
 export class CollisionSystem extends System {
@@ -57,12 +62,24 @@ export class CollisionSystem extends System {
       }
     }
 
+    // --- Resolución X: mueve todos los sólidos horizontalmente, evita colisiones X ---
     for (let pass = 0; pass < PASSES; pass++) {
       for (let i = 0; i < solids.length; i++) {
         for (let j = i + 1; j < solids.length; j++) {
           const a = solids[i], b = solids[j];
           if ((!a.movable && !b.movable) || a.entity === b.entity || !a.collidesWith(b)) continue;
-          this._resolve(a, b);
+          this._resolveX(a, b);
+        }
+      }
+    }
+
+    // --- Resolución Y: mueve todos los sólidos verticalmente, detecta onFloor ---
+    for (let pass = 0; pass < PASSES; pass++) {
+      for (let i = 0; i < solids.length; i++) {
+        for (let j = i + 1; j < solids.length; j++) {
+          const a = solids[i], b = solids[j];
+          if ((!a.movable && !b.movable) || a.entity === b.entity || !a.collidesWith(b)) continue;
+          this._resolveY(a, b);
         }
       }
     }
@@ -95,22 +112,34 @@ export class CollisionSystem extends System {
     }
     for (const [k, r] of tNext) if (!this._tPrev.has(k)) this._fireTrigger('trigger-enter', r.t, r.s);
     for (const [k, r] of this._tPrev) if (!tNext.has(k)) this._fireTrigger('trigger-exit', r.t, r.s);
-    [this._tPrev, this._tNext] = [tNext, this._tPrev]; this._tNext.clear();
+    [this._tPrev, this._tNext] = [tNext, this._tNext]; this._tNext.clear();
   }
 
-  _resolve(a, b) {
+  _resolveX(a, b) {
     const A = a.aabb, B = b.aabb;
-    const ox = overlapX(A, B), oy = overlapY(A, B);
-    if (ox <= 0 || oy <= 0) return;
+    const ox = overlapX(A, B);
+    if (ox <= 0) return;
     const both = a.movable && b.movable;
-    if (ox < oy) {
-      const dir = A.x + A.w / 2 < B.x + B.w / 2 ? -1 : 1;     // sentido en que se empuja `a`
-      if (a.movable) { a.entity.x += dir * ox * (both ? 0.5 : 1); this._stop(a, 'x'); }
-      if (b.movable) { b.entity.x -= dir * ox * (both ? 0.5 : 1); this._stop(b, 'x'); }
-    } else {
-      const dir = A.y + A.h / 2 < B.y + B.h / 2 ? -1 : 1;
-      if (a.movable) { a.entity.y += dir * oy * (both ? 0.5 : 1); this._stop(a, 'y'); if (dir < 0) a.onFloor = true; }
-      if (b.movable) { b.entity.y -= dir * oy * (both ? 0.5 : 1); this._stop(b, 'y'); if (dir > 0) b.onFloor = true; }
+    const dir = A.x + A.w / 2 < B.x + B.w / 2 ? -1 : 1; // sentido en que se empuja `a`
+    if (a.movable) { a.entity.x += dir * ox * (both ? 0.5 : 1); this._stop(a, 'x'); }
+    if (b.movable) { b.entity.x -= dir * ox * (both ? 0.5 : 1); this._stop(b, 'x'); }
+  }
+
+  _resolveY(a, b) {
+    const A = a.aabb, B = b.aabb;
+    const oy = overlapY(A, B);
+    if (oy <= 0) return;
+    const both = a.movable && b.movable;
+    const dir = A.y + A.h / 2 < B.y + B.h / 2 ? -1 : 1; // -1 = cayó sobre b, 1 = b cayó sobre a
+    if (a.movable) {
+      a.entity.y += dir * oy * (both ? 0.5 : 1);
+      this._stop(a, 'y');
+      if (dir < 0) a.onFloor = true; // a cayó sobre b => a está en el suelo
+    }
+    if (b.movable) {
+      b.entity.y -= dir * oy * (both ? 0.5 : 1);
+      this._stop(b, 'y');
+      if (dir > 0) b.onFloor = true; // b cayó sobre a => b está en el suelo
     }
   }
 
