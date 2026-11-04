@@ -112,13 +112,13 @@ export class CollisionSystem extends System {
     }
     for (const [k, r] of tNext) if (!this._tPrev.has(k)) this._fireTrigger('trigger-enter', r.t, r.s);
     for (const [k, r] of this._tPrev) if (!tNext.has(k)) this._fireTrigger('trigger-exit', r.t, r.s);
-    [this._tPrev, this._tNext] = [tNext, this._tNext]; this._tNext.clear();
+    [this._tPrev, this._tNext] = [tNext, this._tPrev]; this._tNext.clear();
   }
 
   _resolveX(a, b) {
     const A = a.aabb, B = b.aabb;
-    const ox = overlapX(A, B);
-    if (ox <= 0) return;
+    const ox = overlapX(A, B), oy = overlapY(A, B);
+    if (ox <= 0 || oy <= 0) return;
     const both = a.movable && b.movable;
     const dir = A.x + A.w / 2 < B.x + B.w / 2 ? -1 : 1; // sentido en que se empuja `a`
     if (a.movable) { a.entity.x += dir * ox * (both ? 0.5 : 1); this._stop(a, 'x'); }
@@ -127,8 +127,8 @@ export class CollisionSystem extends System {
 
   _resolveY(a, b) {
     const A = a.aabb, B = b.aabb;
-    const oy = overlapY(A, B);
-    if (oy <= 0) return;
+    const ox = overlapX(A, B), oy = overlapY(A, B);
+    if (ox <= 0 || oy <= 0) return;
     const both = a.movable && b.movable;
     const dir = A.y + A.h / 2 < B.y + B.h / 2 ? -1 : 1; // -1 = cayó sobre b, 1 = b cayó sobre a
     if (a.movable) {

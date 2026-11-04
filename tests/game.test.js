@@ -35,6 +35,18 @@ test('el jugador se mueve con el input', async () => {
   world.dispose();
 });
 
+test('la moneda se recoge después de un paso previo del mundo', async () => {
+  const world = await arena();
+  const player = world.query('#player')[0];
+  const coin = world.query('#coin-1')[0];
+  world.step();
+  player.x = coin.x;
+  player.y = coin.y;
+  world.step();
+  assertEq(world.query('#coin-1').length, 0);
+  world.dispose();
+});
+
 test('el ataque del jugador daña al jefe', async () => {
   const world = await arena();
   const player = world.query('#player')[0];
