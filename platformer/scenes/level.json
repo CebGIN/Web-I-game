@@ -1,0 +1,57 @@
+{
+  "format": "game-scene",
+  "version": 2,
+  "id": "level-1",
+  "world": {
+    "width": 1600,
+    "height": 540,
+    "gravity": 1500,
+    "fixed-hz": 60
+  },
+  "objects": [
+    { "name": "cat", "use": "../objects/cat.json", "x": 120, "y": 470 },
+
+    { "name": "wall-left", "x": 0, "y": 0,
+      "components": {
+        "body": { "type": "mask-collision", "width": 24, "height": 540, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 24, "height": 540, "color": "#1f1b2e" }
+      } },
+    { "name": "wall-right", "x": 1576, "y": 0,
+      "components": {
+        "body": { "type": "mask-collision", "width": 24, "height": 540, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 24, "height": 540, "color": "#1f1b2e" }
+      } },
+
+    { "name": "ground", "x": 0, "y": 500,
+      "components": {
+        "body": { "type": "mask-collision", "width": 1600, "height": 40, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 1600, "height": 40, "color": "#2a2538" }
+      } },
+
+    { "name": "plat-1", "x": 320, "y": 420,
+      "components": {
+        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
+      } },
+    { "name": "plat-2", "x": 560, "y": 340,
+      "components": {
+        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
+      } },
+    { "name": "plat-3", "x": 800, "y": 260,
+      "components": {
+        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
+      } },
+    { "name": "plat-4", "x": 1040, "y": 340,
+      "components": {
+        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
+      } },
+    { "name": "plat-5", "x": 1280, "y": 420,
+      "components": {
+        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
+      } }
+  ]
+}

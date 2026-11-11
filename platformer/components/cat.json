@@ -1,0 +1,16 @@
+{
+  "format": "game-component",
+  "version": 1,
+  "type": "pyrus-animated-sprite",
+  "src": "../assets/sprites/cat.png",
+  "cell-width": 32,
+  "cell-height": 32,
+  "animations": {
+    "idle-side": { "row": 0, "from": 0, "to": 3, "fps": 5, "loop": true },
+    "walk-side": { "row": 1, "from": 0, "to": 5, "fps": 10, "loop": true },
+    "jump-side": { "row": 2, "from": 0, "to": 1, "fps": 8, "loop": false },
+    "fall-side": { "row": 3, "from": 0, "to": 1, "fps": 8, "loop": true },
+    "land-side": { "row": 4, "from": 0, "to": 1, "fps": 10, "loop": false },
+    "dash-side": { "row": 5, "from": 0, "to": 3, "fps": 16, "loop": true }
+  }
+}

@@ -1,0 +1,55 @@
+:root {
+  --floor: #17141f;
+  --floor-line: #1e1a2a;
+  --ink: #efe9ff;
+  --muted: #9a90b5;
+  --amber: #ffb454;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: #0d0b12;
+  color: var(--ink);
+  font: 15px/1.4 ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+  display: grid;
+  place-items: center;
+}
+.stage { width: min(100vw, 960px); }
+#viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #000;
+  outline: 2px solid #2a2538;
+}
+.help { margin: 10px 4px 0; color: var(--muted); font-size: 13px; }
+
+pyrus-world[data-state="loading"] { visibility: hidden; }
+pyrus-world {
+  z-index: 0;
+  isolation: isolate;
+  background-color: #14112e;
+  background-image:
+    radial-gradient(150px 150px at 82% 16%, rgba(255, 214, 150, 0.5), rgba(255, 214, 150, 0) 70%),
+    radial-gradient(64px 64px at 82% 16%, rgba(255, 228, 184, 0.95), rgba(255, 228, 184, 0) 62%),
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.9) 1px, transparent 1.6px),
+    radial-gradient(circle at 65% 18%, rgba(255, 255, 255, 0.7) 1px, transparent 1.6px),
+    radial-gradient(circle at 40% 55%, rgba(255, 255, 255, 0.6) 1px, transparent 1.6px),
+    radial-gradient(circle at 88% 42%, rgba(255, 255, 255, 0.6) 1px, transparent 1.6px),
+    linear-gradient(180deg, #0e1130 0%, #232052 40%, #3a2c60 72%, #57396b 100%);
+  background-size:
+    auto, auto, 140px 140px, 220px 220px, 180px 180px, 160px 160px, auto;
+  background-position:
+    right top, right top, 40px 30px, 0 0, 70px 50px, 0 0, 0 0;
+  background-repeat:
+    no-repeat, no-repeat, repeat, repeat, repeat, repeat, no-repeat;
+}
+pyrus-object { pointer-events: none; }
+pyrus-animated-sprite, pyrus-static-sprite { image-rendering: pixelated; }
+
+#error {
+  position: absolute; inset: 12px; z-index: 20; margin: 0; padding: 12px;
+  background: #2a0f16; color: #ffd0d4; white-space: pre-wrap; overflow: auto; font-size: 13px;
+}
+#error[hidden] { display: none; }
