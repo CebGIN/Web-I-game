@@ -74,6 +74,24 @@ export class GameStaticBody extends BodyElement {
 }
 defineComponent(GameStaticBody);
 
+/**
+ * Sólido que colisiona únicamente por máscara: choca con cualquier cuerpo cuya
+ * `layer` figure en su `mask`, sin mirar la `layer` propia ni la `mask` ajena.
+ * `mask="*"` colisiona con todo. Es una alternativa más simple al filtro
+ * layer/mask simétrico de los cuerpos estándar (que se mantiene).
+ */
+export class MaskCollision extends BodyElement {
+  static schema = { tag: 'mask-collision', category: 'physics', description: 'Sólido que colisiona por máscara.', attributes: { ...BODY_ATTRS } };
+  bodyType = 'static';
+
+  collidesWith(other) {
+    if (this._maskAll) return true;
+    for (const l of other.layerSet) if (this.maskSet.has(l)) return true;
+    return false;
+  }
+}
+defineComponent(MaskCollision);
+
 /** Sólido movido por su controller; la física integra `velocity`. */
 export class GameCharacterBody extends MovingBody {
   static schema = { tag: 'pyrus-character-body', category: 'physics', description: 'Cuerpo sólido movido por su controller.', attributes: { ...BODY_ATTRS } };
