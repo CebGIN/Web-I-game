@@ -22,6 +22,7 @@ src/js/components/   mecanismos: cuerpos y sprites
 src/js/systems/      input, física/colisión, cámara, render, debug
 demo/js/             reglas de la demo: player, boss, gameplay, ui y main
 demo/                juego: HTML/JSON, escena, objetos, componentes, arte
+platformer/          demo de plataformas con el sprite del gato (usa `mask-collision`)
 tests/               suite del engine y de la integración con la demo
 docs/                formato, memoria de diseño, especificación y componentes
 tools/               tests en Node y generación de docs
@@ -35,6 +36,21 @@ sus módulos: `src/js/index.js` por sí solo no registra `game-health`, `game-at
 
 `pyrus-world` es el contenedor de runtime. `demo/index.html` carga una escena JSON y
 `demo/html-scene.html` declara la misma lista de objetos directamente en HTML.
+
+## Colisión por máscara (`mask-collision`)
+
+El componente `<mask-collision>` (en `src/js/components/bodies.js`) es un sólido
+estático que colisiona **solo por máscara**: choca con cualquier cuerpo cuya `layer`
+figure en su `mask`, sin mirar la `layer` propia ni la `mask` ajena. `mask="*"`
+colisiona con todo. Convive con los cuerpos estándar (`pyrus-static-body`,
+`pyrus-character-body`, `pyrus-trigger`), que usan el filtro `layer`/`mask` simétrico.
+
+```json
+{ "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" }
+```
+
+La demo de plataformas (`platformer/`) usa `mask-collision` para el suelo, las paredes
+y las plataformas.
 
 ## Modelo de documentos
 
