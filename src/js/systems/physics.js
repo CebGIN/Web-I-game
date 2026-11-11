@@ -119,6 +119,10 @@ export class CollisionSystem extends System {
     const A = a.aabb, B = b.aabb;
     const ox = overlapX(A, B), oy = overlapY(A, B);
     if (ox <= 0 || oy <= 0) return;
+    // Resolver el eje de menor penetración (MTV): si la penetración vertical es
+    // menor, se deja que _resolveY lo resuelva (p. ej. al aterrizar sobre un piso
+    // ancho, el solape horizontal es todo el ancho del cuerpo y no debe empujar).
+    if (oy < ox) return;
     const both = a.movable && b.movable;
     const dir = A.x + A.w / 2 < B.x + B.w / 2 ? -1 : 1; // sentido en que se empuja `a`
     if (a.movable) { a.entity.x += dir * ox * (both ? 0.5 : 1); this._stop(a, 'x'); }
@@ -129,6 +133,9 @@ export class CollisionSystem extends System {
     const A = a.aabb, B = b.aabb;
     const ox = overlapX(A, B), oy = overlapY(A, B);
     if (ox <= 0 || oy <= 0) return;
+    // Simétrico a _resolveX: cede al eje horizontal cuando la penetración horizontal
+    // es menor o igual (p. ej. al chocar contra una pared).
+    if (ox <= oy) return;
     const both = a.movable && b.movable;
     const dir = A.y + A.h / 2 < B.y + B.h / 2 ? -1 : 1; // -1 = cayó sobre b, 1 = b cayó sobre a
     if (a.movable) {
