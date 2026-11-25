@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stray Cat — escena HTML</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <main class="stage">
+    <div id="viewport">
+      <!-- La misma escena de level.json, declarada directamente en HTML. -->
+      <pyrus-world world-width="1600" world-height="540" gravity="1500" fixed-hz="60">
+        <pyrus-object id="cat" x="120" y="470" use="./objects/cat.json"></pyrus-object>
+
+        <pyrus-object id="wall-left" x="0" y="0">
+          <mask-collision name="body" width="24" height="540" layer="world" mask="player"></mask-collision>
+          <game-platform-visual name="visual" width="24" height="540" color="#1f1b2e"></game-platform-visual>
+        </pyrus-object>
+        <pyrus-object id="wall-right" x="1576" y="0">
+          <mask-collision name="body" width="24" height="540" layer="world" mask="player"></mask-collision>
+          <game-platform-visual name="visual" width="24" height="540" color="#1f1b2e"></game-platform-visual>
+        </pyrus-object>
+
+        <pyrus-object id="ground" x="0" y="500">
+          <mask-collision name="body" width="1600" height="40" layer="world" mask="player"></mask-collision>
+          <game-platform-visual name="visual" width="1600" height="40" color="#2a2538"></game-platform-visual>
+        </pyrus-object>
+
+        <pyrus-object id="plat-1" x="320" y="420">
+          <mask-collision name="body" width="180" height="24" layer="world" mask="player"></mask-collision>
+          <game-platform-visual name="visual" width="180" height="24" color="#4a4066"></game-platform-visual>
+        </pyrus-object>
+        <pyrus-object id="plat-2" x="560" y="340">
+          <mask-collision name="body" width="180" height="24" layer="world" mask="player"></mask-collision>
+          <game-platform-visual name="visual" width="180" height="24" color="#4a4066"></game-platform-visual>
+        </pyrus-object>
+        <pyrus-object id="plat-3" x="800" y="260">
+          <mask-collision name="body" width="180" height="24" layer="world" mask="player"></mask-collision>
+          <game-platform-visual name="visual" width="180" height="24" color="#4a4066"></game-platform-visual>
+        </pyrus-object>
+        <pyrus-object id="plat-4" x="1040" y="340">
+          <mask-collision name="body" width="180" height="24" layer="world" mask="player"></mask-collision>
+          <game-platform-visual name="visual" width="180" height="24" color="#4a4066"></game-platform-visual>
+        </pyrus-object>
+        <pyrus-object id="plat-5" x="1280" y="420">
+          <mask-collision name="body" width="180" height="24" layer="world" mask="player"></mask-collision>
+          <game-platform-visual name="visual" width="180" height="24" color="#4a4066"></game-platform-visual>
+        </pyrus-object>
+      </pyrus-world>
+      <pre id="error" hidden></pre>
+    </div>
+    <p class="help">
+      Escena declarada en HTML · Mover: A/D o flechas · Saltar: Espacio o W ·
+      Dash: Shift o J · <a href="./index.html">volver a la demo JSON</a>
+    </p>
+  </main>
+  <script type="module" src="./js/html-main.js"></script>
+</body>
+</html>
