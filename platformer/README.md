@@ -80,19 +80,21 @@ Se re-exportan desde `src/js/index.js`.
 
 La demo lo usa en `js/reactive.js`:
 
-- `platePressed = signal(false)` — estado compartido entre objetos.
-- `game-reactive-plate` (un `pyrus-trigger`) — escribe `platePressed` al pisarse/soltarse.
-- `game-reactive-bridge` — reacciona con un `effect`: al pisar la placa restaura los
-  tramos; al soltarla, tras `release-delay` derrumba un tramo cada `crumb-interval`,
-  desde el lado de la placa hacia el otro, **por timer** (sin mirar al jugador). Cada
-  tramo que cae se **desvanece y baja** (`fade-time`, `fall-distance`) antes de
+- `platePressed = computed(() => platesActive() > 0)` — derivado reactivo: `true` si hay
+  al menos una placa pisada (hay dos, una por lado; un contador las suma/resta).
+- `game-reactive-plate` (un `pyrus-trigger`) — suma/resta al contador al pisarse/soltarse
+  y se ilumina mientras la pisás.
+- `game-reactive-bridge` — reacciona con un `effect`: mientras haya alguna placa pisada
+  restaura los tramos; al soltarlas, tras `release-delay` derrumba un tramo cada
+  `crumb-interval`, siempre de izquierda a derecha, **por timer** (sin mirar al jugador).
+  Cada tramo que cae se **desvanece y baja** (`fade-time`, `fall-distance`) antes de
   ocultarse. `update(dt)` lleva el tiempo del derrumbe.
 - `game-bridge-segment` — marca los tramos; el manager los junta por tag y los ordena por `x`.
 - `game-respawn` — devuelve al gato a su spawn si cae fuera del mundo (hueco abajo).
 
-`scenes/level.json` tiene una pequeña escalera de dos escalones que sube al puente;
-el puente queda elevado sobre un hueco y sus 6 tramos están ocultos e inactivos hasta
-pisar la placa.
+`scenes/level.json` es simétrico: escalera de dos escalones y placa en **cada lado**,
+unidas por un hueco largo (8 tramos de puente) a la altura de las escaleras. Los tramos
+están ocultos e inactivos hasta que se pisa alguna placa.
 
 ## Verificación
 

@@ -1,40 +1,61 @@
 import { GameComponent, defineComponent } from '../../src/js/engine/game-component.js';
 import { GameTrigger, TRIGGER_ATTRS } from '../../src/js/components/bodies.js';
-import { signal, effect } from '../../src/js/components/reactivity.js';
+import { signal, computed, effect } from '../../src/js/components/reactivity.js';
 
-// Reglas reactivas de la demo: la placa escribe un signal y el puente reacciona
-// a él. El derrumbe temporizado lo lleva `update(dt)` del puente.
+// Reglas reactivas de la demo: las placas escriben un contador y el puente
+// reacciona a "hay alguna placa pisada". El derrumbe temporizado lo lleva
+// `update(dt)` del puente.
 
-/** Estado compartido: ¿hay algo pisando la placa? */
-export const platePressed = signal(false);
+// Cantidad de placas pisadas a la vez (puede haber una por lado).
+const platesActive = signal(0);
+/** Derivado reactivo: ¿hay al menos una placa pisada? */
+export const platePressed = computed(() => platesActive() > 0);
 
-/** Placa de presión: escribe `platePressed` al pisarse/soltarse (y se ilumina). */
+function addPlate(delta) {
+  const next = Math.max(0, platesActive.peek() + delta);
+  if (next !== platesActive.peek()) platesActive(next);
+}
+
+/** Placa de presión: suma/resta al contador y se ilumina mientras la pisás. */
 export class GameReactivePlate extends GameTrigger {
   static schema = {
     tag: 'game-reactive-plate', category: 'game', description: 'Placa de presión que escribe un signal.',
     attributes: { ...TRIGGER_ATTRS },
   };
 
+  constructor() {
+    super();
+    this._onPlate = false;
+    this._pressedSignal = signal(false);
+  }
+
   onAttach() {
     this._onEnter = (e) => {
-      if (e.detail.otherBody?.layerSet?.has('player')) platePressed(true);
+      if (this._onPlate || !e.detail.otherBody?.layerSet?.has('player')) return;
+      this._onPlate = true;
+      this._pressedSignal(true);
+      addPlate(1);
     };
     this._onExit = (e) => {
-      if (e.detail.otherBody?.layerSet?.has('player')) platePressed(false);
+      if (!this._onPlate || !e.detail.otherBody?.layerSet?.has('player')) return;
+      this._onPlate = false;
+      this._pressedSignal(false);
+      addPlate(-1);
     };
     this.addEventListener('trigger-enter', this._onEnter);
     this.addEventListener('trigger-exit', this._onExit);
 
-    // La placa reacciona a su propio estado: se ilumina mientras está pisada.
+    // Cada placa reacciona a su propio estado y se ilumina mientras la pisás.
     this._stopVisual = effect(() => {
       const visual = this.gameObject?.getComponent('game-platform-visual');
-      if (visual) visual.style.filter = platePressed() ? 'brightness(1.45)' : '';
+      if (visual) visual.style.filter = this._pressedSignal() ? 'brightness(1.45)' : '';
     });
   }
 
   onDetach() {
     this.removeEventListener('trigger-enter', this._onEnter);
     this.removeEventListener('trigger-exit', this._onExit);
+    if (this._onPlate) { this._onPlate = false; addPlate(-1); }
     this._stopVisual?.();
     this._stopVisual = null;
   }
@@ -52,16 +73,16 @@ defineComponent(GameBridgeSegment);
 
 /**
  * Puente reactivo:
- * - al pisar la placa todos los tramos aparecen;
- * - al soltarla, tras `release-delay`, se derrumba un tramo cada `crumb-interval`
- *   desde el lado de la placa hacia el otro, sin importar dónde esté el jugador.
+ * - mientras haya alguna placa pisada, todos los tramos están presentes;
+ * - al soltarlas, tras `release-delay`, se derrumba un tramo cada `crumb-interval`
+ *   desde el lado de la placa hacia el otro, por timer (sin mirar al jugador).
  *
  * Cada tramo que cae se desvanece y baja durante `fade-time` (caída de
  * `fall-distance` px) antes de desaparecer.
  */
 export class GameReactiveBridge extends GameComponent {
   static schema = {
-    tag: 'game-reactive-bridge', category: 'game', description: 'Puente que aparece al pisar la placa y se derrumba.',
+    tag: 'game-reactive-bridge', category: 'game', description: 'Puente que aparece al pisar una placa y se derrumba.',
     attributes: {
       'release-delay': { type: 'number', default: 0.9, min: 0 },
       'crumb-interval': { type: 'number', default: 0.18, min: 0 },
