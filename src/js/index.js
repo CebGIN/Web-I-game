@@ -11,6 +11,7 @@ export { GameComponent, defineComponent } from './engine/game-component.js';
 export { System } from './engine/scheduler.js';
 export { SceneValidationError } from './engine/validation.js';
 export { MaskCollision } from './components/bodies.js';
+export { signal, computed, effect, batch, untrack } from './components/reactivity.js';
 export { stringifyScene, loadDocumentData, loadScene, instantiate, worldToJSON } from './engine/scene-loader.js';
 export { resolveUse, clearFragmentCache } from './engine/fragments.js';
 export { InputSystem } from './engine/input.js';

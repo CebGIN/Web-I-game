@@ -31,7 +31,7 @@ globalThis.fetch = async (input) => {
 };
 
 const { run } = await import(pathToFileURL(`${ROOT}/tests/test-runner.js`));
-for (const f of ['format', 'loader', 'fragments', 'readiness', 'sprite', 'game']) {
+for (const f of ['format', 'loader', 'fragments', 'readiness', 'sprite', 'reactivity', 'game']) {
   await import(pathToFileURL(`${ROOT}/tests/${f}.test.js`));
 }
 const { failed } = await run();
