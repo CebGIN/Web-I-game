@@ -19,23 +19,33 @@ La demo sigue el mismo modelo de documentos del proyecto (escena + objetos + com
 - `components/cat.json` — recurso del sprite: define las 6 animaciones del gato
   (`idle-side`, `walk-side`, `jump-side`, `fall-side`, `land-side`, `dash-side`).
 - `objects/cat.json` — objeto del gato: `pyrus-character-body` (colisión) +
-  `pyrus-animated-sprite` (visual) + dos componentes nuevos de reglas.
-- `scenes/level.json` — el `game-world` con `gravity` y las plataformas (suelo,
-  paredes laterales y una escalera de plataformas flotantes).
-- `html-scene.html` — la misma escena declarada directamente en HTML: el `<pyrus-world>`
-  con los atributos del mundo y cada `<pyrus-object>` con sus componentes
-  (`mask-collision` y `game-platform-visual`) como hijos. Usa `js/html-main.js`, que
-  cablea los sistemas y arranca con `startWhenSettled()` sin cargar ningún JSON de escena.
+  `pyrus-animated-sprite` (visual) + los componentes de reglas del controlador,
+  la animación y el respawn.
+- `scenes/level.json` — el `game-world` con `gravity`, entrada con escalones y placas,
+  puente reactivo, hub de habilidad, patio, torre final, checkpoints, meta y
+  recompensas. El diseño y las coordenadas están en `LEVEL-01.md`.
+- `objects/` — prefabs del nivel: suelos, losas, peces, leche, checkpoint, meta y
+  peligro placeholder.
+- `demo/js/gameplay.js` — se importa desde `js/main.js` para registrar `game-pickup`,
+  el componente de las recompensas. No se agregó HUD ni puntaje.
+- `html-scene.html` — ejemplo mínimo de escena declarada directamente en HTML: gato,
+  suelo, paredes y 5 plataformas. No incluye el hueco, las placas, el puente ni el
+  respawn de `level.json`; para la demo completa usar `scenes/level.json`. Usa
+  `js/html-main.js`, que cablea los sistemas y arranca con `startWhenSettled()` sin
+  cargar ningún JSON de escena. El script importa `reactive.js` porque el gato usa
+  `game-respawn`, aunque este ejemplo no use placas ni puente.
 - `js/game.js` — reglas de la demo (la capa de juego, no el motor):
   - `game-cat-controller`: corre, salta (coyote time + buffer + salto variable) y dash.
   - `game-cat-animation`: elige la animación según el estado (dash > jump/fall > land > walk > idle).
   - `game-platform-visual`: relleno decorativo de las plataformas.
-- `js/main.js` — cablea sistemas (input, física, colisión, cámara, render, debug) y carga la escena.
+- `js/main.js` — cablea sistemas (input, física, colisión, cámara, render, debug), importa
+  `demo/js/gameplay.js` y carga la escena.
 - `index.html`, `css/styles.css` — contenedor y estilos.
 
-Todo el escenario colisiona con `mask-collision` (`mask: "player"`): suelo, paredes y
-plataformas chocan por máscara con el gato (`layer: "player"`). El gato conserva su
-`pyrus-character-body` porque `mask-collision` es un sólido estático (inmóvil).
+Todo el escenario sólido colisiona con `mask-collision` (`mask: "player"`): suelo,
+paredes y plataformas chocan por máscara con el gato (`layer: "player"`). El gato
+conserva su `pyrus-character-body` porque `mask-collision` es un sólido estático
+(inmóvil).
 
 ## Cambio en el motor (colisiones)
 
@@ -92,14 +102,17 @@ La demo lo usa en `js/reactive.js`:
 - `game-bridge-segment` — marca los tramos; el manager los junta por tag y los ordena por `x`.
 - `game-respawn` — devuelve al gato a su spawn si cae fuera del mundo (hueco abajo).
 
-`scenes/level.json` es simétrico: escalera de dos escalones y placa en **cada lado**,
-unidas por un hueco largo (8 tramos de puente) a la altura de las escaleras. Los tramos
-están ocultos e inactivos hasta que se pisa alguna placa.
+La primera zona de `scenes/level.json` es simétrica: escalera de dos escalones y placa
+en **cada lado**, unidas por un hueco largo (8 tramos de puente) a la altura de las
+escaleras. Los tramos están ocultos e inactivos hasta que se pisa alguna placa. Después
+del puente, el nivel continúa con el hub de habilidad, el patio y la torre final; el
+detalle está en `LEVEL-01.md`.
 
 ## Verificación
 
 Sin build ni dependencias; para probarlo rápido se usó un smoke test con jsdom
 (crea el mundo, carga la escena, avanza pasos fijos) que confirmó: aterrizaje en el
-suelo, salto/calda/aterrizaje con sus animaciones, dash, que el gato no atraviesa
+suelo, salto/caída/aterrizaje con sus animaciones, dash, que el gato no atraviesa
 la pared lateral, y que el puente aparece al pisar la placa y se derrumba detrás al
-soltarla (con respawn si cae). `node tools/node-tests.mjs` pasa los 43 tests.
+soltarla (con respawn si cae). `node tools/node-tests.mjs` pasa los 43 tests. El nivel
+extendido se validó además con `python3 -m json.tool` y revisión de las rutas `use`.

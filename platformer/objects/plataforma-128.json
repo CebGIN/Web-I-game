@@ -1,0 +1,8 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "body": { "type": "mask-collision", "width": 128, "height": 24, "layer": "world", "mask": "player" },
+    "visual": { "type": "game-platform-visual", "width": 128, "height": 24, "color": "#4a4066" }
+  }
+}

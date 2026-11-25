@@ -1,0 +1,16 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "pickup": {
+      "type": "game-pickup",
+      "width": 20,
+      "height": 20,
+      "value": 1,
+      "kind": "score",
+      "layer": "pickup",
+      "mask": "player"
+    },
+    "visual": { "type": "game-platform-visual", "width": 20, "height": 20, "color": "#7bdff2" }
+  }
+}

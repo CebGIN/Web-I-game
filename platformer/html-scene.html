@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Stray Cat — escena HTML</title>
+  <title>Stray Cat — ejemplo HTML mínimo</title>
   <link rel="stylesheet" href="./css/styles.css">
 </head>
 <body>
   <main class="stage">
     <div id="viewport">
-      <!-- La misma escena de level.json, declarada directamente en HTML. -->
+      <!-- Ejemplo mínimo de escena declarada en HTML. No replica level.json. -->
       <pyrus-world world-width="1600" world-height="540" gravity="1500" fixed-hz="60">
         <pyrus-object id="cat" x="120" y="470" use="./objects/cat.json"></pyrus-object>
 
@@ -51,8 +51,8 @@
       <pre id="error" hidden></pre>
     </div>
     <p class="help">
-      Escena declarada en HTML · Mover: A/D o flechas · Saltar: Espacio o W ·
-      Dash: Shift o J · <a href="./index.html">volver a la demo JSON</a>
+      Escena declarada en HTML (ejemplo mínimo) · Mover: A/D o flechas · Saltar: Espacio, W o ↑ ·
+      Dash: Shift o J · Pausa: F2 · Debug: F1 · <a href="./index.html">volver a la demo JSON</a>
     </p>
   </main>
   <script type="module" src="./js/html-main.js"></script>

@@ -1,4 +1,5 @@
 import '../../src/js/index.js';
+import '../../demo/js/gameplay.js';
 import './game.js';
 import './reactive.js';
 import {

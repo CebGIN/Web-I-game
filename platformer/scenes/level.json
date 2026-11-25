@@ -3,8 +3,8 @@
   "version": 2,
   "id": "level-1",
   "world": {
-    "width": 1600,
-    "height": 540,
+    "width": 3400,
+    "height": 720,
     "gravity": 1500,
     "fixed-hz": 60
   },
@@ -13,13 +13,13 @@
 
     { "name": "wall-left", "x": 0, "y": 0,
       "components": {
-        "body": { "type": "mask-collision", "width": 24, "height": 540, "layer": "world", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 24, "height": 540, "color": "#1f1b2e" }
+        "body": { "type": "mask-collision", "width": 24, "height": 720, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 24, "height": 720, "color": "#1f1b2e" }
       } },
-    { "name": "wall-right", "x": 1576, "y": 0,
+    { "name": "wall-right", "x": 3376, "y": 0,
       "components": {
-        "body": { "type": "mask-collision", "width": 24, "height": 540, "layer": "world", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 24, "height": 540, "color": "#1f1b2e" }
+        "body": { "type": "mask-collision", "width": 24, "height": 720, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 24, "height": 720, "color": "#1f1b2e" }
       } },
 
     { "name": "ground-left", "x": 0, "y": 500,
@@ -118,6 +118,54 @@
       "components": {
         "body": { "type": "mask-collision", "width": 520, "height": 40, "layer": "world", "mask": "player" },
         "visual": { "type": "game-platform-visual", "width": 520, "height": 40, "color": "#2a2538" }
-      } }
+      } },
+
+    { "name": "ground-hub", "use": "../objects/suelo-320.json", "x": 1600, "y": 500 },
+    { "name": "main-a", "use": "../objects/plataforma-128.json", "x": 1960, "y": 440 },
+    { "name": "main-b", "use": "../objects/plataforma-128.json", "x": 2120, "y": 500 },
+    { "name": "main-c", "use": "../objects/plataforma-128.json", "x": 2290, "y": 440 },
+    { "name": "ground-hub-2", "use": "../objects/suelo-240.json", "x": 2460, "y": 500 },
+
+    { "name": "v1", "use": "../objects/plataforma-128.json", "x": 2740, "y": 440 },
+    { "name": "v2", "use": "../objects/plataforma-128.json", "x": 2860, "y": 380 },
+    { "name": "v3", "use": "../objects/plataforma-128.json", "x": 2980, "y": 320 },
+    { "name": "v4", "use": "../objects/plataforma-128.json", "x": 3100, "y": 260 },
+    { "name": "v5", "use": "../objects/plataforma-128.json", "x": 3220, "y": 200 },
+
+    { "name": "dash-ledge", "use": "../objects/plataforma-96.json", "x": 2532, "y": 380 },
+    { "name": "high-ledge", "use": "../objects/plataforma-96.json", "x": 2140, "y": 320 },
+    { "name": "glide-ledge", "use": "../objects/plataforma-96.json", "x": 2820, "y": 500 },
+
+    { "name": "checkpoint-1", "use": "../objects/checkpoint.json", "x": 1240, "y": 440 },
+    { "name": "checkpoint-2", "use": "../objects/checkpoint.json", "x": 2500, "y": 440 },
+    { "name": "goal", "use": "../objects/meta.json", "x": 3248, "y": 120 },
+
+    { "name": "milk-1", "use": "../objects/leche.json", "x": 1350, "y": 476 },
+    { "name": "milk-2", "use": "../objects/leche.json", "x": 2600, "y": 476 },
+
+    { "name": "fish-01", "use": "../objects/pez.json", "x": 250, "y": 460 },
+    { "name": "fish-02", "use": "../objects/pez.json", "x": 300, "y": 440 },
+    { "name": "fish-03", "use": "../objects/pez.json", "x": 350, "y": 460 },
+    { "name": "fish-04", "use": "../objects/pez.json", "x": 470, "y": 430 },
+    { "name": "fish-05", "use": "../objects/pez.json", "x": 560, "y": 400 },
+    { "name": "fish-06", "use": "../objects/pez.json", "x": 680, "y": 400 },
+    { "name": "fish-07", "use": "../objects/pez.json", "x": 760, "y": 400 },
+    { "name": "fish-08", "use": "../objects/pez.json", "x": 840, "y": 400 },
+    { "name": "fish-09", "use": "../objects/pez.json", "x": 960, "y": 400 },
+    { "name": "fish-10", "use": "../objects/pez.json", "x": 1030, "y": 430 },
+    { "name": "fish-11", "use": "../objects/pez.json", "x": 1200, "y": 460 },
+    { "name": "fish-12", "use": "../objects/pez.json", "x": 1450, "y": 460 },
+    { "name": "fish-13", "use": "../objects/pez.json", "x": 1700, "y": 460 },
+    { "name": "fish-14", "use": "../objects/pez.json", "x": 1850, "y": 460 },
+    { "name": "fish-15", "use": "../objects/pez.json", "x": 2000, "y": 400 },
+    { "name": "fish-16", "use": "../objects/pez.json", "x": 2180, "y": 460 },
+    { "name": "fish-17", "use": "../objects/pez.json", "x": 2330, "y": 400 },
+    { "name": "fish-18", "use": "../objects/pez.json", "x": 2550, "y": 460 },
+    { "name": "fish-19", "use": "../objects/pez.json", "x": 2780, "y": 400 },
+    { "name": "fish-20", "use": "../objects/pez.json", "x": 3050, "y": 280 },
+
+    { "name": "golden-dash", "use": "../objects/pez-dorado.json", "x": 2580, "y": 330 },
+    { "name": "golden-jump", "use": "../objects/pez-dorado.json", "x": 2188, "y": 270 },
+    { "name": "golden-glide", "use": "../objects/pez-dorado.json", "x": 2880, "y": 440 }
   ]
 }

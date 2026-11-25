@@ -1,0 +1,14 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "trigger": {
+      "type": "pyrus-trigger",
+      "width": 72,
+      "height": 80,
+      "layer": "goal",
+      "mask": "player"
+    },
+    "visual": { "type": "game-platform-visual", "width": 72, "height": 80, "color": "#ffd23f" }
+  }
+}
