@@ -66,8 +66,13 @@ export class DebugSystem extends System {
       }
     }
     const timings = world.systems.map((s) => `${s.constructor.name.padEnd(10)} ${(s._ms ?? 0).toFixed(2)} ms`).join('\n');
+    const player = entities.find((e) => e.id === 'cat');
+    const velocity = player?.body?.velocity;
+    const playerStats = player && velocity
+      ? `player x ${player.x.toFixed(1)} y ${player.y.toFixed(1)} vx ${velocity.x.toFixed(1)} vy ${velocity.y.toFixed(1)}`
+      : 'player unavailable';
     this._panel.textContent =
       `FPS ${this._fps.toFixed(0)}  pasos ${world.frame}\nentidades ${entities.length}  cuerpos ${bodies}  triggers ${triggers}\n` +
-      `${world.paused ? 'PAUSA  ' : ''}F1 overlay · F2 pausa · F3 paso\n${timings}`;
+      `${world.paused ? 'PAUSA  ' : ''}F1 overlay · F2 pausa · F3 paso\n${timings}\n${playerStats}`;
   }
 }

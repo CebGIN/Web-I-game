@@ -133,7 +133,7 @@
     { "name": "v5", "use": "../objects/plataforma-128.json", "x": 3220, "y": 200 },
 
     { "name": "dash-ledge", "use": "../objects/plataforma-96.json", "x": 2532, "y": 380 },
-    { "name": "high-ledge", "use": "../objects/plataforma-96.json", "x": 2140, "y": 320 },
+    { "name": "high-ledge", "use": "../objects/plataforma-96.json", "x": 2140, "y": 355 },
     { "name": "glide-ledge", "use": "../objects/plataforma-96.json", "x": 2820, "y": 500 },
 
     { "name": "checkpoint-1", "use": "../objects/checkpoint.json", "x": 1240, "y": 440 },
@@ -164,8 +164,8 @@
     { "name": "fish-19", "use": "../objects/pez.json", "x": 2780, "y": 400 },
     { "name": "fish-20", "use": "../objects/pez.json", "x": 3050, "y": 280 },
 
-    { "name": "golden-dash", "use": "../objects/pez-dorado.json", "x": 2580, "y": 330 },
+    { "name": "golden-dash", "use": "../objects/pez-dorado.json", "x": 2580, "y": 400 },
     { "name": "golden-jump", "use": "../objects/pez-dorado.json", "x": 2188, "y": 270 },
-    { "name": "golden-glide", "use": "../objects/pez-dorado.json", "x": 2880, "y": 440 }
+    { "name": "golden-glide", "use": "../objects/pez-dorado.json", "x": 3200, "y": 125}
   ]
 }

@@ -80,15 +80,15 @@ Son opcionales y cada una tiene un pez dorado. La ruta principal no depende de e
 
 | Rama | Objeto | `x` / `y` | Pez dorado | Estado |
 | --- | --- | --- | --- | --- |
-| Dash | `dash-ledge` (`96 × 24`) | `2532` / `380` | `golden-dash` en `2580` / `330` | Ajustada al alcance del dash (`≈ 74 px` extra) |
-| Doble salto | `high-ledge` (`96 × 24`) | `2140` / `320` | `golden-jump` en `2188` / `270` | Reservada; falta el movimiento del gato negro |
-| Planeo | `glide-ledge` (`96 × 24`) | `2820` / `500` | `golden-glide` en `2880` / `440` | Reservada; falta el movimiento del calicó |
+| Dash | `dash-ledge` (`96 × 24`) | `2532` / `380` | `golden-dash` en `2580` / `400` | Prueba manual cerrada |
+| Doble salto | `high-ledge` (`96 × 24`) | `2140` / `355` | `golden-jump` en `2188` / `270` | Reservada; falta el movimiento del gato negro |
+| Planeo | `glide-ledge` (`96 × 24`) | `2820` / `500` | `golden-glide` en `3200` / `125` | Reservada; falta el movimiento del calicó |
 
 `dash-ledge` está a `114` px del borde de `main-c` y a `60` px por encima. En el papel,
 un salto normal alcanza unos `109` px a esa altura, así que el hueco queda fuera del
-salto normal pero se cubre con salto + dash. Hay que confirmarlo en el navegador porque
-el gato puede asomarse por el borde de la plataforma. Las otras dos ramas se dejan
-colocadas para que el amigo las ajuste cuando implemente sus habilidades.
+salto normal pero se cubre con salto + dash. La prueba manual de salto + dash se da
+por cerrada. Las otras dos ramas siguen reservadas hasta que existan sus movimientos;
+sus posiciones registradas arriba reflejan la escena actual.
 
 ## Contrato de componentes
 
