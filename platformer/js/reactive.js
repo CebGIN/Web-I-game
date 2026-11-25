@@ -44,10 +44,12 @@ defineComponent(GameBridgeSegment);
 
 /**
  * Puente reactivo:
- * - al pisar la placa (`platePressed === true`) todos los tramos aparecen;
- * - al soltarla (`false`), tras `release-delay` se derrumba un tramo cada
- *   `crumb-interval`, siempre desde el lado de la placa y solo cuando el
- *   jugador ya pasó ese tramo (desaparece detrás tuyo).
+ * - al pisar la placa todos los tramos aparecen;
+ * - al soltarla, tras `release-delay` se derrumba un tramo cada `crumb-interval`,
+ *   siempre desde el lado de la placa y solo cuando el jugador ya pasó ese tramo.
+ *
+ * Cada tramo que cae se desvanece y baja durante `fade-time` (caída de
+ * `fall-distance` px) antes de desaparecer.
  */
 export class GameReactiveBridge extends GameComponent {
   static schema = {
@@ -56,6 +58,8 @@ export class GameReactiveBridge extends GameComponent {
       'release-delay': { type: 'number', default: 0.9, min: 0 },
       'crumb-interval': { type: 'number', default: 0.18, min: 0 },
       buffer: { type: 'number', default: 8, min: 0 },
+      'fade-time': { type: 'number', default: 0.45, min: 0.01 },
+      'fall-distance': { type: 'number', default: 42, min: 0 },
     },
   };
 
@@ -63,6 +67,7 @@ export class GameReactiveBridge extends GameComponent {
     super();
     this._segments = [];
     this._alive = new Set();
+    this._crumbles = []; // tramos animándose: { seg, t }
     this._player = null;
     this._gathered = false;
     this._mode = 'off'; // off | on | waiting | crumbling
@@ -93,6 +98,19 @@ export class GameReactiveBridge extends GameComponent {
   }
 
   update(dt) {
+    // Anima los tramos que están cayendo (fade + descenso), aunque estén en curso.
+    for (let i = this._crumbles.length - 1; i >= 0; i--) {
+      const crumb = this._crumbles[i];
+      crumb.t += dt;
+      const progress = Math.min(crumb.t / this._a.fadeTime, 1);
+      this._applyCrumbVisual(crumb.seg, progress);
+      if (progress >= 1) {
+        crumb.seg.hidden = true;
+        this._resetVisual(crumb.seg);
+        this._crumbles.splice(i, 1);
+      }
+    }
+
     if (!this._gathered) { this._gather(); return; }
 
     if (this._mode === 'waiting') {
@@ -124,26 +142,54 @@ export class GameReactiveBridge extends GameComponent {
     const width = next.body ? next.body.aabb.w : 0;
     const playerX = this._player?.x ?? 0;
     if (playerX >= next.x + width + this._a.buffer) {
-      this._set(next, false);
+      this._startCrumb(next);
       this._timer = this._a.crumbInterval;
     } else {
       this._timer = 0.05; // el jugador aún no pasó este tramo: reintentar pronto
     }
   }
 
+  /** Arranca la caída de un tramo: deja de colisionar y entra en animación. */
+  _startCrumb(seg) {
+    this._alive.delete(seg);
+    if (seg.body) seg.body.active = false;
+    this._crumbles.push({ seg, t: 0 });
+  }
+
   _restoreAll() {
-    for (const seg of this._segments) this._set(seg, true);
+    this._crumbles.length = 0;
+    for (const seg of this._segments) {
+      seg.hidden = false;
+      this._resetVisual(seg);
+      if (seg.body) seg.body.active = true;
+      this._alive.add(seg);
+    }
   }
 
   _hideAll() {
-    for (const seg of this._segments) this._set(seg, false);
+    this._crumbles.length = 0;
+    for (const seg of this._segments) {
+      seg.hidden = true;
+      this._resetVisual(seg);
+      if (seg.body) seg.body.active = false;
+      this._alive.delete(seg);
+    }
   }
 
-  _set(seg, alive) {
-    if (alive) this._alive.add(seg);
-    else this._alive.delete(seg);
-    seg.hidden = !alive;
-    if (seg.body) seg.body.active = alive;
+  _visual(seg) { return seg.getComponent('game-platform-visual'); }
+
+  _applyCrumbVisual(seg, progress) {
+    const visual = this._visual(seg);
+    if (!visual) return;
+    visual.style.opacity = String(1 - progress);
+    visual.style.transform = `translateY(${(progress * this._a.fallDistance).toFixed(1)}px)`;
+  }
+
+  _resetVisual(seg) {
+    const visual = this._visual(seg);
+    if (!visual) return;
+    visual.style.opacity = '';
+    visual.style.transform = '';
   }
 }
 defineComponent(GameReactiveBridge);

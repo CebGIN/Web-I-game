@@ -39,72 +39,46 @@
         "visual": { "type": "game-platform-visual", "width": 40, "height": 18, "color": "#c07040" }
       } },
 
-    { "name": "bridge-ctrl", "x": 520, "y": 500,
+    { "name": "bridge-ctrl", "x": 520, "y": 470,
       "components": {
-        "bridge": { "type": "game-reactive-bridge", "release-delay": 0.9, "crumb-interval": 0.18 }
+        "bridge": { "type": "game-reactive-bridge", "release-delay": 0.9, "crumb-interval": 0.18, "fade-time": 0.45, "fall-distance": 42 }
       } },
 
-    { "name": "bridge-0", "x": 520, "y": 500, "hidden": true,
+    { "name": "bridge-0", "x": 520, "y": 470, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
         "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
       } },
-    { "name": "bridge-1", "x": 560, "y": 500, "hidden": true,
+    { "name": "bridge-1", "x": 560, "y": 470, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
         "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
       } },
-    { "name": "bridge-2", "x": 600, "y": 500, "hidden": true,
+    { "name": "bridge-2", "x": 600, "y": 470, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
         "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
       } },
-    { "name": "bridge-3", "x": 640, "y": 500, "hidden": true,
+    { "name": "bridge-3", "x": 640, "y": 470, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
         "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
       } },
-    { "name": "bridge-4", "x": 680, "y": 500, "hidden": true,
+    { "name": "bridge-4", "x": 680, "y": 470, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
         "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
       } },
-    { "name": "bridge-5", "x": 720, "y": 500, "hidden": true,
+    { "name": "bridge-5", "x": 720, "y": 470, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
         "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
-      } },
-
-    { "name": "plat-1", "x": 320, "y": 420,
-      "components": {
-        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
-      } },
-    { "name": "plat-2", "x": 560, "y": 340,
-      "components": {
-        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
-      } },
-    { "name": "plat-3", "x": 800, "y": 260,
-      "components": {
-        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
-      } },
-    { "name": "plat-4", "x": 1040, "y": 340,
-      "components": {
-        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
-      } },
-    { "name": "plat-5", "x": 1280, "y": 420,
-      "components": {
-        "body": { "type": "mask-collision", "width": 180, "height": 24, "layer": "world", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 180, "height": 24, "color": "#4a4066" }
       } }
   ]
 }

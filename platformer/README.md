@@ -85,12 +85,13 @@ La demo lo usa en `js/reactive.js`:
 - `game-reactive-bridge` — reacciona con un `effect`: al pisar la placa restaura los
   tramos; al soltarla, tras `release-delay` derrumba un tramo cada `crumb-interval`,
   siempre desde el lado de la placa y solo cuando el gato ya pasó ese tramo
-  (desaparece detrás tuyo). `update(dt)` lleva el tiempo del derrumbe.
+  (desaparece detrás tuyo). Cada tramo que cae se **desvanece y baja** (`fade-time`,
+  `fall-distance`) antes de ocultarse. `update(dt)` lleva el tiempo del derrumbe.
 - `game-bridge-segment` — marca los tramos; el manager los junta por tag y los ordena por `x`.
 - `game-respawn` — devuelve al gato a su spawn si cae fuera del mundo (hueco abajo).
 
 `scenes/level.json` tiene un hueco entre `ground-left` y `ground-right` cruzado por 6
-tramos de puente, ocultos e inactivos hasta pisar la placa.
+tramos de puente elevados, ocultos e inactivos hasta pisar la placa.
 
 ## Verificación
 
