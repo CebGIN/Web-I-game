@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f8fafc">
+    <title>Demo interactiva de reactivity.js</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">JavaScript vanilla · ES modules</p>
+        <h1>Reactividad en vivo</h1>
+        <p class="intro">Cambia los valores y observa cómo se actualizan las ecuaciones y los efectos.</p>
+      </div>
+      <button class="button button--primary" id="reset-button" type="button">Restablecer todo</button>
+    </header>
+
+    <main class="dashboard">
+      <section class="panel" aria-labelledby="rectangle-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Ecuaciones con texto</p>
+            <h2 id="rectangle-title">Sistema rectángulo</h2>
+          </div>
+        </div>
+
+        <div class="variable-list">
+          <div class="variable-control">
+            <div class="variable-heading">
+              <label for="rect-x-number">Ancho <span>(x)</span></label>
+              <input id="rect-x-number" class="number-input" type="number" min="0" max="20" step="0.1" value="2">
+            </div>
+            <label class="sr-only" for="rect-x-range">Ajustar ancho x</label>
+            <input id="rect-x-range" class="range-input" type="range" min="0" max="20" step="0.1" value="2">
+          </div>
+
+          <div class="variable-control">
+            <div class="variable-heading">
+              <label for="rect-y-number">Alto <span>(y)</span></label>
+              <input id="rect-y-number" class="number-input" type="number" min="0" max="20" step="0.1" value="3">
+            </div>
+            <label class="sr-only" for="rect-y-range">Ajustar alto y</label>
+            <input id="rect-y-range" class="range-input" type="range" min="0" max="20" step="0.1" value="3">
+          </div>
+        </div>
+
+        <div id="rectangle-equations" class="equation-grid" aria-label="Resultados del rectángulo"></div>
+        <button class="button button--secondary batch-button" id="batch-button" type="button">Batch: x=10, y=10</button>
+      </section>
+
+      <section class="panel" aria-labelledby="circle-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Ecuaciones con función</p>
+            <h2 id="circle-title">Sistema círculo</h2>
+          </div>
+        </div>
+
+        <div class="variable-control">
+          <div class="variable-heading">
+            <label for="circle-r-number">Radio <span>(r)</span></label>
+            <input id="circle-r-number" class="number-input" type="number" min="0" max="20" step="0.1" value="1">
+          </div>
+          <label class="sr-only" for="circle-r-range">Ajustar radio r</label>
+          <input id="circle-r-range" class="range-input" type="range" min="0" max="20" step="0.1" value="1">
+        </div>
+
+        <div id="circle-equations" class="equation-grid" aria-label="Resultados del círculo"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="state-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">reactive + computed + effect</p>
+            <h2 id="state-title">Estado reactivo puro</h2>
+          </div>
+        </div>
+
+        <div class="state-inputs">
+          <div class="state-control">
+            <label for="state-a">Valor de a</label>
+            <input id="state-a" class="number-input" type="number" step="any" value="1">
+          </div>
+          <div class="state-control">
+            <label for="state-b">Valor de b</label>
+            <input id="state-b" class="number-input" type="number" step="any" value="2">
+          </div>
+        </div>
+
+        <div class="state-results" aria-live="polite">
+          <div class="state-result">
+            <span>Suma</span>
+            <output id="state-sum" class="equation-value">—</output>
+          </div>
+          <div class="state-result">
+            <span>Producto</span>
+            <output id="state-product" class="equation-value">—</output>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel log-panel" aria-labelledby="log-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">Actualización push-based</p>
+            <h2 id="log-title">Log de eventos</h2>
+          </div>
+          <button class="button button--quiet" id="clear-log-button" type="button">Limpiar log</button>
+        </div>
+        <div id="event-log" class="event-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <p class="log-legend">
+          <span><i class="legend-dot legend-dot--watch"></i>Watch</span>
+          <span><i class="legend-dot legend-dot--set"></i>Variable</span>
+          <span><i class="legend-dot legend-dot--batch"></i>Batch</span>
+        </p>
+      </section>
+    </main>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
