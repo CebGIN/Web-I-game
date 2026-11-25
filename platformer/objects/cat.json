@@ -18,6 +18,7 @@
       "offset-y": -56
     },
     "controller": { "type": "game-cat-controller" },
-    "anim": { "type": "game-cat-animation" }
+    "anim": { "type": "game-cat-animation" },
+    "respawn": { "type": "game-respawn" }
   }
 }

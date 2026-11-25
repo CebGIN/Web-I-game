@@ -1,5 +1,6 @@
 import '../../src/js/index.js';
 import './game.js';
+import './reactive.js';
 import {
   InputSystem, PhysicsSystem, CollisionSystem, CameraSystem, RenderSystem, DebugSystem,
 } from '../../src/js/index.js';

@@ -5,7 +5,8 @@ Demo de plataformas construida sobre Pyrus Engine usando el sprite sheet del gat
 
 ```bash
 python3 -m http.server 8000
-# abrir: http://localhost:8000/platformer/
+# escena JSON:  http://localhost:8000/platformer/
+# escena HTML:  http://localhost:8000/platformer/html-scene.html
 ```
 
 Controles: A/D o flechas para moverte, Espacio/W para saltar, Shift/J para dash,
@@ -21,6 +22,10 @@ La demo sigue el mismo modelo de documentos del proyecto (escena + objetos + com
   `pyrus-animated-sprite` (visual) + dos componentes nuevos de reglas.
 - `scenes/level.json` — el `game-world` con `gravity` y las plataformas (suelo,
   paredes laterales y una escalera de plataformas flotantes).
+- `html-scene.html` — la misma escena declarada directamente en HTML: el `<pyrus-world>`
+  con los atributos del mundo y cada `<pyrus-object>` con sus componentes
+  (`mask-collision` y `game-platform-visual`) como hijos. Usa `js/html-main.js`, que
+  cablea los sistemas y arranca con `startWhenSettled()` sin cargar ningún JSON de escena.
 - `js/game.js` — reglas de la demo (la capa de juego, no el motor):
   - `game-cat-controller`: corre, salta (coyote time + buffer + salto variable) y dash.
   - `game-cat-animation`: elige la animación según el estado (dash > jump/fall > land > walk > idle).
@@ -57,11 +62,40 @@ piso ancho, el solape horizontal es el ancho completo del cuerpo, así que
 
 Resultado: al aterrizar se resuelve el eje vertical (y `onFloor` se fija), y al
 chocar contra una pared se resuelve el eje horizontal. La suite del proyecto sigue
-verde (33/33).
+verde.
+
+## Reactividad (signals) — placa y puente
+
+`src/js/components/reactivity.js` agrega un sistema reactivo minimalista:
+
+- `signal(valor)` — valor observable: `s()` lee (registra dependencia), `s(v)` escribe.
+  Además `s.peek()` (leer sin suscribir) y `s.subscribe(fn)`.
+- `computed(fn)` — derivado perezoso y cacheado.
+- `effect(fn)` — se re-ejecuta al cambiar lo que leyó; devuelve `dispose()` (y admite
+  un cleanup devuelto por `fn`).
+- `batch(fn)` — agrupa escrituras y notifica una sola vez.
+- `untrack(fn)` — lee signals sin registrar dependencia.
+
+Se re-exportan desde `src/js/index.js`.
+
+La demo lo usa en `js/reactive.js`:
+
+- `platePressed = signal(false)` — estado compartido entre objetos.
+- `game-reactive-plate` (un `pyrus-trigger`) — escribe `platePressed` al pisarse/soltarse.
+- `game-reactive-bridge` — reacciona con un `effect`: al pisar la placa restaura los
+  tramos; al soltarla, tras `release-delay` derrumba un tramo cada `crumb-interval`,
+  siempre desde el lado de la placa y solo cuando el gato ya pasó ese tramo
+  (desaparece detrás tuyo). `update(dt)` lleva el tiempo del derrumbe.
+- `game-bridge-segment` — marca los tramos; el manager los junta por tag y los ordena por `x`.
+- `game-respawn` — devuelve al gato a su spawn si cae fuera del mundo (hueco abajo).
+
+`scenes/level.json` tiene un hueco entre `ground-left` y `ground-right` cruzado por 6
+tramos de puente, ocultos e inactivos hasta pisar la placa.
 
 ## Verificación
 
 Sin build ni dependencias; para probarlo rápido se usó un smoke test con jsdom
 (crea el mundo, carga la escena, avanza pasos fijos) que confirmó: aterrizaje en el
-suelo, salto/calda/aterrizaje con sus animaciones, dash, y que el gato no atraviesa
-la pared lateral. `node tools/node-tests.mjs` pasa los 33 tests.
+suelo, salto/calda/aterrizaje con sus animaciones, dash, que el gato no atraviesa
+la pared lateral, y que el puente aparece al pisar la placa y se derrumba detrás al
+soltarla (con respawn si cae). `node tools/node-tests.mjs` pasa los 43 tests.
