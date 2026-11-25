@@ -142,6 +142,7 @@ export class GamePlatformVisual extends GameComponent {
     s.width = `${this._a.width}px`;
     s.height = `${this._a.height}px`;
     s.background = this._a.color;
+    s.borderRadius = '4px';
     s.boxShadow = 'inset 0 3px 0 rgba(255,255,255,.12), inset 0 -4px 0 rgba(0,0,0,.35)';
   }
 }

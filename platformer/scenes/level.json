@@ -24,61 +24,73 @@
 
     { "name": "ground-left", "x": 0, "y": 500,
       "components": {
-        "body": { "type": "mask-collision", "width": 520, "height": 40, "layer": "world", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 520, "height": 40, "color": "#2a2538" }
-      } },
-    { "name": "ground-right", "x": 760, "y": 500,
-      "components": {
-        "body": { "type": "mask-collision", "width": 840, "height": 40, "layer": "world", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 840, "height": 40, "color": "#2a2538" }
+        "body": { "type": "mask-collision", "width": 440, "height": 40, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 440, "height": 40, "color": "#2a2538" }
       } },
 
-    { "name": "plate", "x": 470, "y": 482,
+    { "name": "step-1", "x": 440, "y": 470,
+      "components": {
+        "body": { "type": "mask-collision", "width": 80, "height": 30, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 80, "height": 30, "color": "#3f3a5c" }
+      } },
+    { "name": "step-2", "x": 520, "y": 440,
+      "components": {
+        "body": { "type": "mask-collision", "width": 80, "height": 30, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 80, "height": 30, "color": "#3f3a5c" }
+      } },
+
+    { "name": "plate", "x": 540, "y": 422,
       "components": {
         "pressure": { "type": "game-reactive-plate", "width": 40, "height": 18, "layer": "plate", "mask": "player" },
-        "visual": { "type": "game-platform-visual", "width": 40, "height": 18, "color": "#c07040" }
+        "visual": { "type": "game-platform-visual", "width": 40, "height": 18, "color": "#e08a4a" }
       } },
 
-    { "name": "bridge-ctrl", "x": 520, "y": 470,
+    { "name": "bridge-ctrl", "x": 600, "y": 440,
       "components": {
         "bridge": { "type": "game-reactive-bridge", "release-delay": 0.9, "crumb-interval": 0.18, "fade-time": 0.45, "fall-distance": 42 }
       } },
 
-    { "name": "bridge-0", "x": 520, "y": 470, "hidden": true,
+    { "name": "bridge-0", "x": 600, "y": 440, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
-        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
+        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#9a6f4a" }
       } },
-    { "name": "bridge-1", "x": 560, "y": 470, "hidden": true,
+    { "name": "bridge-1", "x": 640, "y": 440, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
-        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
+        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#9a6f4a" }
       } },
-    { "name": "bridge-2", "x": 600, "y": 470, "hidden": true,
+    { "name": "bridge-2", "x": 680, "y": 440, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
-        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
+        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#9a6f4a" }
       } },
-    { "name": "bridge-3", "x": 640, "y": 470, "hidden": true,
+    { "name": "bridge-3", "x": 720, "y": 440, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
-        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
+        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#9a6f4a" }
       } },
-    { "name": "bridge-4", "x": 680, "y": 470, "hidden": true,
+    { "name": "bridge-4", "x": 760, "y": 440, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
-        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
+        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#9a6f4a" }
       } },
-    { "name": "bridge-5", "x": 720, "y": 470, "hidden": true,
+    { "name": "bridge-5", "x": 800, "y": 440, "hidden": true,
       "components": {
         "seg": { "type": "game-bridge-segment" },
         "body": { "type": "mask-collision", "width": 40, "height": 24, "layer": "world", "mask": "player", "active": false },
-        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#7a5a48" }
+        "visual": { "type": "game-platform-visual", "width": 40, "height": 24, "color": "#9a6f4a" }
+      } },
+
+    { "name": "ground-right", "x": 840, "y": 500,
+      "components": {
+        "body": { "type": "mask-collision", "width": 760, "height": 40, "layer": "world", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 760, "height": 40, "color": "#2a2538" }
       } }
   ]
 }

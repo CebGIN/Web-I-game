@@ -8,7 +8,7 @@ import { signal, effect } from '../../src/js/components/reactivity.js';
 /** Estado compartido: ¿hay algo pisando la placa? */
 export const platePressed = signal(false);
 
-/** Placa de presión: escribe `platePressed` al pisarse/soltarse. */
+/** Placa de presión: escribe `platePressed` al pisarse/soltarse (y se ilumina). */
 export class GameReactivePlate extends GameTrigger {
   static schema = {
     tag: 'game-reactive-plate', category: 'game', description: 'Placa de presión que escribe un signal.',
@@ -24,11 +24,19 @@ export class GameReactivePlate extends GameTrigger {
     };
     this.addEventListener('trigger-enter', this._onEnter);
     this.addEventListener('trigger-exit', this._onExit);
+
+    // La placa reacciona a su propio estado: se ilumina mientras está pisada.
+    this._stopVisual = effect(() => {
+      const visual = this.gameObject?.getComponent('game-platform-visual');
+      if (visual) visual.style.filter = platePressed() ? 'brightness(1.45)' : '';
+    });
   }
 
   onDetach() {
     this.removeEventListener('trigger-enter', this._onEnter);
     this.removeEventListener('trigger-exit', this._onExit);
+    this._stopVisual?.();
+    this._stopVisual = null;
   }
 }
 defineComponent(GameReactivePlate);
@@ -45,19 +53,18 @@ defineComponent(GameBridgeSegment);
 /**
  * Puente reactivo:
  * - al pisar la placa todos los tramos aparecen;
- * - al soltarla, tras `release-delay` se derrumba un tramo cada `crumb-interval`,
- *   siempre desde el lado de la placa y solo cuando el jugador ya pasó ese tramo.
+ * - al soltarla, tras `release-delay`, se derrumba un tramo cada `crumb-interval`
+ *   desde el lado de la placa hacia el otro, sin importar dónde esté el jugador.
  *
  * Cada tramo que cae se desvanece y baja durante `fade-time` (caída de
  * `fall-distance` px) antes de desaparecer.
  */
 export class GameReactiveBridge extends GameComponent {
   static schema = {
-    tag: 'game-reactive-bridge', category: 'game', description: 'Puente que aparece al pisar la placa y se derrumba detrás.',
+    tag: 'game-reactive-bridge', category: 'game', description: 'Puente que aparece al pisar la placa y se derrumba.',
     attributes: {
       'release-delay': { type: 'number', default: 0.9, min: 0 },
       'crumb-interval': { type: 'number', default: 0.18, min: 0 },
-      buffer: { type: 'number', default: 8, min: 0 },
       'fade-time': { type: 'number', default: 0.45, min: 0.01 },
       'fall-distance': { type: 'number', default: 42, min: 0 },
     },
@@ -68,7 +75,6 @@ export class GameReactiveBridge extends GameComponent {
     this._segments = [];
     this._alive = new Set();
     this._crumbles = []; // tramos animándose: { seg, t }
-    this._player = null;
     this._gathered = false;
     this._mode = 'off'; // off | on | waiting | crumbling
     this._wasOn = false;
@@ -130,23 +136,16 @@ export class GameReactiveBridge extends GameComponent {
       .map((c) => c.gameObject)
       .filter((go) => go?.isConnected)
       .sort((a, b) => a.x - b.x);
-    this._player = world.resolve('#cat') ?? null;
     this._gathered = this._segments.length > 0;
     if (this._gathered) this._hideAll();
   }
 
+  /** Un tramo por vez, de izquierda a derecha, sin mirar al jugador. */
   _crumbStep() {
     const next = this._segments.find((seg) => this._alive.has(seg));
     if (!next) { this._mode = 'off'; return; }
-
-    const width = next.body ? next.body.aabb.w : 0;
-    const playerX = this._player?.x ?? 0;
-    if (playerX >= next.x + width + this._a.buffer) {
-      this._startCrumb(next);
-      this._timer = this._a.crumbInterval;
-    } else {
-      this._timer = 0.05; // el jugador aún no pasó este tramo: reintentar pronto
-    }
+    this._startCrumb(next);
+    this._timer = this._a.crumbInterval;
   }
 
   /** Arranca la caída de un tramo: deja de colisionar y entra en animación. */
