@@ -1,7 +1,8 @@
 /**
  * reactivity.js
- * Reactividad en JS vanilla enfocada a evaluación de ecuaciones.
- * Sin dependencias.
+ * Reactividad en JS vanilla (Proxy + effects) y una capa para ecuaciones.
+ * Sin dependencias. Las expresiones string se compilan con `new Function`:
+ * usalas solo con código de confianza.
  *
  * Uso rápido:
  *
@@ -20,6 +21,7 @@
 
 // Núcleo de tracking
 
+// Efecto en ejecución: lo que lea queda registrado como dependencia.
 let activeEffect = null;
 const effectStack   = [];
 const targetMap     = new WeakMap();   // target -> Map<key, Set<effect>>
@@ -85,6 +87,13 @@ const handlers = {
   },
 };
 
+/**
+ * Envuelve un objeto en un Proxy reactivo.
+ * Reutiliza el mismo proxy por target y envuelve objetos anidados al leerlos.
+ * Solo notifica cambios de propiedades: iterar (`Object.keys`, `for…in`) no es reactivo.
+ * @param {Object} target
+ * @returns {Object}
+ */
 export function reactive(target) {
   if (!target || typeof target !== 'object') return target;
   if (target.__isReactive) return target;
@@ -97,6 +106,13 @@ export function reactive(target) {
 
 // effect()
 
+/**
+ * Ejecuta `fn` y la vuelve a ejecutar cuando cambia algo que leyó.
+ * Antes de cada corrida olvida las dependencias de la anterior.
+ * @param {Function} fn
+ * @param {{scheduler?: () => void}} [options] - `scheduler` reemplaza la re-ejecución directa.
+ * @returns {Function} runner; expone `.run()` y `.stop()`.
+ */
 export function effect(fn, options = {}) {
   const runner = () => {
     if (!runner.active) return;
@@ -121,6 +137,11 @@ export function effect(fn, options = {}) {
 
 // ref()
 
+/**
+ * Contenedor reactivo de un valor: se lee y escribe con `.value`.
+ * @param {*} initial
+ * @returns {{value: *}}
+ */
 export function ref(initial) {
   const r = {
     __isRef: true,
@@ -133,10 +154,17 @@ export function ref(initial) {
   return r;
 }
 
+/** `true` si el valor es un `ref()` o un `computed()`. */
 export const isRef = (v) => !!(v && v.__isRef);
 
 // computed()
 
+/**
+ * Ref de solo lectura que cachea el resultado de `getter`.
+ * Se invalida cuando cambian sus dependencias y recalcula al leer `.value`.
+ * @param {Function} getter
+ * @returns {{value: *, stop: () => void}}
+ */
 export function computed(getter) {
   let value;
   let dirty = true;
@@ -169,6 +197,16 @@ export function computed(getter) {
 
 // watch()
 
+/**
+ * Llama a `cb(nuevo, viejo)` cuando cambia el valor observado.
+ * No corre en la primera evaluación. Devuelve el runner para poder pararlo.
+ * Para observar un objeto reactivo, pasá un getter que lea sus propiedades.
+ * `deep` solo omite la comparación de igualdad; no recorre el objeto.
+ * @param {Function|{value: *}} source - Getter, ref o computed.
+ * @param {(nuevo: *, viejo: *) => void} cb
+ * @param {{deep?: boolean}} [options]
+ * @returns {Function} runner; expone `.stop()`.
+ */
 export function watch(source, cb, options = {}) {
   const getter =
     typeof source === 'function'
@@ -192,6 +230,11 @@ export function watch(source, cb, options = {}) {
 
 // batch()
 
+/**
+ * Agrupa escrituras: los efectos se ejecutan una sola vez al salir del batch.
+ * @param {Function} fn
+ * @returns {*} Lo que devuelva `fn`.
+ */
 export function batch(fn) {
   batchDepth++;
   try { return fn(); }
@@ -212,7 +255,13 @@ export function batch(fn) {
 
 const SAFE_NAME = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/;
 
-/** Compila una expresión string a una función usando las variables dadas. */
+/**
+ * Compila una expresión a una función con las variables dadas.
+ * Valida los nombres; la expresión se ejecuta tal cual.
+ * @param {string} expression
+ * @param {string[]} varNames
+ * @returns {Function}
+ */
 function compileExpression(expression, varNames) {
   for (const name of varNames) {
     if (!SAFE_NAME.test(name)) {
@@ -225,6 +274,9 @@ function compileExpression(expression, varNames) {
 
 /**
  * Evalúa una expresión una sola vez (no reactivo).
+ * @param {string} expression
+ * @param {Object} [vars]
+ * @returns {*}
  * @example evaluate('x * 2 + y', { x: 1, y: 2 }) // 4
  */
 export function evaluate(expression, vars = {}) {
@@ -235,9 +287,11 @@ export function evaluate(expression, vars = {}) {
 
 /**
  * Crea un sistema de ecuaciones reactivas.
- *
- * @param {Object} initialVars - Variables iniciales, ej: { x: 1, y: 2 }
- * @returns API del sistema.
+ * Las claves de `initialVars` definen las variables disponibles para las
+ * ecuaciones string. `set()` puede añadir claves, pero quedan fuera de
+ * `getAll()` y de las ecuaciones ya compiladas.
+ * @param {Object} [initialVars] - Variables iniciales, ej: { x: 1, y: 2 }
+ * @returns {Object} API del sistema.
  */
 export function createEquationSystem(initialVars = {}) {
   const varNames = Object.keys(initialVars);
@@ -245,10 +299,12 @@ export function createEquationSystem(initialVars = {}) {
   const equations = new Map();  // name -> computed
 
   /**
-   * Crea una ecuación reactiva.
-   * @param {string|Function} expr  - Expresión string o función.
-   * @param {{name?: string}} opts
-   * @returns Objeto con `.value` (computed ref).
+   * Crea una ecuación reactiva a partir de un string o una función.
+   * Si pasás `name`, queda registrada para `getEquation()` (un nombre
+   * repetido sobrescribe la anterior).
+   * @param {string|Function} expr
+   * @param {{name?: string}} [opts]
+   * @returns {Object} computed con `.value`, `.expression`, `.name` y `.stop()`.
    */
   function equation(expr, opts = {}) {
     let getter;
@@ -280,13 +336,13 @@ export function createEquationSystem(initialVars = {}) {
     // Lee una variable.
     get: (name) => vars[name],
 
-    // Escribe una variable (dispara recálculos).
+    // Escribe una variable y notifica a quien dependa de ella.
     set: (name, value) => { vars[name] = value; },
 
-    // Escribe varias variables sin disparar múltiples recálculos.
+    // Escribe varias variables en un batch (un solo flush).
     setMany: (obj) => batch(() => { for (const k in obj) vars[k] = obj[k]; }),
 
-    // Snapshot plano de las variables.
+    // Snapshot plano de las variables iniciales.
     getAll: () => Object.fromEntries(varNames.map((n) => [n, vars[n]])),
 
     // Suscribe a los cambios de una ecuación.
@@ -298,7 +354,7 @@ export function createEquationSystem(initialVars = {}) {
     // Devuelve una ecuación registrada por nombre.
     getEquation: (name) => equations.get(name),
 
-    // Ejecuta fn agrupando cambios (menos recálculos).
+    // Agrupa cambios (un solo flush).
     batch,
   };
 }

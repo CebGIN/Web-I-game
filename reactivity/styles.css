@@ -1,3 +1,4 @@
+/* Paleta y tipografía base. */
 :root {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #0f172a;
@@ -260,6 +261,7 @@ p {
   font-size: 0.84rem;
 }
 
+/* Log de eventos: colores por tipo de actualización. */
 .log-panel {
   background: #fff;
 }
@@ -341,6 +343,7 @@ p {
   clip-path: inset(50%);
 }
 
+/* Una columna en pantallas chicas. */
 @media (max-width: 720px) {
   body {
     padding: 28px 16px 40px;

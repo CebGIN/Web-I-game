@@ -1,3 +1,9 @@
+/**
+ * main.js
+ * Demo de reactivity.js con tres escenarios sobre el mismo núcleo:
+ * rectángulo (ecuaciones string), círculo (ecuaciones con función) y
+ * estado reactivo puro. El log muestra el orden de las notificaciones.
+ */
 import { createEquationSystem, reactive, computed, effect, watch } from './reactivity.js';
 
 const logPanel = document.querySelector('#event-log');
@@ -5,14 +11,17 @@ const logEntries = [];
 const equationCards = new Map();
 let batchInProgress = false;
 
+// Valores iniciales sincronizados con los inputs de index.html.
 const rectangle = createEquationSystem({ x: 2, y: 3 });
 const area = rectangle.equation('x * y', { name: 'area' });
 const perimeter = rectangle.equation('2 * (x + y)', { name: 'perim' });
 
+// Mismo núcleo, ecuaciones definidas como funciones.
 const circle = createEquationSystem({ r: 1 });
 const circleArea = circle.equation(() => Math.PI * circle.vars.r ** 2, { name: 'circleArea' });
 const circumference = circle.equation(() => 2 * Math.PI * circle.vars.r, { name: 'circumference' });
 
+// reactive + computed + effect, sin capa de ecuaciones.
 const state = reactive({ a: 1, b: 2 });
 const result = computed(() => ({
   suma: state.a + state.b,
@@ -28,6 +37,7 @@ function formatFixed(value) {
   return Number.isFinite(value) ? value.toFixed(2) : '—';
 }
 
+// Agrega una línea al log y recorta el historial.
 function addLog(message, type) {
   const now = new Date();
   const twoDigits = (value) => String(value).padStart(2, '0');
@@ -45,6 +55,7 @@ function addLog(message, type) {
   logPanel.scrollTop = logPanel.scrollHeight;
 }
 
+// Crea la tarjeta de una ecuación y guarda su <output> para renderEquation.
 function createEquationCard(container, title, expression, format) {
   const card = document.createElement('article');
   card.className = 'equation-card';
@@ -70,6 +81,7 @@ function renderEquation(name, equation) {
   if (card) card.value.textContent = card.format(equation.value);
 }
 
+// Solo para el sistema rectángulo: usa su watch y sus tarjetas.
 function watchEquation(cardName, equation, logName) {
   rectangle.watch(equation, (next, previous) => {
     renderEquation(cardName, equation);
@@ -79,6 +91,7 @@ function watchEquation(cardName, equation, logName) {
   });
 }
 
+// Conecta input numérico y slider a una variable; mantiene ambos sincronizados.
 function connectVariableControls(config) {
   const numberInput = document.querySelector(`#${config.id}-number`);
   const rangeInput = document.querySelector(`#${config.id}-range`);
@@ -115,6 +128,7 @@ function connectVariableControls(config) {
   syncInputs(config.system.get(config.name));
 }
 
+// Conecta un input al estado reactivo y registra sus cambios.
 function connectStateInput(name) {
   const input = document.querySelector(`#state-${name}`);
   input.addEventListener('input', () => {
@@ -126,6 +140,7 @@ function connectStateInput(name) {
   );
 }
 
+// Pinta todas las tarjetas con los valores actuales.
 function renderResults() {
   renderEquation('Área', area);
   renderEquation('Perímetro', perimeter);
@@ -163,6 +178,7 @@ circle.watch(circumference, (next, previous) => {
 connectStateInput('a');
 connectStateInput('b');
 
+// Pinta suma y producto desde el computed.
 effect(() => {
   const current = result.value;
   document.querySelector('#state-sum').textContent = formatCompact(current.suma);
@@ -171,7 +187,7 @@ effect(() => {
 
 document.querySelector('#batch-button').addEventListener('click', () => {
   addLog('setMany({ x: 10, y: 10 }) [batch]', 'batch');
-  // Los watchers de ecuación se ejecutan sincrónicamente durante setMany.
+  // setMany agrupa x e y; los watchers corren al hacer flush, dentro de la llamada.
   batchInProgress = true;
   try {
     rectangle.setMany({ x: 10, y: 10 });
@@ -187,6 +203,7 @@ function clearLog() {
 
 document.querySelector('#clear-log-button').addEventListener('click', clearLog);
 
+// Restablece sistemas y estado; los inputs no reactivos se sincronizan a mano.
 document.querySelector('#reset-button').addEventListener('click', () => {
   rectangle.setMany({ x: 2, y: 3 });
   circle.set('r', 1);
