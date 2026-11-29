@@ -10,6 +10,15 @@
   <main class="stage">
     <div id="viewport">
       <pyrus-world></pyrus-world>
+      <div id="hud">
+        <div id="fish">🐟 0</div>
+        <div id="toast" hidden></div>
+      </div>
+      <div id="complete" hidden>
+        <h2>¡Nivel completado!</h2>
+        <p id="complete-text"></p>
+        <button type="button" id="restart">Jugar de nuevo</button>
+      </div>
       <pre id="error" hidden></pre>
     </div>
     <p class="help">Mover: A/D o flechas · Saltar: Espacio o W · Dash: Shift o J · Pausa: F2 · Debug: F1 · <a href="./html-scene.html">ejemplo HTML mínimo</a></p>

@@ -2,6 +2,7 @@ import '../../src/js/index.js';
 import '../../demo/js/gameplay.js';
 import './game.js';
 import './reactive.js';
+import './rules.js';
 import {
   InputSystem, PhysicsSystem, CollisionSystem, CameraSystem, RenderSystem, DebugSystem,
 } from '../../src/js/index.js';
@@ -23,6 +24,35 @@ world
   .use(new CameraSystem({ target: '#cat', lerp: 8 }))
   .use(new RenderSystem())
   .use(new DebugSystem());
+
+// --- HUD mínimo: peces, checkpoints y meta ---
+const fishEl = document.querySelector('#fish');
+const toastEl = document.querySelector('#toast');
+const completeEl = document.querySelector('#complete');
+const completeText = document.querySelector('#complete-text');
+let fish = 0;
+let toastTimer = 0;
+
+function showToast(text) {
+  if (!toastEl) return;
+  toastEl.textContent = text;
+  toastEl.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1600);
+}
+
+world.addEventListener('picked', (e) => {
+  if (e.detail?.kind !== 'score') return;
+  fish += e.detail.value ?? 1;
+  if (fishEl) fishEl.textContent = `🐟 ${fish}`;
+});
+world.addEventListener('checkpoint', () => showToast('Checkpoint guardado'));
+world.addEventListener('level-complete', () => {
+  world.pause();
+  if (completeText) completeText.textContent = `Peces: ${fish}`;
+  if (completeEl) completeEl.hidden = false;
+});
+document.querySelector('#restart')?.addEventListener('click', () => location.reload());
 
 try {
   await world.loadScene(SCENE);

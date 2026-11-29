@@ -3,7 +3,7 @@
   "version": 1,
   "components": {
     "trigger": {
-      "type": "pyrus-trigger",
+      "type": "game-goal",
       "width": 72,
       "height": 80,
       "layer": "goal",

@@ -120,6 +120,12 @@
         "visual": { "type": "game-platform-visual", "width": 520, "height": 40, "color": "#2a2538" }
       } },
 
+    { "name": "hazard-1", "x": 1500, "y": 476,
+      "components": {
+        "trigger": { "type": "game-hazard", "width": 48, "height": 24, "layer": "hazard", "mask": "player" },
+        "visual": { "type": "game-platform-visual", "width": 48, "height": 24, "color": "#e63946" }
+      } },
+
     { "name": "ground-hub", "use": "../objects/suelo-320.json", "x": 1600, "y": 500 },
     { "name": "main-a", "use": "../objects/plataforma-128.json", "x": 1960, "y": 440 },
     { "name": "main-b", "use": "../objects/plataforma-128.json", "x": 2120, "y": 500 },

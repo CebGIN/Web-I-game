@@ -3,7 +3,7 @@
   "version": 1,
   "components": {
     "trigger": {
-      "type": "pyrus-trigger",
+      "type": "game-checkpoint",
       "width": 40,
       "height": 60,
       "layer": "checkpoint",

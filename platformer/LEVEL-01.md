@@ -70,9 +70,10 @@ repartidos por la entrada, el puente, el hub, el patio y la torre.
 | `checkpoint-2` | `2500` | `440` | `checkpoint` |
 | `goal` | `3248` | `120` | `goal` |
 
-Los tres usan `pyrus-trigger`; por ahora solo existen como contrato visual y de capa.
-El comportamiento (guardar respawn, terminar nivel) queda del lado de las reglas del
-juego, no del motor.
+Los tres usan componentes de reglas del juego: `game-checkpoint`, `game-goal` y
+`game-hazard` (extienden `pyrus-trigger`). `game-checkpoint` guarda la posición del
+jugador como nuevo respawn; `game-goal` emite `level-complete` (pausa y muestra el HUD
+de fin); `game-hazard` devuelve al jugador a su respawn.
 
 ## Ramas de habilidad
 
@@ -94,8 +95,8 @@ sus posiciones registradas arriba reflejan la escena actual.
 
 - Plataformas: `mask-collision` (`layer: world`, `mask: player`) + `game-platform-visual`.
 - Recompensas: `game-pickup` (`layer: pickup`, `mask: player`) + visual.
-- Checkpoints, meta y peligros: `pyrus-trigger` + visual; las capas son
-  `checkpoint`, `goal` y `hazard`.
+- Checkpoints, meta y peligros: `game-checkpoint` / `game-goal` / `game-hazard`
+  (extienden `pyrus-trigger`) + visual; capas `checkpoint`, `goal` y `hazard`.
 - El gato conserva `pyrus-character-body`; las plataformas son sólidos estáticos.
 - No hay plataformas one-way, pendientes ni móviles.
 - Los prefabs nuevos están en `objects/` y la escena los referencia con `use`.
@@ -139,6 +140,13 @@ Checklist manual:
 - No hay selección de gato ni habilidades de doble salto/planeo todavía.
 - La rama de dash necesita una pasada de tuning en navegador para confirmar que el
   salto normal no llega asomándose por el borde.
-- Los checkpoints, la meta y los peligros no tienen lógica de juego todavía.
-- No hay HUD ni contador de recompensas.
+- El HUD es mínimo (contador de peces, aviso de checkpoint y pantalla de fin); no hay
+  vidas ni barra de vida.
 - `html-scene.html` es un ejemplo mínimo y no replica este nivel.
+
+## Puente en ambas direcciones
+
+El derrumbe arranca **desde el lado de la última placa pisada** (`lastEntryX`): si
+cruzás de izquierda a derecha cae desde la placa izquierda y viceversa, así siempre
+desaparece detrás de quien cruza. Hay un `hazard` de ejemplo (48×24) en `x = 1500`;
+se salta con un salto normal y, al tocarlo, devuelve al checkpoint.

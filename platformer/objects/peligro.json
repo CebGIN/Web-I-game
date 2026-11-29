@@ -3,7 +3,7 @@
   "version": 1,
   "components": {
     "trigger": {
-      "type": "pyrus-trigger",
+      "type": "game-hazard",
       "width": 96,
       "height": 24,
       "layer": "hazard",

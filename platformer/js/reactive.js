@@ -8,6 +8,8 @@ import { signal, computed, effect } from '../../src/js/components/reactivity.js'
 
 // Cantidad de placas pisadas a la vez (puede haber una por lado).
 const platesActive = signal(0);
+/** X central de la última placa pisada: de qué lado arranca el derrumbe. */
+let lastEntryX = 0;
 /** Derivado reactivo: ¿hay al menos una placa pisada? */
 export const platePressed = computed(() => platesActive() > 0);
 
@@ -34,6 +36,7 @@ export class GameReactivePlate extends GameTrigger {
       if (this._onPlate || !e.detail.otherBody?.layerSet?.has('player')) return;
       this._onPlate = true;
       this._pressedSignal(true);
+      lastEntryX = (this.gameObject?.x ?? 0) + this._a.width / 2;
       addPlate(1);
     };
     this._onExit = (e) => {
@@ -75,7 +78,8 @@ defineComponent(GameBridgeSegment);
  * Puente reactivo:
  * - mientras haya alguna placa pisada, todos los tramos están presentes;
  * - al soltarlas, tras `release-delay`, se derrumba un tramo cada `crumb-interval`
- *   desde el lado de la placa hacia el otro, por timer (sin mirar al jugador).
+ *   **desde el lado de la placa** hacia el otro, por timer (sin mirar al jugador),
+ *   así desaparece siempre detrás de quien cruza.
  *
  * Cada tramo que cae se desvanece y baja durante `fade-time` (caída de
  * `fall-distance` px) antes de desaparecer.
@@ -96,6 +100,7 @@ export class GameReactiveBridge extends GameComponent {
     this._segments = [];
     this._alive = new Set();
     this._crumbles = []; // tramos animándose: { seg, t }
+    this._order = [];     // orden del próximo derrumbe
     this._gathered = false;
     this._mode = 'off'; // off | on | waiting | crumbling
     this._wasOn = false;
@@ -125,7 +130,7 @@ export class GameReactiveBridge extends GameComponent {
   }
 
   update(dt) {
-    // Anima los tramos que están cayendo (fade + descenso), aunque estén en curso.
+    // Anima los tramos que están cayendo (fade + descenso).
     for (let i = this._crumbles.length - 1; i >= 0; i--) {
       const crumb = this._crumbles[i];
       crumb.t += dt;
@@ -142,7 +147,7 @@ export class GameReactiveBridge extends GameComponent {
 
     if (this._mode === 'waiting') {
       this._timer -= dt;
-      if (this._timer <= 0) { this._mode = 'crumbling'; this._timer = 0; }
+      if (this._timer <= 0) this._beginCrumble();
     } else if (this._mode === 'crumbling') {
       this._timer -= dt;
       if (this._timer <= 0) this._crumbStep();
@@ -161,9 +166,21 @@ export class GameReactiveBridge extends GameComponent {
     if (this._gathered) this._hideAll();
   }
 
-  /** Un tramo por vez, de izquierda a derecha, sin mirar al jugador. */
+  /** Elige el orden del derrumbe: arranca desde el lado de la última placa pisada. */
+  _beginCrumble() {
+    this._mode = 'crumbling';
+    this._timer = 0;
+    const first = this._segments[0];
+    const last = this._segments[this._segments.length - 1];
+    if (!first || !last) { this._order = this._segments; return; }
+    const lastW = last.body ? last.body.aabb.w : 0;
+    const center = (first.x + last.x + lastW) / 2;
+    this._order = lastEntryX > center ? [...this._segments].reverse() : this._segments;
+  }
+
+  /** Un tramo por vez, en el orden elegido, sin mirar al jugador. */
   _crumbStep() {
-    const next = this._segments.find((seg) => this._alive.has(seg));
+    const next = (this._order.length ? this._order : this._segments).find((seg) => this._alive.has(seg));
     if (!next) { this._mode = 'off'; return; }
     this._startCrumb(next);
     this._timer = this._a.crumbInterval;
@@ -178,6 +195,7 @@ export class GameReactiveBridge extends GameComponent {
 
   _restoreAll() {
     this._crumbles.length = 0;
+    this._order = [];
     for (const seg of this._segments) {
       seg.hidden = false;
       this._resetVisual(seg);
@@ -188,6 +206,7 @@ export class GameReactiveBridge extends GameComponent {
 
   _hideAll() {
     this._crumbles.length = 0;
+    this._order = [];
     for (const seg of this._segments) {
       seg.hidden = true;
       this._resetVisual(seg);
@@ -214,10 +233,13 @@ export class GameReactiveBridge extends GameComponent {
 }
 defineComponent(GameReactiveBridge);
 
-/** Reaparece el objeto en su spawn si cae fuera del mundo (para el hueco). */
+/**
+ * Reaparece el gato si cae fuera del mundo o toca un peligro. Los checkpoints
+ * mueven el punto de reaparición.
+ */
 export class GameRespawn extends GameComponent {
   static schema = {
-    tag: 'game-respawn', category: 'game', description: 'Reaparece si cae fuera del mundo.',
+    tag: 'game-respawn', category: 'game', description: 'Reaparece si cae al vacío o toca un peligro; los checkpoints mueven el spawn.',
     attributes: { margin: { type: 'number', default: 40, min: 0 } },
   };
 
@@ -226,14 +248,40 @@ export class GameRespawn extends GameComponent {
     this._y = this.gameObject?.y ?? 0;
   }
 
+  onAttach() {
+    const world = this.world;
+    if (!world) return;
+    this._onCheckpoint = (e) => {
+      if (e.detail?.player !== this.gameObject) return;
+      this._x = e.detail.x;
+      this._y = e.detail.y;
+    };
+    this._onHazard = (e) => {
+      if (e.detail?.player !== this.gameObject) return;
+      this._respawn();
+    };
+    world.addEventListener('checkpoint', this._onCheckpoint);
+    world.addEventListener('hazard', this._onHazard);
+  }
+
+  onDetach() {
+    const world = this.world;
+    world?.removeEventListener('checkpoint', this._onCheckpoint);
+    world?.removeEventListener('hazard', this._onHazard);
+  }
+
+  _respawn() {
+    const go = this.gameObject;
+    if (!go) return;
+    go.x = this._x;
+    go.y = this._y;
+    if (go.body) { go.body.velocity.x = 0; go.body.velocity.y = 0; }
+  }
+
   update() {
     const go = this.gameObject, world = this.world;
     if (!go || !world) return;
-    if (go.y > world.worldHeight + this._a.margin) {
-      go.x = this._x;
-      go.y = this._y;
-      if (go.body) { go.body.velocity.x = 0; go.body.velocity.y = 0; }
-    }
+    if (go.y > world.worldHeight + this._a.margin) this._respawn();
   }
 }
 defineComponent(GameRespawn);
