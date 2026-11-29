@@ -26,7 +26,7 @@ export class GameCatController extends GameComponent {
       'attack-duration': { type: 'number', default: 0.42, min: 0 },
       'fireball-color': { type: 'string', default: 'fire' },
       ability: { type: 'string', default: '', description: 'smoke | glide | (vacío)' },
-      'smoke-time': { type: 'number', default: 1.5, min: 0 },
+      'smoke-time': { type: 'number', default: 2.5, min: 0 },
       'smoke-cooldown': { type: 'number', default: 1.2, min: 0 },
       'glide-cooldown': { type: 'number', default: 0.6, min: 0 },
       'glide-boost': { type: 'number', default: 210, min: 0 },
@@ -43,6 +43,7 @@ export class GameCatController extends GameComponent {
     this.dashing = false;
     this.attacking = false;
     this.smoking = false;
+    this.smokePhase = 'off';
     this.gliding = false;
     this.invulnerable = false;
     this._coyote = 0;
@@ -87,7 +88,14 @@ export class GameCatController extends GameComponent {
     if (input.pressed(a.abilityAction)) this._activateAbility();
     if (this.smoking) {
       this._smokeT -= dt;
-      if (this._smokeT <= 0) { this.smoking = false; this.invulnerable = false; }
+      if (this._smokeT <= 0) {
+        this.smoking = false;
+        this.invulnerable = false;
+        this.smokePhase = 'off';
+      } else {
+        const elapsed = a.smokeTime - this._smokeT;
+        this.smokePhase = this._smokeT <= 0.24 ? 'out' : (elapsed < 0.16 ? 'in' : 'loop');
+      }
     }
 
     // --- movimiento: glide > dash > normal ---
@@ -136,6 +144,7 @@ export class GameCatController extends GameComponent {
       if (this.smoking || this._smokeCd > 0) return;
       this.smoking = true;
       this.invulnerable = true;
+      this.smokePhase = 'in';
       this._smokeT = a.smokeTime;
       this._smokeCd = a.smokeTime + a.smokeCooldown;
     } else if (a.ability === 'glide') {
@@ -190,7 +199,9 @@ export class GameCatAnimation extends GameComponent {
     this._onFloor = onFloor;
 
     let name;
-    if (ctrl?.smoking) name = 'smoke-side';
+    if (ctrl?.smoking) {
+      name = ctrl.smokePhase === 'in' ? 'smoke-in' : ctrl.smokePhase === 'out' ? 'smoke-out' : 'smoke-loop';
+    }
     else if (ctrl?.gliding) name = 'glide-side';
     else if (ctrl?.attacking) name = 'attack-side';
     else if (ctrl?.dashing) name = 'dash-side';

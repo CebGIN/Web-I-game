@@ -21,7 +21,12 @@ export const CHARACTERS = [
   {
     id: 'black', name: 'Negro', src: './assets/sprites/blackcat_sheet_1x.png',
     fireball: 'purple', ability: 'smoke',
-    animations: { ...BASE_ANIMATIONS, 'smoke-side': { row: 7, from: 0, to: 5, fps: 14, loop: true } },
+    animations: {
+      ...BASE_ANIMATIONS,
+      'smoke-in': { row: 7, from: 0, to: 1, fps: 12, loop: false },
+      'smoke-loop': { row: 7, from: 1, to: 4, fps: 9, loop: true },
+      'smoke-out': { row: 7, from: 4, to: 5, fps: 12, loop: false },
+    },
   },
   {
     id: 'calico', name: 'Calicó', src: './assets/sprites/calico_sheet_1x.png',
