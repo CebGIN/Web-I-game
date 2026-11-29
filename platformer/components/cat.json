@@ -11,6 +11,7 @@
     "jump-side": { "row": 2, "from": 0, "to": 1, "fps": 8, "loop": false },
     "fall-side": { "row": 3, "from": 0, "to": 1, "fps": 8, "loop": true },
     "land-side": { "row": 4, "from": 0, "to": 1, "fps": 10, "loop": false },
-    "dash-side": { "row": 5, "from": 0, "to": 3, "fps": 16, "loop": true }
+    "dash-side": { "row": 5, "from": 0, "to": 3, "fps": 16, "loop": true },
+    "attack-side": { "row": 6, "from": 0, "to": 4, "fps": 12, "loop": false }
   }
 }
