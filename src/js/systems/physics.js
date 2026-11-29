@@ -67,7 +67,7 @@ export class CollisionSystem extends System {
       for (let i = 0; i < solids.length; i++) {
         for (let j = i + 1; j < solids.length; j++) {
           const a = solids[i], b = solids[j];
-          if ((!a.movable && !b.movable) || a.entity === b.entity || !a.collidesWith(b)) continue;
+          if ((!a.movable && !b.movable) || a.entity === b.entity || !(a.collidesWith(b) || b.collidesWith(a))) continue;
           this._resolveX(a, b);
         }
       }
@@ -78,7 +78,7 @@ export class CollisionSystem extends System {
       for (let i = 0; i < solids.length; i++) {
         for (let j = i + 1; j < solids.length; j++) {
           const a = solids[i], b = solids[j];
-          if ((!a.movable && !b.movable) || a.entity === b.entity || !a.collidesWith(b)) continue;
+          if ((!a.movable && !b.movable) || a.entity === b.entity || !(a.collidesWith(b) || b.collidesWith(a))) continue;
           this._resolveY(a, b);
         }
       }
@@ -89,7 +89,7 @@ export class CollisionSystem extends System {
     for (let i = 0; i < solids.length; i++) {
       for (let j = i + 1; j < solids.length; j++) {
         const a = solids[i], b = solids[j];
-        if ((!a.movable && !b.movable) || a.entity === b.entity || !a.collidesWith(b)) continue;
+        if ((!a.movable && !b.movable) || a.entity === b.entity || !(a.collidesWith(b) || b.collidesWith(a))) continue;
         if (!touches(a.aabb, b.aabb)) continue;
         const key = a._uid < b._uid ? a._uid * 1048576 + b._uid : b._uid * 1048576 + a._uid;
         sNext.set(key, this._sPrev.get(key) ?? { a, b });
