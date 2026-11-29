@@ -196,9 +196,10 @@ export class GameCatAnimation extends GameComponent {
     const vy = body?.velocity.y ?? 0;
     const moving = Math.abs(body?.velocity.x ?? 0) > this._a.moveThreshold;
 
-    if (onFloor && !this._onFloor && this._landT <= 0) this._landT = this._a.landTime;
-    if (!onFloor) this._landT = 0;
+    if (onFloor && !this._onFloor) this._landT = this._a.landTime;
+    else if (!onFloor) this._landT = 0;
     this._onFloor = onFloor;
+    if (this._landT > 0) this._landT = Math.max(0, this._landT - dt);
 
     let name;
     if (ctrl?.smoking) {
@@ -208,7 +209,7 @@ export class GameCatAnimation extends GameComponent {
     else if (ctrl?.attacking) name = 'attack-side';
     else if (ctrl?.dashing) name = 'dash-side';
     else if (!onFloor) name = vy < 0 ? 'jump-side' : 'fall-side';
-    else if (this._landT > 0) { this._landT -= dt; name = 'land-side'; }
+    else if (this._landT > 0) name = 'land-side';
     else if (moving) name = 'walk-side';
     else name = 'idle-side';
 
