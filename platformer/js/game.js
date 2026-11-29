@@ -77,7 +77,7 @@ export class GameCatController extends GameComponent {
 
     // --- ataque (independiente del movimiento) ---
     if (this._attackT > 0) { this._attackT -= dt; if (this._attackT <= 0) this.attacking = false; }
-    if (!this.attacking && this._fireCd <= 0 && !this.smoking && !this.gliding && input.pressed(a.attackAction)) {
+    if (!this.attacking && this._fireCd <= 0 && !this.smoking && !this.gliding && this._dashT <= 0 && input.pressed(a.attackAction)) {
       this.attacking = true;
       this._attackT = a.attackDuration;
       this._fireCd = a.attackDuration + 0.08;
