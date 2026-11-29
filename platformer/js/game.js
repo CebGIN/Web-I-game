@@ -162,7 +162,7 @@ export class GameCatController extends GameComponent {
     const body = e.body;
     const half = body ? body.aabb.w : 30;
     const x = this.facing > 0 ? e.x + half + 2 : e.x - 22;
-    spawnFireball(world, { x, y: e.y - 24, dir: this.facing, color: this._a.fireballColor });
+    spawnFireball(world, { x, y: e.y - 20, dir: this.facing, color: this._a.fireballColor });
   }
 }
 defineComponent(GameCatController);
