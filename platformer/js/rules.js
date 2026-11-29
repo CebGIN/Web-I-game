@@ -63,21 +63,19 @@ export class GameGoal extends GameTrigger {
 }
 defineComponent(GameGoal);
 
-/** Peligro: al tocarlo emite `hazard` (el respawn devuelve al jugador). */
+/** Peligro: devuelve al jugador a su respawn (se evalúa por contacto, no solo al entrar). */
 export class GameHazard extends GameTrigger {
   static schema = {
     tag: 'game-hazard', category: 'game', description: 'Peligro que devuelve al jugador al respawn.',
     attributes: { ...TRIGGER_ATTRS },
   };
 
-  onAttach() {
-    this._onEnter = (e) => {
-      if (!isPlayer(e)) return;
-      this.emit('hazard', { player: e.detail.other });
-    };
-    this.addEventListener('trigger-enter', this._onEnter);
+  // Se revisa cada frame sobre los contactos actuales. Asi, si el jugador termina
+  // su invulnerabilidad (humo) parado sobre el peligro, igual lo devuelve.
+  update() {
+    for (const body of this.contacts) {
+      if (body?.layerSet?.has('player')) this.emit('hazard', { player: body.entity });
+    }
   }
-
-  onDetach() { this.removeEventListener('trigger-enter', this._onEnter); }
 }
 defineComponent(GameHazard);
