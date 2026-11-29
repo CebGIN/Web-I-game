@@ -2,11 +2,12 @@ import { GameComponent, defineComponent } from '../../src/js/engine/game-compone
 import { spawnFireball } from './projectile.js';
 
 // Reglas del gato (platformer). El motor solo aporta los mecanismos (cuerpos,
-// input, gravedad y colisión); aquí viven el salto, el dash y la selección de
-// animación a partir del sprite sheet del gato.
+// input, gravedad y colisión); aquí viven el salto, el dash, el ataque, la
+// habilidad (humo / planeo) y la selección de animación.
 
 /**
- * Control de plataformas: corre, salta (con coyote time y buffer) y hace dash.
+ * Control de plataformas: corre, salta (coyote time + buffer), dash, ataque con
+ * fireball y habilidad especial según el gato (humo o planeo).
  * Escribe `body.velocity`; nunca mueve la posición directamente.
  */
 export class GameCatController extends GameComponent {
@@ -21,8 +22,17 @@ export class GameCatController extends GameComponent {
       'jump-action': { type: 'string', default: 'jump' },
       'dash-action': { type: 'string', default: 'dash' },
       'attack-action': { type: 'string', default: 'attack' },
+      'ability-action': { type: 'string', default: 'ability' },
       'attack-duration': { type: 'number', default: 0.42, min: 0 },
       'fireball-color': { type: 'string', default: 'fire' },
+      ability: { type: 'string', default: '', description: 'smoke | glide | (vacío)' },
+      'smoke-time': { type: 'number', default: 0.8, min: 0 },
+      'smoke-cooldown': { type: 'number', default: 1.2, min: 0 },
+      'glide-time': { type: 'number', default: 2.2, min: 0 },
+      'glide-cooldown': { type: 'number', default: 0.6, min: 0 },
+      'glide-boost': { type: 'number', default: 210, min: 0 },
+      'glide-fall': { type: 'number', default: 450, min: 0 },
+      'glide-speed': { type: 'number', default: 150, min: 0 },
       'coyote-time': { type: 'number', default: 0.09, min: 0 },
       'jump-buffer': { type: 'number', default: 0.12, min: 0 },
     },
@@ -30,16 +40,24 @@ export class GameCatController extends GameComponent {
 
   constructor() {
     super();
-    this.facing = 1;   // 1 = derecha, -1 = izquierda
+    this.facing = 1;
     this.dashing = false;
+    this.attacking = false;
+    this.smoking = false;
+    this.gliding = false;
+    this.invulnerable = false;
     this._coyote = 0;
     this._buffer = 0;
     this._dashT = 0;
     this._dashCd = 0;
     this._held = false;
-    this.attacking = false;
     this._attackT = 0;
     this._fireCd = 0;
+    this._smokeT = 0;
+    this._smokeCd = 0;
+    this._glideT = 0;
+    this._glideCd = 0;
+    this._glideUpT = 0;
   }
 
   fixedUpdate(dt) {
@@ -54,8 +72,37 @@ export class GameCatController extends GameComponent {
     const x = input.axis('left', 'right');
     if (x !== 0) this.facing = x < 0 ? -1 : 1;
     if (this._dashCd > 0) this._dashCd -= dt;
+    if (this._fireCd > 0) this._fireCd -= dt;
+    if (this._smokeCd > 0) this._smokeCd -= dt;
+    if (this._glideCd > 0) this._glideCd -= dt;
 
-    if (this._dashT > 0) {
+    // --- ataque (independiente del movimiento) ---
+    if (this._attackT > 0) { this._attackT -= dt; if (this._attackT <= 0) this.attacking = false; }
+    if (!this.attacking && this._fireCd <= 0 && input.pressed(a.attackAction)) {
+      this.attacking = true;
+      this._attackT = a.attackDuration;
+      this._fireCd = a.attackDuration + 0.08;
+      this._spawnFireball();
+    }
+
+    // --- habilidad ---
+    if (input.pressed(a.abilityAction)) this._activateAbility();
+    if (this.smoking) {
+      this._smokeT -= dt;
+      if (this._smokeT <= 0) { this.smoking = false; this.invulnerable = false; }
+    }
+
+    // --- movimiento: glide > dash > normal ---
+    if (this.gliding) {
+      this._glideT -= dt;
+      if (this._glideT <= 0 || (body.onFloor && this._glideUpT <= 0)) {
+        this.gliding = false;
+      } else {
+        if (this._glideUpT > 0) this._glideUpT -= dt;       // fase de subida
+        else body.velocity.y = Math.min(body.velocity.y, a.glideFall); // planeo lento
+        body.velocity.x = this.facing * a.glideSpeed;        // diagonal
+      }
+    } else if (this._dashT > 0) {
       this._dashT -= dt;
       this.dashing = true;
       body.velocity.x = this.facing * a.dashSpeed;
@@ -78,21 +125,30 @@ export class GameCatController extends GameComponent {
         this._coyote = 0;
         this._held = true;
       } else if (!down && this._held && body.velocity.y < -a.jumpSpeed * 0.4) {
-        body.velocity.y = -a.jumpSpeed * 0.4; // salto variable: corta el impulso al soltar
+        body.velocity.y = -a.jumpSpeed * 0.4; // salto variable
       }
       if (!down) this._held = false;
     }
 
-    if (this._attackT > 0) { this._attackT -= dt; if (this._attackT <= 0) this.attacking = false; }
-    if (this._fireCd > 0) this._fireCd -= dt;
-    if (!this.attacking && this._fireCd <= 0 && input.pressed(a.attackAction)) {
-      this.attacking = true;
-      this._attackT = a.attackDuration;
-      this._fireCd = a.attackDuration + 0.08;
-      this._spawnFireball();
-    }
-
     if (e.sprite) e.sprite.flip = this.facing < 0;
+  }
+
+  _activateAbility() {
+    const a = this._a, body = this.gameObject?.body;
+    if (a.ability === 'smoke') {
+      if (this.smoking || this._smokeCd > 0) return;
+      this.smoking = true;
+      this.invulnerable = true;
+      this._smokeT = a.smokeTime;
+      this._smokeCd = a.smokeTime + a.smokeCooldown;
+    } else if (a.ability === 'glide') {
+      if (this.gliding || this._glideCd > 0) return;
+      this.gliding = true;
+      this._glideT = a.glideTime;
+      this._glideUpT = 0.12;
+      this._glideCd = a.glideTime + a.glideCooldown;
+      if (body) { body.velocity.y = -a.glideBoost; body.velocity.x = this.facing * a.glideSpeed; }
+    }
   }
 
   _spawnFireball() {
@@ -107,8 +163,8 @@ export class GameCatController extends GameComponent {
 defineComponent(GameCatController);
 
 /**
- * Elige la animación según el estado: dash > jump/fall > land > walk > idle.
- * No crea animaciones: las recibe del recurso (components/cat.json).
+ * Elige la animación según el estado:
+ * humo > planeo > ataque > dash > jump/fall > land > walk > idle.
  */
 export class GameCatAnimation extends GameComponent {
   static schema = {
@@ -138,13 +194,16 @@ export class GameCatAnimation extends GameComponent {
     this._onFloor = onFloor;
 
     let name;
-    if (ctrl?.attacking) name = 'attack-side';
+    if (ctrl?.smoking) name = 'smoke-side';
+    else if (ctrl?.gliding) name = 'glide-side';
+    else if (ctrl?.attacking) name = 'attack-side';
     else if (ctrl?.dashing) name = 'dash-side';
     else if (!onFloor) name = vy < 0 ? 'jump-side' : 'fall-side';
     else if (this._landT > 0) { this._landT -= dt; name = 'land-side'; }
     else if (moving) name = 'walk-side';
     else name = 'idle-side';
 
+    if (!sprite.animations[name]) name = 'idle-side';
     sprite.play(name);
   }
 }

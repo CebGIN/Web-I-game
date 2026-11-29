@@ -258,6 +258,8 @@ export class GameRespawn extends GameComponent {
     };
     this._onHazard = (e) => {
       if (e.detail?.player !== this.gameObject) return;
+      const ctrl = this.gameObject?.getComponent('game-cat-controller');
+      if (ctrl?.invulnerable) return;
       this._respawn();
     };
     world.addEventListener('checkpoint', this._onCheckpoint);

@@ -18,6 +18,7 @@ world.input.bind({
   jump: ['Space', 'ArrowUp', 'KeyW'],
   dash: ['ShiftLeft', 'ShiftRight', 'KeyJ'],
   attack: ['KeyK'],
+  ability: ['KeyL'],
 });
 
 world
@@ -57,6 +58,17 @@ world.addEventListener('level-complete', () => {
 });
 document.querySelector('#restart')?.addEventListener('click', () => location.reload());
 
+// Botón en pantalla para atacar (equivale a la tecla K).
+const attackBtn = document.querySelector('#attack-btn');
+if (attackBtn) {
+  const pressAttack = (e) => { e.preventDefault(); world.input.keyDown('KeyK'); };
+  const releaseAttack = (e) => { e.preventDefault(); world.input.keyUp('KeyK'); };
+  attackBtn.addEventListener('pointerdown', pressAttack);
+  attackBtn.addEventListener('pointerup', releaseAttack);
+  attackBtn.addEventListener('pointercancel', releaseAttack);
+  attackBtn.addEventListener('pointerleave', releaseAttack);
+}
+
 /** Aplica el gato elegido al objeto del jugador (sprite + color de fireball). */
 function applyCharacter(cat, def) {
   if (!cat || !def) return;
@@ -67,7 +79,7 @@ function applyCharacter(cat, def) {
     sprite.play('idle-side', { restart: true });
   }
   const ctrl = cat.getComponent('game-cat-controller');
-  if (ctrl) ctrl.fireballColor = def.fireball;
+  if (ctrl) { ctrl.fireballColor = def.fireball; ctrl.ability = def.ability ?? ''; }
 }
 
 try {

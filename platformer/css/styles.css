@@ -103,3 +103,18 @@ pyrus-animated-sprite, pyrus-static-sprite { image-rendering: pixelated; }
 #menu button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 #menu-prev, #menu-next { padding: 4px 14px; font-size: 22px; line-height: 1; }
 .menu-hint { margin: 0; color: var(--muted); font-size: 13px; }
+
+/* ---------- Botón de ataque ---------- */
+#attack-btn {
+  position: absolute; right: 16px; bottom: 16px;
+  width: 64px; height: 64px; border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  background: rgba(224, 138, 74, 0.88); color: #1b1426;
+  font-size: 28px; line-height: 1; cursor: pointer;
+  display: grid; place-items: center;
+  pointer-events: auto; touch-action: none; user-select: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+#attack-btn:hover { background: #ffb454; }
+#attack-btn:active { transform: scale(0.94); background: #ffc785; }
+#attack-btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
