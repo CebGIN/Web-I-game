@@ -10,6 +10,19 @@
   <main class="stage">
     <div id="viewport">
       <pyrus-world></pyrus-world>
+      <div id="menu">
+        <div class="menu-box">
+          <h1>Elige tu gato</h1>
+          <div id="menu-preview"></div>
+          <div class="menu-row">
+            <button type="button" id="menu-prev" aria-label="Anterior">‹</button>
+            <div id="menu-name">Naranja</div>
+            <button type="button" id="menu-next" aria-label="Siguiente">›</button>
+          </div>
+          <button type="button" id="menu-start">Empezar</button>
+          <p class="menu-hint">← → cambian · Enter o Empezar</p>
+        </div>
+      </div>
       <div id="hud">
         <div id="fish">🐟 0</div>
         <div id="toast" hidden></div>

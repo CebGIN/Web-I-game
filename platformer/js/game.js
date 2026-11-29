@@ -1,4 +1,5 @@
 import { GameComponent, defineComponent } from '../../src/js/engine/game-component.js';
+import { spawnFireball } from './projectile.js';
 
 // Reglas del gato (platformer). El motor solo aporta los mecanismos (cuerpos,
 // input, gravedad y colisión); aquí viven el salto, el dash y la selección de
@@ -19,6 +20,9 @@ export class GameCatController extends GameComponent {
       'dash-cooldown': { type: 'number', default: 0.45, min: 0 },
       'jump-action': { type: 'string', default: 'jump' },
       'dash-action': { type: 'string', default: 'dash' },
+      'attack-action': { type: 'string', default: 'attack' },
+      'attack-duration': { type: 'number', default: 0.42, min: 0 },
+      'fireball-color': { type: 'string', default: 'fire' },
       'coyote-time': { type: 'number', default: 0.09, min: 0 },
       'jump-buffer': { type: 'number', default: 0.12, min: 0 },
     },
@@ -33,6 +37,9 @@ export class GameCatController extends GameComponent {
     this._dashT = 0;
     this._dashCd = 0;
     this._held = false;
+    this.attacking = false;
+    this._attackT = 0;
+    this._fireCd = 0;
   }
 
   fixedUpdate(dt) {
@@ -76,7 +83,25 @@ export class GameCatController extends GameComponent {
       if (!down) this._held = false;
     }
 
+    if (this._attackT > 0) { this._attackT -= dt; if (this._attackT <= 0) this.attacking = false; }
+    if (this._fireCd > 0) this._fireCd -= dt;
+    if (!this.attacking && this._fireCd <= 0 && input.pressed(a.attackAction)) {
+      this.attacking = true;
+      this._attackT = a.attackDuration;
+      this._fireCd = a.attackDuration + 0.08;
+      this._spawnFireball();
+    }
+
     if (e.sprite) e.sprite.flip = this.facing < 0;
+  }
+
+  _spawnFireball() {
+    const e = this.gameObject, world = this.world;
+    if (!e || !world) return;
+    const body = e.body;
+    const half = body ? body.aabb.w : 30;
+    const x = this.facing > 0 ? e.x + half + 2 : e.x - 22;
+    spawnFireball(world, { x, y: e.y + 10, dir: this.facing, color: this._a.fireballColor });
   }
 }
 defineComponent(GameCatController);
@@ -113,7 +138,8 @@ export class GameCatAnimation extends GameComponent {
     this._onFloor = onFloor;
 
     let name;
-    if (ctrl?.dashing) name = 'dash-side';
+    if (ctrl?.attacking) name = 'attack-side';
+    else if (ctrl?.dashing) name = 'dash-side';
     else if (!onFloor) name = vy < 0 ? 'jump-side' : 'fall-side';
     else if (this._landT > 0) { this._landT -= dt; name = 'land-side'; }
     else if (moving) name = 'walk-side';
