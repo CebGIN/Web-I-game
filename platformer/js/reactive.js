@@ -278,6 +278,7 @@ export class GameRespawn extends GameComponent {
     go.x = this._x;
     go.y = this._y;
     if (go.body) { go.body.velocity.x = 0; go.body.velocity.y = 0; }
+    go.getComponent('game-cat-controller')?.resetState?.();
   }
 
   update() {

@@ -166,6 +166,22 @@ export class GameCatController extends GameComponent {
     const x = this.facing > 0 ? e.x + half + 2 : e.x - 22;
     spawnFireball(world, { x, y: e.y - 16, dir: this.facing, color: this._a.fireballColor });
   }
+
+  /** Reinicia los estados de acción (al reaparecer). */
+  resetState() {
+    this.dashing = false;
+    this.attacking = false;
+    this.smoking = false;
+    this.smokePhase = 'off';
+    this.gliding = false;
+    this.invulnerable = false;
+    this._dashT = 0;
+    this._attackT = 0;
+    this._smokeT = 0;
+    this._glideUpT = 0;
+    this._buffer = 0;
+    this._coyote = 0;
+  }
 }
 defineComponent(GameCatController);
 
