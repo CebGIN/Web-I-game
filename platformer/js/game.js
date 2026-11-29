@@ -150,6 +150,8 @@ export class GameCatController extends GameComponent {
     } else if (a.ability === 'glide') {
       if (this.gliding || this._glideCd > 0) return;
       this.gliding = true;
+      this._dashT = 0;          // el planeo cancela cualquier dash en curso
+      this.dashing = false;
       this._glideUpT = 0.12;
       this._glideCd = a.glideCooldown;
       if (body) { body.velocity.y = -a.glideBoost; body.velocity.x = this.facing * a.glideSpeed; }
