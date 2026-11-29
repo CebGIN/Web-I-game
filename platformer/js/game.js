@@ -26,12 +26,11 @@ export class GameCatController extends GameComponent {
       'attack-duration': { type: 'number', default: 0.42, min: 0 },
       'fireball-color': { type: 'string', default: 'fire' },
       ability: { type: 'string', default: '', description: 'smoke | glide | (vacío)' },
-      'smoke-time': { type: 'number', default: 0.8, min: 0 },
+      'smoke-time': { type: 'number', default: 1.5, min: 0 },
       'smoke-cooldown': { type: 'number', default: 1.2, min: 0 },
-      'glide-time': { type: 'number', default: 2.2, min: 0 },
       'glide-cooldown': { type: 'number', default: 0.6, min: 0 },
       'glide-boost': { type: 'number', default: 210, min: 0 },
-      'glide-fall': { type: 'number', default: 450, min: 0 },
+      'glide-fall': { type: 'number', default: 100, min: 0 },
       'glide-speed': { type: 'number', default: 150, min: 0 },
       'coyote-time': { type: 'number', default: 0.09, min: 0 },
       'jump-buffer': { type: 'number', default: 0.12, min: 0 },
@@ -55,7 +54,6 @@ export class GameCatController extends GameComponent {
     this._fireCd = 0;
     this._smokeT = 0;
     this._smokeCd = 0;
-    this._glideT = 0;
     this._glideCd = 0;
     this._glideUpT = 0;
   }
@@ -94,12 +92,11 @@ export class GameCatController extends GameComponent {
 
     // --- movimiento: glide > dash > normal ---
     if (this.gliding) {
-      this._glideT -= dt;
-      if (this._glideT <= 0 || (body.onFloor && this._glideUpT <= 0)) {
-        this.gliding = false;
+      if (body.onFloor && this._glideUpT <= 0) {
+        this.gliding = false;                               // planeo infinito hasta aterrizar
       } else {
         if (this._glideUpT > 0) this._glideUpT -= dt;       // fase de subida
-        else body.velocity.y = Math.min(body.velocity.y, a.glideFall); // planeo lento
+        else body.velocity.y = Math.min(body.velocity.y, a.glideFall); // caída mucho más lenta
         body.velocity.x = this.facing * a.glideSpeed;        // diagonal
       }
     } else if (this._dashT > 0) {
@@ -144,9 +141,8 @@ export class GameCatController extends GameComponent {
     } else if (a.ability === 'glide') {
       if (this.gliding || this._glideCd > 0) return;
       this.gliding = true;
-      this._glideT = a.glideTime;
       this._glideUpT = 0.12;
-      this._glideCd = a.glideTime + a.glideCooldown;
+      this._glideCd = a.glideCooldown;
       if (body) { body.velocity.y = -a.glideBoost; body.velocity.x = this.facing * a.glideSpeed; }
     }
   }
