@@ -12,15 +12,20 @@
       <pyrus-world></pyrus-world>
       <div id="menu">
         <div class="menu-box">
+          <p class="menu-kicker">Stray Cat</p>
           <h1>Elige tu gato</h1>
           <div id="menu-preview"></div>
+          <div class="menu-info">
+            <div id="menu-name">Naranja</div>
+            <div id="menu-ability"></div>
+          </div>
           <div class="menu-row">
             <button type="button" id="menu-prev" aria-label="Anterior">‹</button>
-            <div id="menu-name">Naranja</div>
+            <div id="menu-dots"></div>
             <button type="button" id="menu-next" aria-label="Siguiente">›</button>
           </div>
           <button type="button" id="menu-start">Empezar</button>
-          <p class="menu-hint">← → cambian · Enter o Empezar</p>
+          <p class="menu-hint">← → elegir · Enter empezar</p>
         </div>
       </div>
       <div id="hud">
@@ -28,9 +33,15 @@
         <div id="toast" hidden></div>
       </div>
       <div id="complete" hidden>
-        <h2>¡Nivel completado!</h2>
-        <p id="complete-text"></p>
-        <button type="button" id="restart">Jugar de nuevo</button>
+        <div class="win-card">
+          <h2>¡Nivel completado!</h2>
+          <p id="complete-text"></p>
+          <div class="win-actions">
+            <button type="button" id="next-level" hidden>Pasar al nivel 2</button>
+            <button type="button" id="restart">Jugar de nuevo</button>
+            <button type="button" id="exit" class="ghost">Salir</button>
+          </div>
+        </div>
       </div>
       <pre id="error" hidden></pre>
     </div>

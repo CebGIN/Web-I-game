@@ -57,7 +57,20 @@ world.addEventListener('level-complete', () => {
   if (completeText) completeText.textContent = `Peces: ${fish}`;
   if (completeEl) completeEl.hidden = false;
 });
+// Botones de victoria: siguiente nivel (si hay), reintentar y salir al menú.
+const NEXT_SCENE = { level: 'level-2' }[sceneName] ?? null;
+const nextBtn = document.querySelector('#next-level');
+if (nextBtn) {
+  if (NEXT_SCENE) {
+    nextBtn.hidden = false;
+    nextBtn.textContent = `Pasar al nivel ${NEXT_SCENE.replace('level-', '')}`;
+    nextBtn.addEventListener('click', () => { location.href = `./?scene=${NEXT_SCENE}`; });
+  } else {
+    nextBtn.hidden = true;
+  }
+}
 document.querySelector('#restart')?.addEventListener('click', () => location.reload());
+document.querySelector('#exit')?.addEventListener('click', () => { location.href = './'; });
 
 /** Aplica el gato elegido al objeto del jugador (sprite + color de fireball). */
 function applyCharacter(cat, def) {

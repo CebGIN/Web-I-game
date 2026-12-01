@@ -8,13 +8,20 @@ export function createMenu({ root, onStart } = {}) {
 
   const preview = root.querySelector('#menu-preview');
   const nameEl = root.querySelector('#menu-name');
+  const abilityEl = root.querySelector('#menu-ability');
+  const dotsEl = root.querySelector('#menu-dots');
   let index = 0;
+
+  if (dotsEl) {
+    dotsEl.innerHTML = '';
+    for (let i = 0; i < CHARACTERS.length; i++) dotsEl.append(document.createElement('i'));
+  }
 
   const sprites = CHARACTERS.map((def) => {
     const el = document.createElement('pyrus-animated-sprite');
     el.setAttribute('cell-width', '32');
     el.setAttribute('cell-height', '32');
-    el.setAttribute('scale', '5');
+    el.setAttribute('scale', '6');
     el.setAttribute('animation', 'idle-side');
     el.animations = def.animations;
     el.setAttribute('src', def.src);
@@ -26,6 +33,8 @@ export function createMenu({ root, onStart } = {}) {
   function render() {
     for (let i = 0; i < sprites.length; i++) sprites[i].style.display = i === index ? 'block' : 'none';
     if (nameEl) nameEl.textContent = CHARACTERS[index].name;
+    if (abilityEl) abilityEl.textContent = CHARACTERS[index].desc ?? '';
+    if (dotsEl) [...dotsEl.children].forEach((d, i) => d.classList.toggle('on', i === index));
   }
 
   function move(delta) {

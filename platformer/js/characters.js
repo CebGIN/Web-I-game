@@ -15,12 +15,12 @@ const BASE_ANIMATIONS = {
 export const CHARACTERS = [
   {
     id: 'orange', name: 'Naranja', src: './assets/sprites/cat.png',
-    fireball: 'fire', ability: 'dash',
+    fireball: 'fire', ability: 'dash', desc: 'Dash',
     animations: { ...BASE_ANIMATIONS },
   },
   {
     id: 'black', name: 'Negro', src: './assets/sprites/blackcat_sheet_1x.png',
-    fireball: 'purple', ability: 'smoke',
+    fireball: 'purple', ability: 'smoke', desc: 'Humo · invencible',
     animations: {
       ...BASE_ANIMATIONS,
       'smoke-in': { row: 7, from: 0, to: 1, fps: 12, loop: false },
@@ -30,7 +30,7 @@ export const CHARACTERS = [
   },
   {
     id: 'calico', name: 'Calicó', src: './assets/sprites/calico_sheet_1x.png',
-    fireball: 'ice', ability: 'glide',
+    fireball: 'ice', ability: 'glide', desc: 'Planeo · caída lenta',
     animations: { ...BASE_ANIMATIONS, 'glide-side': { row: 7, from: 0, to: 5, fps: 10, loop: true } },
   },
 ];
