@@ -15,7 +15,7 @@ const BASE_ANIMATIONS = {
 export const CHARACTERS = [
   {
     id: 'orange', name: 'Naranja', src: './assets/sprites/cat.png',
-    fireball: 'fire', ability: null,
+    fireball: 'fire', ability: 'dash',
     animations: { ...BASE_ANIMATIONS },
   },
   {

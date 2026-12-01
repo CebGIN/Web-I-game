@@ -16,9 +16,8 @@ world.input.bind({
   left: ['ArrowLeft', 'KeyA'],
   right: ['ArrowRight', 'KeyD'],
   jump: ['Space', 'ArrowUp', 'KeyW'],
-  dash: ['ShiftLeft', 'ShiftRight', 'KeyJ'],
   attack: ['KeyK'],
-  ability: ['KeyL'],
+  ability: ['ShiftLeft', 'ShiftRight', 'KeyJ'],
 });
 
 world
