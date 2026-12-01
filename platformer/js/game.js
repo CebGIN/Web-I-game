@@ -20,12 +20,11 @@ export class GameCatController extends GameComponent {
       'dash-time': { type: 'number', default: 0.16, min: 0 },
       'dash-cooldown': { type: 'number', default: 0.45, min: 0 },
       'jump-action': { type: 'string', default: 'jump' },
-      'dash-action': { type: 'string', default: 'dash' },
       'attack-action': { type: 'string', default: 'attack' },
       'ability-action': { type: 'string', default: 'ability' },
       'attack-duration': { type: 'number', default: 0.42, min: 0 },
       'fireball-color': { type: 'string', default: 'fire' },
-      ability: { type: 'string', default: '', description: 'smoke | glide | (vacío)' },
+      ability: { type: 'string', default: '', description: 'dash | smoke | glide | (vacío)' },
       'smoke-time': { type: 'number', default: 2.5, min: 0 },
       'smoke-cooldown': { type: 'number', default: 1.2, min: 0 },
       'glide-cooldown': { type: 'number', default: 0.6, min: 0 },
@@ -112,18 +111,11 @@ export class GameCatController extends GameComponent {
       this.dashing = true;
       body.velocity.x = this.facing * a.dashSpeed;
       body.velocity.y = 0;
-    } else {
-      this.dashing = false;
-      body.velocity.x = x * a.speed;
+      } else {
+        this.dashing = false;
+        body.velocity.x = x * a.speed;
 
-      if (input.pressed(a.dashAction) && this._dashCd <= 0) {
-        this._dashT = a.dashTime;
-        this._dashCd = a.dashCooldown;
-        this.dashing = true;
-        body.velocity.y = 0;
-      }
-
-      const down = input.down(a.jumpAction);
+        const down = input.down(a.jumpAction);
       if (this._buffer > 0 && this._coyote > 0) {
         body.velocity.y = -a.jumpSpeed;
         this._buffer = 0;
@@ -140,7 +132,13 @@ export class GameCatController extends GameComponent {
 
   _activateAbility() {
     const a = this._a, body = this.gameObject?.body;
-    if (a.ability === 'smoke') {
+    if (a.ability === 'dash') {
+      if (this._dashT > 0 || this._dashCd > 0 || this.smoking || this.gliding || this.attacking) return;
+      this._dashT = a.dashTime;
+      this._dashCd = a.dashCooldown;
+      this.dashing = true;
+      if (body) { body.velocity.y = 0; body.velocity.x = this.facing * a.dashSpeed; }
+    } else if (a.ability === 'smoke') {
       if (this.smoking || this._smokeCd > 0) return;
       this.smoking = true;
       this.invulnerable = true;
@@ -176,9 +174,13 @@ export class GameCatController extends GameComponent {
     this.gliding = false;
     this.invulnerable = false;
     this._dashT = 0;
+    this._dashCd = 0;
     this._attackT = 0;
+    this._fireCd = 0;
     this._smokeT = 0;
+    this._smokeCd = 0;
     this._glideUpT = 0;
+    this._glideCd = 0;
     this._buffer = 0;
     this._coyote = 0;
   }
