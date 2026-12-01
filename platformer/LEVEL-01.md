@@ -123,8 +123,10 @@ python3 -m http.server 8000
 # http://localhost:8000/platformer/
 ```
 
-Controles: A/D o flechas para moverte, Espacio/W para saltar, Shift/J para dash,
-F1 debug, F2 pausa, F3 paso a paso.
+Controles: A/D o flechas para moverte, Espacio/W para saltar, J/Shift para la
+habilidad del gato (dash del naranja, humo del negro, planeo del calicó), K para
+atacar, F1 debug, F2 pausa, F3 paso a paso. Con el cambio de habilidades, la rama
+`dash-ledge` de este nivel ahora solo la puede completar el gato naranja.
 
 Checklist manual:
 

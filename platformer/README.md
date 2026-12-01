@@ -6,11 +6,13 @@ Demo de plataformas construida sobre Pyrus Engine usando el sprite sheet del gat
 ```bash
 python3 -m http.server 8000
 # escena JSON:  http://localhost:8000/platformer/
+# nivel 2:      http://localhost:8000/platformer/?scene=level-2
 # escena HTML:  http://localhost:8000/platformer/html-scene.html
 ```
 
-Controles: A/D o flechas para moverte, Espacio/W para saltar, Shift/J para dash,
-F1 debug, F2 pausa, F3 paso a paso.
+Controles: A/D o flechas para moverte, Espacio/W para saltar, J/Shift para la
+habilidad del gato (dash del naranja, humo del negro, planeo del calicó), K para
+atacar, F1 debug, F2 pausa, F3 paso a paso.
 
 ## Qué se construyó
 
