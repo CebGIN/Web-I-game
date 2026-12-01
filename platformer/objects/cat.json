@@ -4,8 +4,8 @@
   "components": {
     "body": {
       "type": "pyrus-character-body",
-      "width": 30,
-      "height": 40,
+      "width": 42,
+      "height": 24,
       "layer": "player",
       "mask": "world"
     },
@@ -14,8 +14,8 @@
       "use": "../components/cat.json",
       "scale": 3,
       "animation": "idle-side",
-      "offset-x": -33,
-      "offset-y": -56
+      "offset-x": -27,
+      "offset-y": -72
     },
     "controller": { "type": "game-cat-controller" },
     "anim": { "type": "game-cat-animation" },
