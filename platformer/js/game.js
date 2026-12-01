@@ -111,11 +111,11 @@ export class GameCatController extends GameComponent {
       this.dashing = true;
       body.velocity.x = this.facing * a.dashSpeed;
       body.velocity.y = 0;
-      } else {
-        this.dashing = false;
-        body.velocity.x = x * a.speed;
+    } else {
+      this.dashing = false;
+      body.velocity.x = x * a.speed;
 
-        const down = input.down(a.jumpAction);
+      const down = input.down(a.jumpAction);
       if (this._buffer > 0 && this._coyote > 0) {
         body.velocity.y = -a.jumpSpeed;
         this._buffer = 0;
