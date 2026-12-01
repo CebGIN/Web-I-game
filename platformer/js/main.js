@@ -9,7 +9,9 @@ import {
   InputSystem, PhysicsSystem, CollisionSystem, CameraSystem, RenderSystem, DebugSystem,
 } from '../../src/js/index.js';
 
-const SCENE = './scenes/level.json';
+const params = new URLSearchParams(location.search);
+const sceneName = (params.get('scene') || 'level').replace(/[^a-z0-9_-]/gi, '');
+const SCENE = `./scenes/${sceneName}.json`;
 const world = document.querySelector('pyrus-world');
 
 world.input.bind({
