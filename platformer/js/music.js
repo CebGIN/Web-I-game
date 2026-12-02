@@ -47,6 +47,10 @@ export function createMusicPlayer({ root = document.querySelector('#hud'), start
   let started = false;
   let volumeOpen = false;
   let errorStreak = 0;
+  let switching = false;
+  let fade = 1;
+  let fadeTimer = 0;
+  const SWITCH_FADE_MS = 220;
 
   const player = document.createElement('div');
   player.id = 'music-player';
@@ -96,17 +100,38 @@ export function createMusicPlayer({ root = document.querySelector('#hud'), start
     bars.push(bar);
   }
 
+  function applyVolume() {
+    audio.volume = clamp(volume * fade, 0, 1);
+    audio.muted = muted;
+  }
+
   function renderVolume() {
     const active = Math.round(volume * VOLUME_STEPS);
     for (let i = 0; i < bars.length; i++) bars[i].classList.toggle('on', i < active);
     volumeLabel.textContent = `${Math.round(volume * 100)}%`;
     volumeLabel.title = `Volumen ${Math.round(volume * 100)}%`;
     player.classList.toggle('muted', muted);
-    audio.volume = volume;
-    audio.muted = muted;
+    applyVolume();
     muteBtn.setAttribute('aria-pressed', String(muted));
     muteBtn.setAttribute('aria-label', muted ? 'Activar música' : 'Silenciar música');
     muteBtn.title = muted ? 'Activar música' : 'Silenciar música';
+  }
+
+  /** Baja o sube el volumen de la pista actual sin tocar el volumen maestro. */
+  function fadeTo(target, duration, done) {
+    clearInterval(fadeTimer);
+    const from = fade;
+    const start = performance.now();
+    fadeTimer = setInterval(() => {
+      const t = Math.min(1, (performance.now() - start) / duration);
+      fade = from + (target - from) * t;
+      applyVolume();
+      if (t >= 1) {
+        clearInterval(fadeTimer);
+        fadeTimer = 0;
+        done?.();
+      }
+    }, 20);
   }
 
   function renderTrack() {
@@ -128,8 +153,7 @@ export function createMusicPlayer({ root = document.querySelector('#hud'), start
     });
   }
 
-  function nextTrack() {
-    if (!started) { start(); return; }
+  function stepNext() {
     if (queue.length < 2) { play(position); return; }
     position++;
     if (position >= queue.length) {
@@ -143,11 +167,31 @@ export function createMusicPlayer({ root = document.querySelector('#hud'), start
     play(position);
   }
 
-  function prevTrack() {
-    if (!started) { start(); return; }
+  function stepPrev() {
     position = (position - 1 + queue.length) % queue.length;
     play(position);
   }
+
+  function switchWithDelay(step) {
+    if (!started) { start(); return; }
+    if (switching) return;
+    switching = true;
+    player.classList.add('switching');
+    player.setAttribute('aria-busy', 'true');
+    // Fundido de salida, cambio de pista y fundido de entrada. El pequeño
+    // delay evita cortes secos y que dos clics salten varias canciones.
+    fadeTo(0, SWITCH_FADE_MS, () => {
+      step();
+      fadeTo(1, SWITCH_FADE_MS, () => {
+        switching = false;
+        player.classList.remove('switching');
+        player.removeAttribute('aria-busy');
+      });
+    });
+  }
+
+  function nextTrack() { switchWithDelay(stepNext); }
+  function prevTrack() { switchWithDelay(stepPrev); }
 
   function setVolume(next) {
     volume = Math.round(clamp(next, 0, 1) * VOLUME_STEPS) / VOLUME_STEPS;
@@ -205,17 +249,17 @@ export function createMusicPlayer({ root = document.querySelector('#hud'), start
   window.addEventListener('pointerdown', resume);
   window.addEventListener('keydown', resume);
 
-  audio.addEventListener('ended', nextTrack);
+  audio.addEventListener('ended', () => { if (!switching) stepNext(); });
   audio.addEventListener('playing', () => { errorStreak = 0; });
   audio.addEventListener('error', () => {
-    if (!started) return;
+    if (!started || switching) return;
     errorStreak++;
     if (errorStreak >= TRACKS.length) {
       titleEl.textContent = 'Música no disponible';
       titleEl.title = 'No se pudieron cargar las canciones';
       return;
     }
-    nextTrack();
+    stepNext();
   });
 
   renderVolume();

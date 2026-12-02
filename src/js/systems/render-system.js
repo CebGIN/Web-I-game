@@ -17,7 +17,8 @@ export class RenderSystem extends System {
     if (world.paused !== this._wasPaused) {
       this._wasPaused = world.paused;
       for (const s of world.querySelectorAll('pyrus-animated-sprite')) {
-        if (world.paused) s.pause(); else if (!s.hasAttribute('paused')) s.resume();
+        if (world.paused) s.pause();
+        else if (!s.hasAttribute('paused') && !s._culled) s.resume();
       }
     }
     const cam = world.camera, m = this.margin;
@@ -28,7 +29,13 @@ export class RenderSystem extends System {
         const { width, height } = sprite.displaySize;
         const sx = e.x + sprite._a.offsetX, sy = e.y + sprite._a.offsetY;
         const out = sx + width < left || sx > right || sy + height < top || sy > bottom;
-        if (out !== sprite._culled) { sprite._culled = out; sprite.style.display = out ? 'none' : ''; }
+        if (out !== sprite._culled) {
+          sprite._culled = out;
+          sprite.style.display = out ? 'none' : '';
+          // Una animación fuera de cámara no debe seguir redibujando su canvas.
+          if (out) sprite.pause?.();
+          else if (!world.paused && !sprite.hasAttribute('paused')) sprite.resume?.();
+        }
       }
       if (this.ySort && !e.zIndex && e.body?.movable) {
         const b = e.body;

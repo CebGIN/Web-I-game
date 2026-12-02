@@ -18,6 +18,7 @@ export function createMenu({ root, onStart, mode: initialMode = 'normal' } = {})
   const modeButtons = [...root.querySelectorAll('.mode-btn')];
   let index = 0;
   let mode = initialMode === 'hard' ? 'hard' : 'normal';
+  const cardSprites = [];
 
   const cards = CHARACTERS.map((def, i) => {
     const card = document.createElement('button');
@@ -35,6 +36,7 @@ export function createMenu({ root, onStart, mode: initialMode = 'normal' } = {})
     sprite.setAttribute('animation', 'idle-side');
     sprite.animations = def.animations;
     sprite.setAttribute('src', def.src);
+    cardSprites.push(sprite);
     stage.append(sprite);
 
     const name = document.createElement('span');
@@ -94,8 +96,16 @@ export function createMenu({ root, onStart, mode: initialMode = 'normal' } = {})
   render();
 
   return {
-    show() { root.hidden = false; render(); },
-    hide() { root.hidden = true; window.removeEventListener('keydown', onKey); },
+    show() {
+      root.hidden = false;
+      for (const sprite of cardSprites) sprite.resume?.();
+      render();
+    },
+    hide() {
+      root.hidden = true;
+      for (const sprite of cardSprites) sprite.pause?.();
+      window.removeEventListener('keydown', onKey);
+    },
     get selected() { return CHARACTERS[index]; },
     get mode() { return mode; },
   };

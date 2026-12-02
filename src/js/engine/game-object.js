@@ -52,7 +52,7 @@ export class GameObject extends HTMLElement {
   connectedCallback() {
     this._world = this.closest('pyrus-world');
     const s = this.style;
-    s.position = 'absolute'; s.left = '0px'; s.top = '0px'; s.willChange = 'transform';
+    s.position = 'absolute'; s.left = '0px'; s.top = '0px';
     this._applyTransform();
     for (const child of this.children) {
       this._checkChild(child);
@@ -104,6 +104,10 @@ export class GameObject extends HTMLElement {
         throw error;
       }
       this._state = 'ready';
+      // Solo las entidades que se mueven necesitan su propia capa de
+      // composición; las plataformas/fondos estáticos pueden compartir la capa
+      // del mundo y ahorrar memoria de GPU.
+      if (this.body?.movable) this.style.willChange = 'transform';
       this._settled = Promise.resolve({ ok: true });
       if (this.isConnected) emit(this, 'object-ready', {});
       return { ok: true };

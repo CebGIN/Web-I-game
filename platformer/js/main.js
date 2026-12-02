@@ -8,6 +8,7 @@ import './enemy.js';
 import './props.js';
 import { createMenu } from './menu.js';
 import { createMusicPlayer } from './music.js';
+import { preloadAssets, waitForImages } from './preload.js';
 import {
   InputSystem, PhysicsSystem, CollisionSystem, CameraSystem, RenderSystem, DebugSystem,
   loadDocumentData,
@@ -22,6 +23,10 @@ const sceneURL = (name) => {
   return `./scenes/${file.endsWith('.json') ? file : `${file}.json`}`;
 };
 const world = document.querySelector('pyrus-world');
+const loaderEl = document.querySelector('#loader');
+const loaderBar = document.querySelector('#loader-bar');
+const loaderText = document.querySelector('#loader-text');
+const loaderStartedAt = performance.now();
 const maxLivesFor = (mode) => (mode === 'hard' ? 3 : 7);
 let currentMode = params.get('mode') === 'hard' ? 'hard' : 'normal';
 let currentLives = null;
@@ -76,6 +81,23 @@ function showToast(text) {
   toastEl.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { toastEl.hidden = true; }, 1600);
+}
+
+let loaderDone = false;
+function setLoadingProgress(value, text) {
+  if (loaderBar) loaderBar.style.width = `${Math.round(Math.min(1, Math.max(0, value)) * 100)}%`;
+  if (loaderText && text) loaderText.textContent = text;
+}
+function finishLoading() {
+  if (!loaderEl || loaderDone) return;
+  loaderDone = true;
+  loaderEl.classList.add('is-done');
+  setTimeout(() => { loaderEl.hidden = true; }, 480);
+}
+const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+async function waitForMenuSprites() {
+  const sprites = [...document.querySelectorAll('#menu pyrus-animated-sprite')];
+  await Promise.all(sprites.map((sprite) => sprite.whenSettled?.() ?? Promise.resolve()));
 }
 
 world.addEventListener('picked', (e) => {
@@ -147,6 +169,7 @@ function applyCharacter(cat, def) {
 
 function showError(err) {
   console.error(err);
+  finishLoading();
   const menuEl = document.querySelector('#menu');
   if (menuEl) menuEl.hidden = true;
   const box = document.querySelector('#error');
@@ -195,6 +218,11 @@ async function loadLevel(name, { autostart = false, draft = null, keepDraft = fa
 }
 
 try {
+  setLoadingProgress(0.02, 'Cargando...');
+  await preloadAssets({
+    onProgress: (progress) => setLoadingProgress(0.05 + progress * 0.63),
+  });
+
   // Un borrador del editor (?draft=1) se carga desde localStorage usando la
   // misma URL de escena como base para resolver los `use` relativos.
   let draft = null;
@@ -207,7 +235,13 @@ try {
       console.warn('[platformer] borrador inválido:', err);
     }
   }
+
+  setLoadingProgress(0.7, 'Preparando nivel...');
   const { cat, respawn } = await loadLevel(sceneName, { draft, keepDraft: !!draft });
+
+  setLoadingProgress(0.86, 'Preparando fondo...');
+  await waitForImages(world);
+
   const menu = createMenu({
     root: document.querySelector('#menu'),
     mode: currentMode,
@@ -222,6 +256,13 @@ try {
     },
   });
   menu.show();
+  setLoadingProgress(0.96, 'Preparando menú...');
+  await waitForMenuSprites();
+  // El nivel queda de fondo, pero no hace falta animarlo hasta que empiece.
+  for (const sprite of world.querySelectorAll('pyrus-animated-sprite')) sprite.pause?.();
+  setLoadingProgress(1, 'Listo');
+  await delay(Math.max(0, 650 - (performance.now() - loaderStartedAt)));
+  finishLoading();
 } catch (err) {
   showError(err);
 }

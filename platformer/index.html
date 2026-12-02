@@ -10,6 +10,18 @@
   <main class="stage">
     <div id="viewport">
       <pyrus-world></pyrus-world>
+      <div id="loader" class="loader" role="status" aria-live="polite">
+        <div class="loader-content">
+          <p class="loader-brand">Stray Cat</p>
+          <div class="loader-spinner" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <i></i><i></i><i></i>
+            <i></i><i></i><i></i>
+          </div>
+          <p id="loader-text" class="loader-text">Cargando...</p>
+          <div class="loader-track" aria-hidden="true"><span id="loader-bar"></span></div>
+        </div>
+      </div>
       <div id="menu">
         <div class="menu-shell">
           <h1 class="menu-logo">Stray Cat</h1>

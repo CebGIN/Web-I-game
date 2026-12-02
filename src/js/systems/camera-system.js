@@ -15,11 +15,18 @@ export class CameraSystem extends System {
     this.margin = margin;
     this._snap = true;
     this._el = null;
+    this._lastX = null;
+    this._lastY = null;
   }
 
   init(world) {
     this._world = world;
-    this._onLoaded = () => { this._snap = true; this._el = null; };
+    this._onLoaded = () => {
+      this._snap = true;
+      this._el = null;
+      this._lastX = null;
+      this._lastY = null;
+    };
     world.addEventListener('scene-loaded', this._onLoaded);
   }
   dispose() { this._world?.removeEventListener('scene-loaded', this._onLoaded); }
@@ -51,6 +58,11 @@ export class CameraSystem extends System {
     ty = maxY >= 0 ? clamp(ty, -this.margin, maxY + this.margin) : maxY / 2;
     if (this._snap) { cam.x = tx; cam.y = ty; this._snap = false; }
     else { const k = 1 - Math.exp(-this.lerp * dt); cam.x += (tx - cam.x) * k; cam.y += (ty - cam.y) * k; }
-    world.style.transform = `translate(${-Math.round(cam.x)}px, ${-Math.round(cam.y)}px)`;
+    const x = -Math.round(cam.x), y = -Math.round(cam.y);
+    if (x !== this._lastX || y !== this._lastY) {
+      this._lastX = x;
+      this._lastY = y;
+      world.style.transform = `translate(${x}px, ${y}px)`;
+    }
   }
 }

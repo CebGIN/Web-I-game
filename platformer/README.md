@@ -18,8 +18,9 @@ atacar, F1 debug, F2 pausa, F3 paso a paso.
 
 Música: al empezar la partida suena **El Ferry** y después el reproductor recorre
 el resto de las canciones en orden aleatorio. El panel está arriba a la derecha:
-◀/▶ cambian de tema, el altavoz silencia y **+** despliega el volumen horizontal
-(40 % por defecto). El volumen y el mute no se guardan entre recargas.
+◀/▶ hacen un fundido de 220 ms, cambian de tema y vuelven a subir; el altavoz
+silencia y **+** despliega el volumen horizontal (40 % por defecto). El volumen
+y el mute no se guardan entre recargas.
 
 ## Qué se construyó
 
@@ -59,6 +60,20 @@ La demo sigue el mismo modelo de documentos del proyecto (escena + objetos + com
   localmente, sin depender de Google Fonts.
 - `js/music.js` — reproductor del HUD: cola aleatoria después de El Ferry, cambio
   de pista, mute y volumen por pasos. Usa los MP3 de `assets/music/`.
+
+## Carga y rendimiento
+
+- Al abrir el juego, una pantalla de carga precarga los sprites/fuentes que usa
+  la partida y espera a que la escena y sus fondos estén listos. Recién entonces
+  hace un fade in al menú.
+- El viewport usa hasta 1152 px de ancho (con 8 px de margen para el marco).
+- Solo las entidades móviles conservan `will-change: transform`; las estáticas
+  comparten la capa del mundo. Las animaciones fuera de cámara y las del nivel
+  mientras se ve el menú quedan pausadas.
+- Los fondos de `level.json`, `level-2.json` y `level-3.json` están embebidos
+  como `data:` base64. Los más pesados son el PNG de 5600×1040 del nivel 2 y el
+  GIF de 2000×2040 del nivel 3. Externalizarlos y reducirlos a la resolución de
+  pantalla es la siguiente optimización pendiente para GPU/paint.
 
 ## Progresión
 

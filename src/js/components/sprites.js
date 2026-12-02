@@ -25,7 +25,7 @@ export class SpriteSheetElement extends GameComponent {
     super();
     const root = this.attachShadow({ mode: 'open' });
     const style = document.createElement('style');
-    style.textContent = ':host{display:block;pointer-events:none;will-change:transform}canvas{display:block}';
+    style.textContent = ':host{display:block;pointer-events:none}canvas{display:block}';
     this._canvas = document.createElement('canvas');
     root.append(style, this._canvas);
     this._ctx = this._canvas.getContext?.('2d') ?? null;
