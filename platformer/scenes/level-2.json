@@ -876,8 +876,8 @@
     {
       "name": "golden-g",
       "use": "../objects/pez-dorado.json",
-      "x": 3840,
-      "y": 80
+      "x": 3850,
+      "y": 70
     },
     {
       "name": "glide-access-a",
@@ -989,7 +989,7 @@
       "name": "milk-2",
       "use": "../objects/leche.json",
       "x": 3900,
-      "y": 476
+      "y": 470
     },
     {
       "name": "checkpoint-2",
@@ -1000,8 +1000,8 @@
     {
       "name": "checkpoint-3",
       "use": "../objects/checkpoint.json",
-      "x": 4700,
-      "y": 440
+      "x": 4720,
+      "y": 442
     },
     {
       "name": "ground-tower",
@@ -1084,39 +1084,57 @@
       "use": "../objects/enemigo-camel.json",
       "x": 2560,
       "y": 448,
-      "components": { "ai": { "type": "game-enemy", "min-x": 2560, "max-x": 2780 } }
+      "components": {
+        "ai": {
+          "type": "game-enemy",
+          "min-x": 2560,
+          "max-x": 2780,
+          "speed": 38,
+          "direction": 1
+        }
+      }
     },
     {
       "name": "enemigo-iguana-1",
       "use": "../objects/enemigo-croc.json",
       "x": 3040,
       "y": 448,
-      "components": { "ai": { "type": "game-enemy", "min-x": 3040, "max-x": 3260 } }
+      "components": {
+        "ai": {
+          "type": "game-enemy",
+          "min-x": 3040,
+          "max-x": 3260,
+          "speed": 34,
+          "direction": 1
+        }
+      }
     },
     {
       "name": "enemigo-zamuro-1",
       "use": "../objects/enemigo-vulture.json",
       "x": 4120,
       "y": 448,
-      "components": { "ai": { "type": "game-enemy", "min-x": 4120, "max-x": 4340 } }
+      "components": {
+        "ai": {
+          "type": "game-enemy",
+          "min-x": 4120,
+          "max-x": 4340,
+          "speed": 42,
+          "direction": 1
+        }
+      }
     },
     {
       "name": "cactus-1",
       "use": "../objects/obstaculo-cactus.json",
-      "x": 3320,
-      "y": 436
-    },
-    {
-      "name": "cactus-2",
-      "use": "../objects/obstaculo-cactus.json",
-      "x": 4600,
-      "y": 436
+      "x": 3740,
+      "y": 448
     },
     {
       "name": "balancin-1",
       "use": "../objects/obstaculo-balancin.json",
-      "x": 4480,
-      "y": 456
+      "x": 4460,
+      "y": 360
     },
     {
       "name": "fish-01",
@@ -1128,7 +1146,7 @@
       "name": "fish-02",
       "use": "../objects/pez.json",
       "x": 320,
-      "y": 440
+      "y": 450
     },
     {
       "name": "fish-03",
@@ -1211,8 +1229,8 @@
     {
       "name": "fish-16",
       "use": "../objects/pez.json",
-      "x": 4720,
-      "y": 460
+      "x": 4620,
+      "y": 410
     },
     {
       "name": "fish-17",
@@ -1243,8 +1261,44 @@
       "use": "../objects/pez.json",
       "x": 5300,
       "y": 180
+    },
+    {
+      "name": "fish-14-2",
+      "use": "../objects/pez.json",
+      "x": 4000,
+      "y": 150
+    },
+    {
+      "name": "fish-14-3",
+      "use": "../objects/pez.json",
+      "x": 4060,
+      "y": 210
+    },
+    {
+      "name": "hazard-2-2",
+      "x": 4610,
+      "y": 480,
+      "components": {
+        "trigger": {
+          "type": "game-hazard",
+          "width": 48,
+          "height": 20,
+          "layer": "hazard",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 48,
+          "height": 20,
+          "color": "#e63946"
+        }
+      }
+    },
+    {
+      "name": "milk-2-2",
+      "use": "../objects/leche.json",
+      "x": 2650,
+      "y": 470
     }
   ]
 }
-
-
