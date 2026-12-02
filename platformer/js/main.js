@@ -13,11 +13,19 @@ import {
 } from '../../src/js/index.js';
 
 const params = new URLSearchParams(location.search);
-const sceneName = (params.get('scene') || 'level').replace(/[^a-z0-9_-]/gi, '');
-const SCENE = `./scenes/${sceneName}.json`;
+const sceneName = ((params.get('scene') || 'level').replace(/[^a-z0-9_-]/gi, '') || 'level');
+const SCENE_FILES = { 'level-1': 'level' };
+const NEXT_SCENES = { 'level-1': 'level-2', 'level-2': 'level-3' };
+const sceneURL = (name) => {
+  const file = SCENE_FILES[name] ?? name;
+  return `./scenes/${file.endsWith('.json') ? file : `${file}.json`}`;
+};
 const world = document.querySelector('pyrus-world');
 const maxLivesFor = (mode) => (mode === 'hard' ? 3 : 7);
 let currentMode = params.get('mode') === 'hard' ? 'hard' : 'normal';
+let currentLives = null;
+let selectedDef = null;
+let nextScene = null;
 
 world.input.bind({
   left: ['ArrowLeft', 'KeyA'],
@@ -35,13 +43,15 @@ world
   .use(new RenderSystem())
   .use(new DebugSystem());
 
-// --- HUD mínimo: peces, checkpoints y meta ---
+// --- HUD mínimo: peces, vidas, checkpoints y meta ---
 const fishEl = document.querySelector('#fish');
 const livesEl = document.querySelector('#lives');
 const toastEl = document.querySelector('#toast');
 const completeEl = document.querySelector('#complete');
+const completeTitle = document.querySelector('#complete-title');
 const completeText = document.querySelector('#complete-text');
 const gameoverEl = document.querySelector('#gameover');
+const nextBtn = document.querySelector('#next-level');
 let fish = 0;
 let toastTimer = 0;
 
@@ -69,6 +79,7 @@ world.addEventListener('picked', (e) => {
 world.addEventListener('checkpoint', () => showToast('Checkpoint guardado'));
 world.addEventListener('lives-change', (e) => {
   const { lives, max } = e.detail ?? {};
+  if (typeof lives === 'number') currentLives = lives;
   renderLives(lives, max);
   if (lives < max) showToast(lives === 1 ? '¡Última vida!' : `Vidas: ${lives}`);
 });
@@ -80,24 +91,30 @@ world.addEventListener('game-over', () => {
 });
 world.addEventListener('level-complete', () => {
   world.pause();
+  nextScene = NEXT_SCENES[world.sceneId] ?? null;
+  if (completeTitle) {
+    completeTitle.textContent = nextScene ? '¡Nivel completado!' : '¡Juego completado!';
+  }
   if (completeText) completeText.textContent = `Peces: ${fish}`;
+  if (nextBtn) {
+    nextBtn.hidden = !nextScene;
+    if (nextScene) nextBtn.textContent = `Pasar al nivel ${nextScene.replace('level-', '')}`;
+  }
   if (completeEl) completeEl.hidden = false;
 });
 // Botones de victoria: siguiente nivel (si hay), reintentar y salir al menú.
-const NEXT_SCENE = { level: 'level-2' }[sceneName] ?? null;
-const nextBtn = document.querySelector('#next-level');
-if (nextBtn) {
-  if (NEXT_SCENE) {
-    nextBtn.hidden = false;
-    nextBtn.textContent = `Pasar al nivel ${NEXT_SCENE.replace('level-', '')}`;
-    nextBtn.addEventListener('click', () => {
-      const modeQuery = currentMode === 'hard' ? '&mode=hard' : '';
-      location.href = `./?scene=${NEXT_SCENE}${modeQuery}`;
-    });
-  } else {
-    nextBtn.hidden = true;
+nextBtn?.addEventListener('click', async () => {
+  if (!nextScene) return;
+  const target = nextScene;
+  nextScene = null;
+  nextBtn.hidden = true;
+  if (completeEl) completeEl.hidden = true;
+  try {
+    await loadLevel(target, { autostart: true });
+  } catch (err) {
+    showError(err);
   }
-}
+});
 document.querySelector('#restart')?.addEventListener('click', () => location.reload());
 document.querySelector('#exit')?.addEventListener('click', () => { location.href = './'; });
 document.querySelector('#gameover-restart')?.addEventListener('click', () => location.reload());
@@ -116,6 +133,54 @@ function applyCharacter(cat, def) {
   if (ctrl) { ctrl.fireballColor = def.fireball; ctrl.ability = def.ability ?? ''; }
 }
 
+function showError(err) {
+  console.error(err);
+  const menuEl = document.querySelector('#menu');
+  if (menuEl) menuEl.hidden = true;
+  const box = document.querySelector('#error');
+  if (!box) return;
+  box.hidden = false;
+  box.textContent = String(err.message ?? err);
+}
+
+function updateSceneURL(name, { keepDraft = false } = {}) {
+  const url = new URL(location.href);
+  url.searchParams.set('scene', name);
+  if (currentMode === 'hard') url.searchParams.set('mode', 'hard');
+  else url.searchParams.delete('mode');
+  if (!keepDraft) url.searchParams.delete('draft');
+  history.replaceState(null, '', url.href);
+}
+
+function startLevel(respawn) {
+  const max = maxLivesFor(currentMode);
+  const carried = currentLives;
+  respawn?.configureLives?.(max);
+  if (respawn && carried !== null) {
+    const lives = Math.max(1, Math.min(carried, max));
+    respawn.lives = lives;
+    currentLives = lives;
+    renderLives(lives, max);
+  }
+  world.input.reset();
+  world.start();
+  world.resume();
+}
+
+async function loadLevel(name, { autostart = false, draft = null, keepDraft = false } = {}) {
+  if (draft) await loadDocumentData(world, draft, new URL(sceneURL(name), document.baseURI).href);
+  else await world.loadScene(sceneURL(name));
+  const result = await world.whenSettled();
+  if (!result.ok) console.warn(`[platformer] escena parcial: ${result.errors.length} error(es)`);
+
+  const cat = world.resolve('#cat');
+  const respawn = cat?.getComponent('game-respawn') ?? null;
+  if (selectedDef) applyCharacter(cat, selectedDef);
+  updateSceneURL(name, { keepDraft });
+  if (autostart) startLevel(respawn);
+  return { cat, respawn };
+}
+
 try {
   // Un borrador del editor (?draft=1) se carga desde localStorage usando la
   // misma URL de escena como base para resolver los `use` relativos.
@@ -129,39 +194,23 @@ try {
       console.warn('[platformer] borrador inválido:', err);
     }
   }
-  if (draft) await loadDocumentData(world, draft, new URL(SCENE, document.baseURI).href);
-  else await world.loadScene(SCENE);
-  const result = await world.whenSettled();
-  if (!result.ok) console.warn(`[platformer] escena parcial: ${result.errors.length} error(es)`);
-
-  const cat = world.resolve('#cat');
-  const respawn = cat.getComponent('game-respawn');
+  const { cat, respawn } = await loadLevel(sceneName, { draft, keepDraft: !!draft });
   const menu = createMenu({
     root: document.querySelector('#menu'),
     mode: currentMode,
     onStart: (def, mode) => {
       currentMode = mode;
-      // Refleja la dificultad en la URL para que reiniciar/avanzar la conserve.
-      const url = new URL(location.href);
-      if (mode === 'hard') url.searchParams.set('mode', 'hard');
-      else url.searchParams.delete('mode');
-      history.replaceState(null, '', url.href);
+      selectedDef = def;
+      currentLives = maxLivesFor(mode);
+      updateSceneURL(sceneName, { keepDraft: !!draft });
       applyCharacter(cat, def);
-      respawn?.configureLives?.(maxLivesFor(mode));
-      renderLives(maxLivesFor(mode), maxLivesFor(mode));
       menu.hide();
-      world.input.reset();
-      world.start();
+      startLevel(respawn);
     },
   });
   menu.show();
 } catch (err) {
-  console.error(err);
-  const menuEl = document.querySelector('#menu');
-  if (menuEl) menuEl.hidden = true;
-  const box = document.querySelector('#error');
-  box.hidden = false;
-  box.textContent = String(err.message ?? err);
+  showError(err);
 }
 
 window.world = world;
