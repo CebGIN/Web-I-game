@@ -1,0 +1,1119 @@
+{
+  "format": "game-scene",
+  "version": 2,
+  "id": "level-3",
+  "world": {
+    "width": 2000,
+    "height": 2000,
+    "gravity": 1500,
+    "fixed-hz": 60
+  },
+  "objects": [
+    {
+      "name": "cat",
+      "use": "../objects/cat.json",
+      "x": 120,
+      "y": 1860
+    },
+    {
+      "name": "wall-left",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 24,
+          "height": 2000,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 24,
+          "height": 2000,
+          "color": "#17141f"
+        }
+      }
+    },
+    {
+      "name": "wall-right",
+      "x": 1976,
+      "y": 0,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 24,
+          "height": 2000,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 24,
+          "height": 2000,
+          "color": "#17141f"
+        }
+      }
+    },
+    {
+      "name": "ground-0",
+      "x": 0,
+      "y": 1900,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 2000,
+          "height": 40,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 2000,
+          "height": 40,
+          "color": "#2a2538"
+        }
+      }
+    },
+    {
+      "name": "step-a1",
+      "x": 240,
+      "y": 1840,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#4a4066"
+        }
+      }
+    },
+    {
+      "name": "step-a2",
+      "x": 340,
+      "y": 1780,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#4a4066"
+        }
+      }
+    },
+    {
+      "name": "step-a3",
+      "x": 440,
+      "y": 1720,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#4a4066"
+        }
+      }
+    },
+    {
+      "name": "step-a4",
+      "x": 540,
+      "y": 1660,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#4a4066"
+        }
+      }
+    },
+    {
+      "name": "step-a5",
+      "x": 640,
+      "y": 1600,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#4a4066"
+        }
+      }
+    },
+    {
+      "name": "step-a6",
+      "x": 740,
+      "y": 1540,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#4a4066"
+        }
+      }
+    },
+    {
+      "name": "step-a7",
+      "x": 840,
+      "y": 1480,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#4a4066"
+        }
+      }
+    },
+    {
+      "name": "floor-1",
+      "x": 920,
+      "y": 1480,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 480,
+          "height": 24,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 480,
+          "height": 24,
+          "color": "#273b36"
+        }
+      }
+    },
+    {
+      "name": "step-b1",
+      "x": 1440,
+      "y": 1420,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#3f6a5a"
+        }
+      }
+    },
+    {
+      "name": "step-b2",
+      "x": 1540,
+      "y": 1360,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#3f6a5a"
+        }
+      }
+    },
+    {
+      "name": "step-b3",
+      "x": 1640,
+      "y": 1300,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#3f6a5a"
+        }
+      }
+    },
+    {
+      "name": "step-b4",
+      "x": 1740,
+      "y": 1240,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#3f6a5a"
+        }
+      }
+    },
+    {
+      "name": "step-b5",
+      "x": 1840,
+      "y": 1180,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#3f6a5a"
+        }
+      }
+    },
+    {
+      "name": "step-b6",
+      "x": 1700,
+      "y": 1120,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#3f6a5a"
+        }
+      }
+    },
+    {
+      "name": "step-b7",
+      "x": 1640,
+      "y": 1060,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#3f6a5a"
+        }
+      }
+    },
+    {
+      "name": "floor-2-left",
+      "x": 1000,
+      "y": 1060,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 240,
+          "height": 24,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 240,
+          "height": 24,
+          "color": "#3b2a2a"
+        }
+      }
+    },
+    {
+      "name": "floor-2-right",
+      "x": 1400,
+      "y": 1060,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 240,
+          "height": 24,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 240,
+          "height": 24,
+          "color": "#3b2a2a"
+        }
+      }
+    },
+    {
+      "name": "bypass-2a",
+      "x": 1180,
+      "y": 1140,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 100,
+          "height": 20,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 100,
+          "height": 20,
+          "color": "#7a4a3a"
+        }
+      }
+    },
+    {
+      "name": "bypass-2b",
+      "x": 1300,
+      "y": 1140,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 100,
+          "height": 20,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 100,
+          "height": 20,
+          "color": "#7a4a3a"
+        }
+      }
+    },
+    {
+      "name": "step-c1",
+      "x": 960,
+      "y": 1000,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#7a4a3a"
+        }
+      }
+    },
+    {
+      "name": "step-c2",
+      "x": 860,
+      "y": 940,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#7a4a3a"
+        }
+      }
+    },
+    {
+      "name": "step-c3",
+      "x": 760,
+      "y": 880,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#7a4a3a"
+        }
+      }
+    },
+    {
+      "name": "step-c4",
+      "x": 660,
+      "y": 820,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#7a4a3a"
+        }
+      }
+    },
+    {
+      "name": "step-c5",
+      "x": 560,
+      "y": 760,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#7a4a3a"
+        }
+      }
+    },
+    {
+      "name": "step-c6",
+      "x": 460,
+      "y": 700,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#7a4a3a"
+        }
+      }
+    },
+    {
+      "name": "step-c7",
+      "x": 360,
+      "y": 640,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#7a4a3a"
+        }
+      }
+    },
+    {
+      "name": "floor-3",
+      "x": 440,
+      "y": 640,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 600,
+          "height": 24,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 600,
+          "height": 24,
+          "color": "#2f2a4a"
+        }
+      }
+    },
+    {
+      "name": "glide-ledge",
+      "x": 1060,
+      "y": 560,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 160,
+          "height": 24,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 160,
+          "height": 24,
+          "color": "#5a4a7a"
+        }
+      }
+    },
+    {
+      "name": "glide-landing",
+      "x": 1440,
+      "y": 720,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 240,
+          "height": 24,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 240,
+          "height": 24,
+          "color": "#2f2a4a"
+        }
+      }
+    },
+    {
+      "name": "bypass-3a",
+      "x": 1060,
+      "y": 800,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 100,
+          "height": 20,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 100,
+          "height": 20,
+          "color": "#5a4a7a"
+        }
+      }
+    },
+    {
+      "name": "bypass-3b",
+      "x": 1180,
+      "y": 800,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 100,
+          "height": 20,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 100,
+          "height": 20,
+          "color": "#5a4a7a"
+        }
+      }
+    },
+    {
+      "name": "bypass-3c",
+      "x": 1300,
+      "y": 800,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 100,
+          "height": 20,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 100,
+          "height": 20,
+          "color": "#5a4a7a"
+        }
+      }
+    },
+    {
+      "name": "step-r1",
+      "x": 1720,
+      "y": 660,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#b08030"
+        }
+      }
+    },
+    {
+      "name": "step-r2",
+      "x": 1820,
+      "y": 600,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#b08030"
+        }
+      }
+    },
+    {
+      "name": "step-r3",
+      "x": 1880,
+      "y": 540,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#b08030"
+        }
+      }
+    },
+    {
+      "name": "step-r4",
+      "x": 1780,
+      "y": 480,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#b08030"
+        }
+      }
+    },
+    {
+      "name": "step-r5",
+      "x": 1680,
+      "y": 420,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#b08030"
+        }
+      }
+    },
+    {
+      "name": "step-r6",
+      "x": 1580,
+      "y": 360,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#b08030"
+        }
+      }
+    },
+    {
+      "name": "step-r7",
+      "x": 1480,
+      "y": 300,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#b08030"
+        }
+      }
+    },
+    {
+      "name": "step-r8",
+      "x": 1380,
+      "y": 240,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 80,
+          "height": 60,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 80,
+          "height": 60,
+          "color": "#b08030"
+        }
+      }
+    },
+    {
+      "name": "roof",
+      "x": 1460,
+      "y": 240,
+      "components": {
+        "body": {
+          "type": "mask-collision",
+          "width": 516,
+          "height": 24,
+          "layer": "world",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 516,
+          "height": 24,
+          "color": "#4a3a1f"
+        }
+      }
+    },
+    {
+      "name": "checkpoint-1",
+      "use": "../objects/checkpoint.json",
+      "x": 1000,
+      "y": 1420
+    },
+    {
+      "name": "checkpoint-2",
+      "use": "../objects/checkpoint.json",
+      "x": 1040,
+      "y": 1000
+    },
+    {
+      "name": "checkpoint-3",
+      "use": "../objects/checkpoint.json",
+      "x": 500,
+      "y": 580
+    },
+    {
+      "name": "hazard-1",
+      "x": 700,
+      "y": 1876,
+      "components": {
+        "trigger": {
+          "type": "game-hazard",
+          "width": 48,
+          "height": 24,
+          "layer": "hazard",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 48,
+          "height": 24,
+          "color": "#e63946"
+        }
+      }
+    },
+    {
+      "name": "hazard-smoke",
+      "x": 1160,
+      "y": 1440,
+      "components": {
+        "trigger": {
+          "type": "game-hazard",
+          "width": 48,
+          "height": 40,
+          "layer": "hazard",
+          "mask": "player"
+        },
+        "visual": {
+          "type": "game-platform-visual",
+          "width": 48,
+          "height": 40,
+          "color": "#e63946"
+        }
+      }
+    },
+    {
+      "name": "milk-1",
+      "use": "../objects/leche.json",
+      "x": 600,
+      "y": 1876
+    },
+    {
+      "name": "milk-2",
+      "use": "../objects/leche.json",
+      "x": 1120,
+      "y": 1036
+    },
+    {
+      "name": "golden-smoke",
+      "use": "../objects/pez-dorado.json",
+      "x": 1300,
+      "y": 1440
+    },
+    {
+      "name": "golden-dash",
+      "use": "../objects/pez-dorado.json",
+      "x": 1320,
+      "y": 1020
+    },
+    {
+      "name": "golden-glide",
+      "use": "../objects/pez-dorado.json",
+      "x": 1560,
+      "y": 680
+    },
+    {
+      "name": "goal",
+      "use": "../objects/meta.json",
+      "x": 1600,
+      "y": 160
+    },
+    {
+      "name": "fish-01",
+      "use": "../objects/pez.json",
+      "x": 280,
+      "y": 1800
+    },
+    {
+      "name": "fish-02",
+      "use": "../objects/pez.json",
+      "x": 480,
+      "y": 1680
+    },
+    {
+      "name": "fish-03",
+      "use": "../objects/pez.json",
+      "x": 680,
+      "y": 1560
+    },
+    {
+      "name": "fish-04",
+      "use": "../objects/pez.json",
+      "x": 960,
+      "y": 1440
+    },
+    {
+      "name": "fish-05",
+      "use": "../objects/pez.json",
+      "x": 1080,
+      "y": 1440
+    },
+    {
+      "name": "fish-06",
+      "use": "../objects/pez.json",
+      "x": 1360,
+      "y": 1440
+    },
+    {
+      "name": "fish-07",
+      "use": "../objects/pez.json",
+      "x": 1500,
+      "y": 1380
+    },
+    {
+      "name": "fish-08",
+      "use": "../objects/pez.json",
+      "x": 1780,
+      "y": 1200
+    },
+    {
+      "name": "fish-09",
+      "use": "../objects/pez.json",
+      "x": 1880,
+      "y": 1140
+    },
+    {
+      "name": "fish-10",
+      "use": "../objects/pez.json",
+      "x": 1680,
+      "y": 1020
+    },
+    {
+      "name": "fish-11",
+      "use": "../objects/pez.json",
+      "x": 1160,
+      "y": 1020
+    },
+    {
+      "name": "fish-12",
+      "use": "../objects/pez.json",
+      "x": 980,
+      "y": 960
+    },
+    {
+      "name": "fish-13",
+      "use": "../objects/pez.json",
+      "x": 790,
+      "y": 840
+    },
+    {
+      "name": "fish-14",
+      "use": "../objects/pez.json",
+      "x": 590,
+      "y": 720
+    },
+    {
+      "name": "fish-15",
+      "use": "../objects/pez.json",
+      "x": 620,
+      "y": 600
+    },
+    {
+      "name": "fish-16",
+      "use": "../objects/pez.json",
+      "x": 760,
+      "y": 600
+    },
+    {
+      "name": "fish-17",
+      "use": "../objects/pez.json",
+      "x": 920,
+      "y": 600
+    },
+    {
+      "name": "fish-18",
+      "use": "../objects/pez.json",
+      "x": 1500,
+      "y": 680
+    },
+    {
+      "name": "fish-19",
+      "use": "../objects/pez.json",
+      "x": 1760,
+      "y": 620
+    },
+    {
+      "name": "fish-20",
+      "use": "../objects/pez.json",
+      "x": 1820,
+      "y": 440
+    },
+    {
+      "name": "fish-21",
+      "use": "../objects/pez.json",
+      "x": 1540,
+      "y": 200
+    }
+  ]
+}
