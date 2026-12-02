@@ -10,6 +10,23 @@
   },
   "objects": [
     {
+      "name": "fondo-costas",
+      "x": 0,
+      "y": 0,
+      "components": {
+        "background": {
+          "type": "game-background-image",
+          "src": "../assets/sprites/escena_costas_1x.gif",
+          "width": 1200,
+          "height": 720,
+          "fit": "fill",
+          "opacity": 1,
+          "pixelated": true,
+          "fade": 120
+        }
+      }
+    },
+    {
       "name": "cat",
       "use": "../objects/cat.json",
       "x": 120,

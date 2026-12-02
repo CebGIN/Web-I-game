@@ -29,21 +29,20 @@ pyrus-world[data-state="loading"] { visibility: hidden; }
 pyrus-world {
   z-index: 0;
   isolation: isolate;
-  background-color: #14112e;
+  background-color: #070610;
   background-image:
-    radial-gradient(150px 150px at 82% 16%, rgba(255, 214, 150, 0.5), rgba(255, 214, 150, 0) 70%),
-    radial-gradient(64px 64px at 82% 16%, rgba(255, 228, 184, 0.95), rgba(255, 228, 184, 0) 62%),
-    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.9) 1px, transparent 1.6px),
-    radial-gradient(circle at 65% 18%, rgba(255, 255, 255, 0.7) 1px, transparent 1.6px),
-    radial-gradient(circle at 40% 55%, rgba(255, 255, 255, 0.6) 1px, transparent 1.6px),
-    radial-gradient(circle at 88% 42%, rgba(255, 255, 255, 0.6) 1px, transparent 1.6px),
-    linear-gradient(180deg, #0e1130 0%, #232052 40%, #3a2c60 72%, #57396b 100%);
+    radial-gradient(circle at 18% 28%, rgba(255, 255, 255, 0.5) 1px, transparent 1.6px),
+    radial-gradient(circle at 62% 18%, rgba(255, 255, 255, 0.32) 1px, transparent 1.6px),
+    radial-gradient(circle at 42% 62%, rgba(255, 255, 255, 0.28) 1px, transparent 1.6px),
+    radial-gradient(circle at 82% 44%, rgba(255, 255, 255, 0.3) 1px, transparent 1.6px),
+    radial-gradient(circle at 8% 72%, rgba(255, 255, 255, 0.22) 1px, transparent 1.6px),
+    linear-gradient(180deg, #05040b 0%, #090713 55%, #0e0b18 100%);
   background-size:
-    auto, auto, 140px 140px, 220px 220px, 180px 180px, 160px 160px, auto;
+    220px 220px, 260px 260px, 180px 180px, 240px 240px, 200px 200px, auto;
   background-position:
-    right top, right top, 40px 30px, 0 0, 70px 50px, 0 0, 0 0;
+    0 0, 40px 60px, 90px 20px, 30px 90px, 120px 40px, 0 0;
   background-repeat:
-    no-repeat, no-repeat, repeat, repeat, repeat, repeat, no-repeat;
+    repeat, repeat, repeat, repeat, repeat, no-repeat;
 }
 pyrus-object { pointer-events: none; }
 pyrus-animated-sprite, pyrus-static-sprite { image-rendering: pixelated; }
