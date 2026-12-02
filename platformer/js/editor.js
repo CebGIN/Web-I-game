@@ -16,6 +16,7 @@ const camel = (s) => String(s).replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase()
 const SCENES = {
   level: { label: 'Nivel 1', zoom: 0.6 },
   'level-2': { label: 'Nivel 2', zoom: 0.6 },
+  'level-3': { label: 'Nivel 3', zoom: 0.4 },
 };
 
 const KIND_LABEL = {
