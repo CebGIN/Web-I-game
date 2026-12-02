@@ -7,6 +7,7 @@ import './projectile.js';
 import './enemy.js';
 import './props.js';
 import { createMenu } from './menu.js';
+import { createMusicPlayer } from './music.js';
 import {
   InputSystem, PhysicsSystem, CollisionSystem, CameraSystem, RenderSystem, DebugSystem,
   loadDocumentData,
@@ -53,6 +54,9 @@ const completeTitle = document.querySelector('#complete-title');
 const completeText = document.querySelector('#complete-text');
 const gameoverEl = document.querySelector('#gameover');
 const nextBtn = document.querySelector('#next-level');
+const music = createMusicPlayer({
+  startWithFerry: sceneName === 'level' || sceneName === 'level-1',
+});
 let fish = 0;
 let golden = 0;
 let toastTimer = 0;
@@ -173,6 +177,7 @@ function startLevel(respawn) {
   world.input.reset();
   world.start();
   world.resume();
+  music.start();
 }
 
 async function loadLevel(name, { autostart = false, draft = null, keepDraft = false } = {}) {

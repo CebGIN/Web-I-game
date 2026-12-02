@@ -171,6 +171,98 @@ pyrus-animated-sprite, pyrus-static-sprite { image-rendering: pixelated; }
 }
 .fish-icon.blue { background-position: 0 0; }
 .fish-icon.golden { background-position: 0 -72px; }
+
+/* Reproductor de música: panel compacto arriba a la derecha. */
+.music-player {
+  position: absolute; top: 12px; right: 14px;
+  z-index: 3;
+  display: flex; align-items: center; gap: 7px;
+  max-width: calc(100% - 310px);
+  padding: 4px 7px;
+  background: var(--panel);
+  border: 3px solid var(--outline);
+  border-radius: 0;
+  box-shadow: 0 0 0 3px var(--panel-line), 4px 4px 0 var(--hard-shadow);
+  pointer-events: auto;
+}
+.music-note {
+  flex: none;
+  color: var(--amber);
+  font-family: var(--pixel-font); font-size: 12px; line-height: 1;
+  text-shadow: 0 2px 0 #000;
+}
+.music-title {
+  flex: 0 1 150px;
+  min-width: 0;
+  overflow: hidden;
+  color: #dff6ff;
+  font-family: var(--pixel-font); font-size: 8px; line-height: 1.4;
+  letter-spacing: 0.02em; text-transform: uppercase;
+  text-overflow: ellipsis; white-space: nowrap;
+  text-shadow: 0 2px 0 #000;
+}
+.music-controls { display: flex; align-items: center; gap: 3px; margin-left: auto; }
+.music-btn {
+  position: relative;
+  display: grid; place-items: center;
+  width: 24px; height: 24px; padding: 0;
+  color: #ffe4a3;
+  font-family: var(--pixel-font); font-size: 9px; line-height: 1;
+  background: #143447;
+  border: 2px solid var(--outline);
+  border-radius: 0;
+  box-shadow: inset 0 2px 0 #3b7d96, 0 2px 0 var(--outline);
+  cursor: pointer;
+}
+.music-btn:hover { background: #1b4a5e; color: #fff3cf; }
+.music-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 2px 0 #3b7d96, 0 1px 0 var(--outline);
+}
+.music-btn:focus-visible { outline: 2px solid var(--sky-soft); outline-offset: 2px; }
+.music-icon { display: block; width: 13px; height: 13px; }
+.music-btn.on {
+  color: #1a1108; background: #ffcf72;
+  box-shadow: inset 0 2px 0 #ffe9a3, 0 2px 0 var(--outline);
+}
+.music-mute::after {
+  content: "";
+  position: absolute; left: 50%; top: 50%;
+  width: 2px; height: 17px;
+  background: #ff8fa3;
+  box-shadow: 0 0 0 1px var(--outline);
+  transform: translate(-50%, -50%) rotate(45deg);
+  opacity: 0;
+}
+.music-mute[aria-pressed="true"] {
+  color: #ff9aa8; background: #2a0f16;
+}
+.music-mute[aria-pressed="true"]::after { opacity: 1; }
+.music-volume {
+  display: flex; align-items: center; gap: 4px;
+  margin-left: 1px; padding-left: 7px;
+  border-left: 2px solid #1b4a5e;
+}
+.music-volume[hidden] { display: none; }
+.music-bars { display: flex; align-items: flex-end; gap: 2px; height: 14px; }
+.music-bars span {
+  display: block; width: 4px; height: 11px;
+  background: #0d2a3a;
+  border: 1px solid var(--outline);
+}
+.music-bars span.on {
+  background: var(--amber);
+  box-shadow: inset 0 2px 0 #ffe4a3;
+}
+.music-volume-label {
+  min-width: 27px;
+  color: #9fd3e6;
+  font-family: var(--pixel-font); font-size: 7px; line-height: 1;
+  text-align: right;
+}
+.music-player.muted .music-bars { opacity: 0.35; }
+.music-player.muted .music-note { color: #7c8f9b; }
+
 #toast {
   position: absolute; top: 13%; left: 50%; transform: translateX(-50%);
   max-width: calc(100% - 32px);
@@ -303,7 +395,7 @@ pyrus-animated-sprite, pyrus-static-sprite { image-rendering: pixelated; }
 }
 #menu[hidden] { display: none; }
 /* El HUD real queda oculto mientras se ve la pantalla de título. */
-#menu:not([hidden]) ~ #hud { opacity: 0; }
+#menu:not([hidden]) ~ #hud { opacity: 0; visibility: hidden; }
 .menu-shell {
   display: grid; justify-items: center; gap: 6px;
   width: min(100%, 620px);
@@ -516,6 +608,19 @@ pyrus-animated-sprite, pyrus-static-sprite { image-rendering: pixelated; }
 @keyframes toast-pop {
   from { transform: translate(-50%, -6px); }
   to { transform: translate(-50%, 0); }
+}
+
+@media (max-width: 760px) {
+  .music-player { gap: 5px; max-width: calc(100% - 304px); }
+  .music-note { display: none; }
+  .music-title { flex-basis: 96px; }
+  .music-volume { gap: 3px; padding-left: 5px; }
+  .music-bars span { width: 3px; }
+}
+
+@media (max-width: 620px) {
+  .music-player { top: 60px; max-width: calc(100% - 28px); }
+  .music-title { flex-basis: 150px; }
 }
 
 /* En ventanas angostas el menú se compacta para seguir entrando en el marco. */

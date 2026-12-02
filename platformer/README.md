@@ -16,6 +16,11 @@ Controles: A/D o flechas para moverte, Espacio/W para saltar, J/Shift para la
 habilidad del gato (dash del naranja, humo del negro, planeo del calicó), K para
 atacar, F1 debug, F2 pausa, F3 paso a paso.
 
+Música: al empezar la partida suena **El Ferry** y después el reproductor recorre
+el resto de las canciones en orden aleatorio. El panel está arriba a la derecha:
+◀/▶ cambian de tema, el altavoz silencia y **+** despliega el volumen horizontal
+(40 % por defecto). El volumen y el mute no se guardan entre recargas.
+
 ## Qué se construyó
 
 La demo sigue el mismo modelo de documentos del proyecto (escena + objetos + componentes):
@@ -52,6 +57,8 @@ La demo sigue el mismo modelo de documentos del proyecto (escena + objetos + com
   tarjetas de gatos y teclas pixeladas).
 - `assets/fonts/` — Press Start 2P y VT323 con sus licencias SIL OFL; se cargan
   localmente, sin depender de Google Fonts.
+- `js/music.js` — reproductor del HUD: cola aleatoria después de El Ferry, cambio
+  de pista, mute y volumen por pasos. Usa los MP3 de `assets/music/`.
 
 ## Progresión
 
