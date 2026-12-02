@@ -870,13 +870,13 @@
     {
       "name": "enemigo-zamuro-1",
       "use": "../objects/enemigo-vulture.json",
-      "x": 2710,
-      "y": 350,
+      "x": 2690,
+      "y": 380,
       "components": {
         "ai": {
           "type": "game-enemy",
-          "min-x": 2710,
-          "max-x": 2750,
+          "min-x": 2690,
+          "max-x": 2730,
           "speed": 42,
           "direction": 1
         }
