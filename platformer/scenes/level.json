@@ -140,7 +140,6 @@
 
     { "name": "dash-ledge", "use": "../objects/plataforma-96.json", "x": 2532, "y": 380 },
     { "name": "high-ledge", "use": "../objects/plataforma-96.json", "x": 2140, "y": 355 },
-    { "name": "glide-ledge", "use": "../objects/plataforma-96.json", "x": 2820, "y": 500 },
 
     { "name": "checkpoint-1", "use": "../objects/checkpoint.json", "x": 1240, "y": 440 },
     { "name": "checkpoint-2", "use": "../objects/checkpoint.json", "x": 2500, "y": 440 },
