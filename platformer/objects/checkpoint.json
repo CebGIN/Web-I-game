@@ -4,11 +4,19 @@
   "components": {
     "trigger": {
       "type": "game-checkpoint",
-      "width": 40,
+      "width": 64,
       "height": 60,
       "layer": "checkpoint",
       "mask": "player"
     },
-    "visual": { "type": "game-platform-visual", "width": 40, "height": 60, "color": "#3ddc84" }
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/cepillado_1x.png",
+      "cell-width": 80,
+      "cell-height": 64,
+      "scale": 1,
+      "offset-x": -8,
+      "offset-y": -4
+    }
   }
 }

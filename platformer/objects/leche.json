@@ -11,6 +11,15 @@
       "layer": "pickup",
       "mask": "player"
     },
-    "visual": { "type": "game-platform-visual", "width": 24, "height": 24, "color": "#f8f9fa" }
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/pote_leche_1x.png",
+      "cell-width": 26,
+      "cell-height": 30,
+      "scale": 2,
+      "offset-x": -14,
+      "offset-y": -18
+    },
+    "float": { "type": "game-float", "amplitude": 4, "speed": 1.7 }
   }
 }

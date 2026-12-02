@@ -8,8 +8,10 @@ import { GameTrigger, TRIGGER_ATTRS } from '../../src/js/components/bodies.js';
 const isPlayer = (e) => e.detail?.otherBody?.layerSet?.has('player');
 
 function brighten(comp, on) {
-  const visual = comp.gameObject?.getComponent('game-platform-visual');
-  if (visual) visual.style.filter = on ? 'brightness(1.5)' : '';
+  const go = comp.gameObject;
+  for (const visual of [go?.getComponent('game-platform-visual'), go?.sprite]) {
+    if (visual) visual.style.filter = on ? 'brightness(1.5)' : '';
+  }
 }
 
 /** Checkpoint: al tocarlo (una vez) guarda la posición del jugador como respawn. */

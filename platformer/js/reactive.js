@@ -234,18 +234,36 @@ export class GameReactiveBridge extends GameComponent {
 defineComponent(GameReactiveBridge);
 
 /**
- * Reaparece el gato si cae fuera del mundo o toca un peligro. Los checkpoints
- * mueven el punto de reaparición.
+ * Vidas del gato + reaparición. Cada golpe (peligro, enemigo u obstáculo)
+ * descuenta una vida y devuelve al gato al último checkpoint. Al llegar a 0
+ * emite `game-over`. Los checkpoints mueven el punto de reaparición.
  */
 export class GameRespawn extends GameComponent {
   static schema = {
-    tag: 'game-respawn', category: 'game', description: 'Reaparece si cae al vacío o toca un peligro; los checkpoints mueven el spawn.',
-    attributes: { margin: { type: 'number', default: 40, min: 0 } },
+    tag: 'game-respawn', category: 'game', description: 'Vidas y reaparición en el checkpoint; game over al llegar a 0.',
+    attributes: {
+      margin: { type: 'number', default: 40, min: 0 },
+      'max-lives': { type: 'number', default: 7, min: 1 },
+      'damage-cooldown': { type: 'number', default: 0.8, min: 0, description: 'Segundos de gracia entre golpes.' },
+    },
   };
 
   onInit() {
     this._x = this.gameObject?.x ?? 0;
     this._y = this.gameObject?.y ?? 0;
+    this.maxLives = this._a.maxLives;
+    this.lives = this.maxLives;
+    this.gameOver = false;
+    this._damageCd = 0;
+  }
+
+  /** Fija el máximo de vidas (7 normal, 3 difícil) y reinicia el contador. */
+  configureLives(max) {
+    this.maxLives = Math.max(1, Math.floor(max));
+    this.lives = this.maxLives;
+    this.gameOver = false;
+    this._damageCd = 0;
+    this.emit('lives-change', { lives: this.lives, max: this.maxLives });
   }
 
   onAttach() {
@@ -258,8 +276,17 @@ export class GameRespawn extends GameComponent {
     };
     this._onHazard = (e) => {
       if (e.detail?.player !== this.gameObject) return;
+      if (this.gameOver || this._damageCd > 0) return;
       const ctrl = this.gameObject?.getComponent('game-cat-controller');
       if (ctrl?.invulnerable) return;
+      this.lives = Math.max(0, this.lives - 1);
+      this._damageCd = this._a.damageCooldown;
+      this.emit('lives-change', { lives: this.lives, max: this.maxLives });
+      if (this.lives <= 0) {
+        this.gameOver = true;
+        this.emit('game-over', {});
+        return;
+      }
       this._respawn();
     };
     world.addEventListener('checkpoint', this._onCheckpoint);
@@ -281,7 +308,8 @@ export class GameRespawn extends GameComponent {
     go.getComponent('game-cat-controller')?.resetState?.();
   }
 
-  update() {
+  update(dt) {
+    if (this._damageCd > 0) this._damageCd = Math.max(0, this._damageCd - dt);
     const go = this.gameObject, world = this.world;
     if (!go || !world) return;
     if (go.y > world.worldHeight + this._a.margin) this._respawn();

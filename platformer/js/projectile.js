@@ -23,7 +23,7 @@ export function spawnFireball(world, { x = 0, y = 0, dir = 1, color = 'fire' } =
   body.setAttribute('width', '20');
   body.setAttribute('height', '20');
   body.setAttribute('layer', 'projectile');
-  body.setAttribute('mask', 'world');
+  body.setAttribute('mask', 'world,enemy');
   body.setAttribute('gravity-scale', '0');
   body.setAttribute('max-speed', '900');
 

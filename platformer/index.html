@@ -24,12 +24,20 @@
             <div id="menu-dots"></div>
             <button type="button" id="menu-next" aria-label="Siguiente">›</button>
           </div>
+          <div class="menu-mode">
+            <span class="menu-mode-label">Dificultad</span>
+            <div class="menu-mode-options">
+              <button type="button" class="mode-btn on" data-mode="normal">Normal · 7 vidas</button>
+              <button type="button" class="mode-btn" data-mode="hard">Difícil · 3 vidas</button>
+            </div>
+          </div>
           <button type="button" id="menu-start">Empezar</button>
-          <p class="menu-hint">← → elegir · Enter empezar</p>
+          <p class="menu-hint">← → elegir · M dificultad · Enter empezar</p>
         </div>
       </div>
       <div id="hud">
         <div id="fish">🐟 0</div>
+        <div id="lives">♥ 7</div>
         <div id="toast" hidden></div>
       </div>
       <div id="complete" hidden>
@@ -43,9 +51,19 @@
           </div>
         </div>
       </div>
+      <div id="gameover" hidden>
+        <div class="win-card">
+          <h2>Game over</h2>
+          <p id="gameover-text">Te quedaste sin vidas</p>
+          <div class="win-actions">
+            <button type="button" id="gameover-restart">Reintentar</button>
+            <button type="button" id="gameover-exit" class="ghost">Salir</button>
+          </div>
+        </div>
+      </div>
       <pre id="error" hidden></pre>
     </div>
-    <p class="help">Mover: A/D o flechas · Saltar: Espacio o W · Habilidad: J o Shift (dash/humo/planeo) · Atacar: K · Pausa: F2 · Debug: F1 · Nivel 2: <a href="?scene=level-2">level-2</a> · <a href="./html-scene.html">ejemplo HTML mínimo</a></p>
+    <p class="help">Mover: A/D o flechas · Saltar: Espacio o W · Habilidad: J o Shift (dash/humo/planeo) · Atacar: K · Pausa: F2 · Debug: F1 · Nivel 2: <a href="?scene=level-2">level-2</a> · <a href="./editor.html">editor</a> · <a href="./html-scene.html">ejemplo HTML mínimo</a></p>
   </main>
   <script type="module" src="./js/main.js"></script>
 </body>

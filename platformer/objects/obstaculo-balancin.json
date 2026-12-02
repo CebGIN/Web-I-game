@@ -1,0 +1,17 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "body": { "type": "mask-collision", "width": 72, "height": 44, "layer": "world", "mask": "player" },
+    "hazard": { "type": "game-hazard", "width": 80, "height": 50, "offset-x": -4, "offset-y": -3, "layer": "hazard", "mask": "player" },
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/balancin_4x.png",
+      "cell-width": 176,
+      "cell-height": 160,
+      "scale": 0.5,
+      "offset-x": -8,
+      "offset-y": -36
+    }
+  }
+}

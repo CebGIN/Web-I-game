@@ -1,0 +1,17 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "body": { "type": "mask-collision", "width": 30, "height": 64, "layer": "world", "mask": "player" },
+    "hazard": { "type": "game-hazard", "width": 38, "height": 70, "offset-x": -4, "offset-y": -3, "layer": "hazard", "mask": "player" },
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/cactus_4x.png",
+      "cell-width": 104,
+      "cell-height": 160,
+      "scale": 0.5,
+      "offset-x": -11,
+      "offset-y": -16
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "format": "game-component",
+  "version": 1,
+  "type": "pyrus-animated-sprite",
+  "src": "../assets/sprites/enemigos_4x.png",
+  "cell-width": 128,
+  "cell-height": 128,
+  "animations": {
+    "walk": { "row": 2, "from": 0, "to": 3, "fps": 8, "loop": true },
+    "die": { "row": 3, "from": 0, "to": 3, "fps": 10, "loop": false }
+  }
+}

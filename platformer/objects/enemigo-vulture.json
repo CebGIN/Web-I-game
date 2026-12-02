@@ -1,0 +1,18 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "body": { "type": "pyrus-static-body", "width": 52, "height": 52, "layer": "enemy", "mask": "" },
+    "sprite": {
+      "type": "pyrus-animated-sprite",
+      "use": "../components/enemigo-vulture.json",
+      "scale": 0.62,
+      "animation": "walk",
+      "offset-x": -14,
+      "offset-y": -19
+    },
+    "ai": { "type": "game-enemy", "speed": 42, "min-x": 0, "max-x": 100 }
+  }
+}
+
+

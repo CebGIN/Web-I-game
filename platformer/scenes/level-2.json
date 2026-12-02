@@ -498,7 +498,7 @@
     {
       "name": "milk-1",
       "use": "../objects/leche.json",
-      "x": 2150,
+      "x": 3000,
       "y": 476
     },
     {
@@ -1074,6 +1074,45 @@
       "y": 80
     },
     {
+      "name": "enemigo-perro-1",
+      "use": "../objects/enemigo-camel.json",
+      "x": 2560,
+      "y": 448,
+      "components": { "ai": { "type": "game-enemy", "min-x": 2560, "max-x": 2780 } }
+    },
+    {
+      "name": "enemigo-iguana-1",
+      "use": "../objects/enemigo-croc.json",
+      "x": 3040,
+      "y": 448,
+      "components": { "ai": { "type": "game-enemy", "min-x": 3040, "max-x": 3260 } }
+    },
+    {
+      "name": "enemigo-zamuro-1",
+      "use": "../objects/enemigo-vulture.json",
+      "x": 4120,
+      "y": 448,
+      "components": { "ai": { "type": "game-enemy", "min-x": 4120, "max-x": 4340 } }
+    },
+    {
+      "name": "cactus-1",
+      "use": "../objects/obstaculo-cactus.json",
+      "x": 3320,
+      "y": 436
+    },
+    {
+      "name": "cactus-2",
+      "use": "../objects/obstaculo-cactus.json",
+      "x": 4600,
+      "y": 436
+    },
+    {
+      "name": "balancin-1",
+      "use": "../objects/obstaculo-balancin.json",
+      "x": 4480,
+      "y": 456
+    },
+    {
       "name": "fish-01",
       "use": "../objects/pez.json",
       "x": 240,
@@ -1201,3 +1240,5 @@
     }
   ]
 }
+
+

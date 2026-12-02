@@ -146,8 +146,15 @@
     { "name": "checkpoint-2", "use": "../objects/checkpoint.json", "x": 2500, "y": 440 },
     { "name": "goal", "use": "../objects/meta.json", "x": 3248, "y": 120 },
 
-    { "name": "milk-1", "use": "../objects/leche.json", "x": 1350, "y": 476 },
+    { "name": "milk-1", "use": "../objects/leche.json", "x": 1560, "y": 476 },
     { "name": "milk-2", "use": "../objects/leche.json", "x": 2600, "y": 476 },
+
+    { "name": "enemigo-perro-1", "use": "../objects/enemigo-camel.json", "x": 200, "y": 448,
+      "components": { "ai": { "type": "game-enemy", "min-x": 200, "max-x": 340 } } },
+    { "name": "enemigo-iguana-1", "use": "../objects/enemigo-croc.json", "x": 1320, "y": 448,
+      "components": { "ai": { "type": "game-enemy", "min-x": 1320, "max-x": 1460 } } },
+    { "name": "enemigo-zamuro-1", "use": "../objects/enemigo-vulture.json", "x": 1620, "y": 448,
+      "components": { "ai": { "type": "game-enemy", "min-x": 1620, "max-x": 1900 } } },
 
     { "name": "fish-01", "use": "../objects/pez.json", "x": 250, "y": 460 },
     { "name": "fish-02", "use": "../objects/pez.json", "x": 300, "y": 440 },
@@ -175,3 +182,5 @@
     { "name": "golden-glide", "use": "../objects/pez-dorado.json", "x": 3200, "y": 125}
   ]
 }
+
+
