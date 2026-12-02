@@ -1,0 +1,13 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/puente-arco_4x.png",
+      "cell-width": 208,
+      "cell-height": 344,
+      "scale": 0.75
+    }
+  }
+}

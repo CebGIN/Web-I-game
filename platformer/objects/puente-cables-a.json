@@ -1,0 +1,13 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/puente-cables-a_4x.png",
+      "cell-width": 160,
+      "cell-height": 252,
+      "scale": 0.75
+    }
+  }
+}

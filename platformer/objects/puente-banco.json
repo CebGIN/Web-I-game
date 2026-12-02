@@ -1,0 +1,14 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "deco": { "type": "game-bridge-decoration" },
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/puente-banco_4x.png",
+      "cell-width": 64,
+      "cell-height": 36,
+      "scale": 0.75
+    }
+  }
+}

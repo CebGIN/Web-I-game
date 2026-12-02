@@ -74,6 +74,15 @@ export class GameBridgeSegment extends GameComponent {
 }
 defineComponent(GameBridgeSegment);
 
+/** Marca un objeto decorativo que se muestra solo cuando el tablero está puesto. */
+export class GameBridgeDecoration extends GameComponent {
+  static schema = {
+    tag: 'game-bridge-decoration', category: 'game', description: 'Decorado que aparece con el tablero del puente.',
+    attributes: {},
+  };
+}
+defineComponent(GameBridgeDecoration);
+
 /**
  * Puente reactivo:
  * - mientras haya alguna placa pisada, todos los tramos están presentes;
@@ -124,9 +133,26 @@ export class GameReactiveBridge extends GameComponent {
     });
   }
 
+  onAttach() {
+    // Los decorados viven en fragmentos y pueden terminar de inicializarse
+    // después que el controlador: ocultalos apenas estén listos.
+    this._onReady = (e) => {
+      const go = e.target;
+      if (!go || go === this.gameObject || !go.getComponent?.('game-bridge-decoration')) return;
+      if (this._mode !== 'on') go.hidden = true;
+    };
+    this.world?.addEventListener('object-ready', this._onReady);
+    // Segundo aviso por si el objeto ya estaba listo antes de este listener.
+    this._decoTimer = setTimeout(() => {
+      if (this._mode !== 'on') this._hideDecorations();
+    }, 0);
+  }
+
   onDetach() {
     this._stop?.();
     this._stop = null;
+    clearTimeout(this._decoTimer);
+    this.world?.removeEventListener('object-ready', this._onReady);
   }
 
   update(dt) {
@@ -162,6 +188,9 @@ export class GameReactiveBridge extends GameComponent {
       .map((c) => c.gameObject)
       .filter((go) => go?.isConnected)
       .sort((a, b) => a.x - b.x);
+    // Guarda la altura original: el derrumbe mueve el objeto entero, así
+    // funciona igual con el rectángulo viejo o con un sprite texturizado.
+    for (const seg of this._segments) seg._bridgeBaseY = seg.y;
     this._gathered = this._segments.length > 0;
     if (this._gathered) this._hideAll();
   }
@@ -170,6 +199,7 @@ export class GameReactiveBridge extends GameComponent {
   _beginCrumble() {
     this._mode = 'crumbling';
     this._timer = 0;
+    this._hideDecorations();
     const first = this._segments[0];
     const last = this._segments[this._segments.length - 1];
     if (!first || !last) { this._order = this._segments; return; }
@@ -202,6 +232,7 @@ export class GameReactiveBridge extends GameComponent {
       if (seg.body) seg.body.active = true;
       this._alive.add(seg);
     }
+    this._showDecorations();
   }
 
   _hideAll() {
@@ -213,22 +244,38 @@ export class GameReactiveBridge extends GameComponent {
       if (seg.body) seg.body.active = false;
       this._alive.delete(seg);
     }
+    this._hideDecorations();
   }
 
-  _visual(seg) { return seg.getComponent('game-platform-visual'); }
+  _decorations() {
+    return [...(this.world?.querySelectorAll('game-bridge-decoration') ?? [])]
+      .map((c) => c.gameObject)
+      .filter((go) => go?.isConnected);
+  }
+
+  _showDecorations() {
+    for (const deco of this._decorations()) deco.hidden = false;
+  }
+
+  _hideDecorations() {
+    for (const deco of this._decorations()) deco.hidden = true;
+  }
+
+  _visual(seg) {
+    return seg.getComponent('game-platform-visual') ?? seg.sprite;
+  }
 
   _applyCrumbVisual(seg, progress) {
     const visual = this._visual(seg);
-    if (!visual) return;
-    visual.style.opacity = String(1 - progress);
-    visual.style.transform = `translateY(${(progress * this._a.fallDistance).toFixed(1)}px)`;
+    if (visual) visual.style.opacity = String(1 - progress);
+    const baseY = Number.isFinite(seg._bridgeBaseY) ? seg._bridgeBaseY : seg.y;
+    seg.y = baseY + progress * this._a.fallDistance;
   }
 
   _resetVisual(seg) {
     const visual = this._visual(seg);
-    if (!visual) return;
-    visual.style.opacity = '';
-    visual.style.transform = '';
+    if (visual) visual.style.opacity = '';
+    if (Number.isFinite(seg._bridgeBaseY)) seg.y = seg._bridgeBaseY;
   }
 }
 defineComponent(GameReactiveBridge);

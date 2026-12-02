@@ -1,0 +1,14 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "deco": { "type": "game-bridge-decoration" },
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/puente-faro_4x.png",
+      "cell-width": 48,
+      "cell-height": 116,
+      "scale": 0.75
+    }
+  }
+}
