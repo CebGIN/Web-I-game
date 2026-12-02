@@ -36,9 +36,39 @@
         </div>
       </div>
       <div id="hud">
-        <div id="fish">🐟 0</div>
-        <div id="lives">♥ 7</div>
+        <div id="stats" aria-label="Estado">
+          <div class="stat lives" title="Vidas">
+            <span class="heart" aria-hidden="true">♥</span>
+            <span id="lives">7</span>
+          </div>
+          <div class="stat fish blue" title="Peces azules">
+            <i class="fish-icon blue" aria-hidden="true"></i>
+            <span id="fish">0</span>
+          </div>
+          <div class="stat fish golden" title="Peces dorados">
+            <i class="fish-icon golden" aria-hidden="true"></i>
+            <span id="golden">0</span>
+          </div>
+        </div>
         <div id="toast" hidden></div>
+        <div id="controls" aria-label="Controles esenciales">
+          <div class="control">
+            <span class="keys"><kbd>A</kbd><kbd>D</kbd><span class="or">/</span><kbd>←</kbd><kbd>→</kbd></span>
+            <span class="label">Mover</span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd>Espacio</kbd><kbd>W</kbd></span>
+            <span class="label">Saltar</span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd>J</kbd><kbd>Shift</kbd></span>
+            <span class="label">Habilidad</span>
+          </div>
+          <div class="control">
+            <span class="keys"><kbd>K</kbd></span>
+            <span class="label">Atacar</span>
+          </div>
+        </div>
       </div>
       <div id="complete" hidden>
         <div class="win-card">
@@ -63,7 +93,7 @@
       </div>
       <pre id="error" hidden></pre>
     </div>
-    <p class="help">Mover: A/D o flechas · Saltar: Espacio o W · Habilidad: J o Shift (dash/humo/planeo) · Atacar: K · Pausa: F2 · Debug: F1 · Niveles: <a href="?scene=level">1</a> · <a href="?scene=level-2">2</a> · <a href="?scene=level-3">3</a> · <a href="./editor.html">editor</a> · <a href="./html-scene.html">ejemplo HTML mínimo</a></p>
+    <p class="help">Niveles: <a href="?scene=level">1</a> · <a href="?scene=level-2">2</a> · <a href="?scene=level-3">3</a> · <a href="./editor.html">Editor</a> · <a href="./html-scene.html">Ejemplo HTML</a></p>
   </main>
   <script type="module" src="./js/main.js"></script>
 </body>

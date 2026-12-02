@@ -45,6 +45,7 @@ world
 
 // --- HUD mínimo: peces, vidas, checkpoints y meta ---
 const fishEl = document.querySelector('#fish');
+const goldenEl = document.querySelector('#golden');
 const livesEl = document.querySelector('#lives');
 const toastEl = document.querySelector('#toast');
 const completeEl = document.querySelector('#complete');
@@ -53,13 +54,15 @@ const completeText = document.querySelector('#complete-text');
 const gameoverEl = document.querySelector('#gameover');
 const nextBtn = document.querySelector('#next-level');
 let fish = 0;
+let golden = 0;
 let toastTimer = 0;
 
 function renderLives(lives, max) {
   if (!livesEl) return;
-  livesEl.textContent = `♥ ${lives}`;
+  livesEl.textContent = String(lives);
   livesEl.title = `${lives} de ${max} vidas`;
   livesEl.classList.toggle('low', lives <= 1);
+  livesEl.closest('.stat')?.classList.toggle('low', lives <= 1);
 }
 renderLives(maxLivesFor(currentMode), maxLivesFor(currentMode));
 
@@ -72,9 +75,14 @@ function showToast(text) {
 }
 
 world.addEventListener('picked', (e) => {
-  if (e.detail?.kind !== 'score') return;
-  fish += e.detail.value ?? 1;
-  if (fishEl) fishEl.textContent = `🐟 ${fish}`;
+  const value = e.detail?.value ?? 1;
+  if (e.detail?.kind === 'score') {
+    fish += value;
+    if (fishEl) fishEl.textContent = String(fish);
+  } else if (e.detail?.kind === 'collectible') {
+    golden += value;
+    if (goldenEl) goldenEl.textContent = String(golden);
+  }
 });
 world.addEventListener('checkpoint', () => showToast('Checkpoint guardado'));
 world.addEventListener('lives-change', (e) => {
@@ -86,7 +94,7 @@ world.addEventListener('lives-change', (e) => {
 world.addEventListener('game-over', () => {
   world.pause();
   const text = document.querySelector('#gameover-text');
-  if (text) text.textContent = `Sin vidas · Peces: ${fish}`;
+  if (text) text.textContent = `Sin vidas · Peces azules: ${fish} · dorados: ${golden}`;
   if (gameoverEl) gameoverEl.hidden = false;
 });
 world.addEventListener('level-complete', () => {
@@ -95,7 +103,7 @@ world.addEventListener('level-complete', () => {
   if (completeTitle) {
     completeTitle.textContent = nextScene ? '¡Nivel completado!' : '¡Juego completado!';
   }
-  if (completeText) completeText.textContent = `Peces: ${fish}`;
+  if (completeText) completeText.textContent = `Peces azules: ${fish} · dorados: ${golden}`;
   if (nextBtn) {
     nextBtn.hidden = !nextScene;
     if (nextScene) nextBtn.textContent = `Pasar al nivel ${nextScene.replace('level-', '')}`;
