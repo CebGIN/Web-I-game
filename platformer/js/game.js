@@ -240,6 +240,21 @@ export class GameCatAnimation extends GameComponent {
 }
 defineComponent(GameCatAnimation);
 
+const colorChannels = (value) => {
+  const hex = String(value || '').trim().replace(/^#/, '');
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex;
+  if (!/^[0-9a-f]{6}$/i.test(full)) return [74, 64, 102];
+  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16));
+};
+const mixColor = (value, target, amount) => {
+  const from = colorChannels(value);
+  const to = colorChannels(target);
+  const mix = (a, b) => Math.round(a + (b - a) * amount);
+  return `rgb(${mix(from[0], to[0])}, ${mix(from[1], to[1])}, ${mix(from[2], to[2])})`;
+};
+const lighten = (value, amount) => mixColor(value, '#ffffff', amount);
+const darken = (value, amount) => mixColor(value, '#041016', amount);
+
 /** Relleno visual de las plataformas (la colisión es un pyrus-static-body aparte). */
 export class GamePlatformVisual extends GameComponent {
   static schema = {
@@ -254,12 +269,31 @@ export class GamePlatformVisual extends GameComponent {
   onAttributeChanged() { if (this._attached) this._paint(); }
   _paint() {
     const s = this.style;
+    const width = Math.max(1, Number(this._a.width) || 1);
+    const height = Math.max(1, Number(this._a.height) || 1);
+    const base = this._a.color || '#4a4066';
+    // Borde pixelado + labio superior claro + base oscura: la plataforma conserva
+    // su color, pero se recorta contra cualquier fondo y se lee dónde pisar.
+    const lip = Math.max(2, Math.min(5, Math.round(height * 0.16)));
+    const foot = Math.max(2, Math.min(6, Math.round(height * 0.2)));
     s.display = 'block';
-    s.width = `${this._a.width}px`;
-    s.height = `${this._a.height}px`;
-    s.background = this._a.color;
-    s.borderRadius = '4px';
-    s.boxShadow = 'inset 0 3px 0 rgba(255,255,255,.12), inset 0 -4px 0 rgba(0,0,0,.35)';
+    s.width = `${width}px`;
+    s.height = `${height}px`;
+    s.background = [
+      'linear-gradient(180deg,',
+      `${lighten(base, 0.72)} 0 2px,`,
+      `${lighten(base, 0.46)} 2px ${lip + 2}px,`,
+      `${lighten(base, 0.18)} ${lip + 2}px ${lip + 3}px,`,
+      `${base} ${lip + 3}px calc(100% - ${foot}px),`,
+      `${darken(base, 0.38)} calc(100% - ${foot}px) 100%)`,
+    ].join(' ');
+    s.borderRadius = '0';
+    s.boxShadow = [
+      `inset 2px 0 0 ${lighten(base, 0.2)}`,
+      `inset -2px 0 0 ${darken(base, 0.3)}`,
+      `0 0 0 2px ${darken(base, 0.78)}`,
+      '0 5px 0 rgba(2, 9, 15, 0.42)',
+    ].join(', ');
   }
 }
 defineComponent(GamePlatformVisual);
