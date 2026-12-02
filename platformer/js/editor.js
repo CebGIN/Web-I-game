@@ -22,8 +22,15 @@ const KIND_LABEL = {
   cat: 'Gato (spawn)', enemy: 'Enemigo', obstacle: 'Obstáculo', hazard: 'Peligro',
   checkpoint: 'Checkpoint', milk: 'Leche', fish: 'Pez', golden: 'Pez dorado',
   goal: 'Meta', platform: 'Plataforma', plate: 'Placa', bridge: 'Puente',
-  bridgePart: 'Puente (decorado)', other: 'Objeto',
+  bridgePart: 'Puente (decorado)', background: 'Fondo', other: 'Objeto',
 };
+
+const BACKGROUND_IMAGES = [
+  { value: '../assets/sprites/escena_costas_1x.gif', label: 'Costas (GIF)' },
+  { value: '../assets/sprites/maracaibo.png', label: 'Maracaibo 1' },
+  { value: '../assets/sprites/maracaibo2.png', label: 'Maracaibo 2' },
+  { value: '../assets/sprites/maracaibo3.png', label: 'Maracaibo 3' },
+];
 
 const ENEMY_LABEL = {
   'enemigo-camel': 'Perro',
@@ -50,6 +57,7 @@ const statusEl = $('#ed-status');
 const zoomLabel = $('#ed-zoom-label');
 const sceneSelect = $('#ed-scene');
 const snapCheck = $('#ed-snap');
+const bgFileInput = $('#ed-bg-file');
 
 let sceneName = 'level';
 let sceneURL = null;
@@ -141,6 +149,7 @@ function classify(node, comps) {
   if (/pez-dorado\.json$/.test(use)) return 'golden';
   if (/(^|\/)pez\.json$/.test(use)) return 'fish';
   if (/meta\.json$/.test(use)) return 'goal';
+  if (comps.background?.type === 'game-background-image') return 'background';
   if (String(node.name ?? '').startsWith('puente-')) return 'bridgePart';
   if (String(node.name ?? '').startsWith('bridge-') || comps.seg) return 'bridge';
   if (comps.pressure?.type === 'game-reactive-plate') return 'plate';
@@ -165,18 +174,22 @@ async function describeNode(node) {
   const pressure = values.find((c) => c?.type === 'game-reactive-plate') ?? null;
   const visual = comps.visual ?? null;
   const sprite = comps.sprite ?? null;
+  const background = comps.background ?? null;
   const kind = classify(node, comps);
 
   const spriteW = sprite ? num(sprite.cellWidth, 32) * num(sprite.scale, 1) : 0;
   const spriteH = sprite ? num(sprite.cellHeight, 32) * num(sprite.scale, 1) : 0;
-  const w = num(body?.width ?? trigger?.width ?? pressure?.width, 0) || spriteW || 32;
-  const h = num(body?.height ?? trigger?.height ?? pressure?.height, 0) || spriteH || 32;
+  const w = num(body?.width ?? trigger?.width ?? pressure?.width ?? background?.width, 0) || spriteW || 32;
+  const h = num(body?.height ?? trigger?.height ?? pressure?.height ?? background?.height, 0) || spriteH || 32;
+  const backgroundSrcRel = String(node.components?.background?.src ?? '')
+    || (background?.src ? sceneRelative(background.src) : '');
 
   const model = {
     node, name: String(node.name ?? 'objeto'), kind,
     x: num(node.x), y: num(node.y), w, h,
-    origW: w, origH: h, sizeDirty: false, colorDirty: false, spriteDirty: false,
-    body, trigger, pressure, visual, sprite, comps,
+    origW: w, origH: h, sizeDirty: false, colorDirty: false, spriteDirty: false, backgroundDirty: false,
+    backgroundSrcRel,
+    body, trigger, pressure, visual, sprite, background, comps,
     visualColor: visual?.color ?? (kind === 'hazard' ? '#e63946' : '#4a4066'),
     hidden: node.hidden === true,
     locked: isLocked(node),
@@ -312,7 +325,9 @@ function drawModel(m) {
   if (m.hidden) ctx.globalAlpha = m.kind === 'bridge' ? 0.55 : 0.22;
   else if (m.locked) ctx.globalAlpha = 0.45;
 
-  if (m.sprite) {
+  if (m.kind === 'background' && m.background) {
+    drawBackground(m, b);
+  } else if (m.sprite) {
     drawSprite(m, b);
   } else if (m.kind === 'platform') {
     ctx.fillStyle = m.visualColor || '#4a4066';
@@ -364,6 +379,62 @@ function spriteFrame(s) {
     if (anim) { row = num(anim.row, 0); col = num(anim.from, 0); }
   }
   return { row, col };
+}
+
+function drawImageFit(target, img, x, y, w, h, fit) {
+  const iw = img.naturalWidth, ih = img.naturalHeight;
+  if (!iw || !ih) return;
+  if (fit === 'cover' || fit === 'contain') {
+    const scale = fit === 'cover' ? Math.max(w / iw, h / ih) : Math.min(w / iw, h / ih);
+    const dw = iw * scale, dh = ih * scale;
+    target.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+  } else {
+    target.drawImage(img, x, y, w, h);
+  }
+}
+
+function drawBackground(m, b) {
+  const img = imageFor(m.background.src);
+  if (!img || !img.complete || !img.naturalWidth) {
+    ctx.fillStyle = 'rgba(123,223,242,0.1)';
+    ctx.fillRect(b.x, b.y, b.w, b.h);
+    ctx.strokeStyle = 'rgba(123,223,242,0.3)';
+    ctx.lineWidth = 1 / zoom;
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    return;
+  }
+  const cw = Math.max(1, Math.round(b.w));
+  const ch = Math.max(1, Math.round(b.h));
+  const off = document.createElement('canvas');
+  off.width = cw; off.height = ch;
+  const octx = off.getContext('2d');
+  octx.imageSmoothingEnabled = !m.background.pixelated;
+  drawImageFit(octx, img, 0, 0, cw, ch, m.background.fit ?? 'fill');
+
+  const left = Math.min(Math.max(0, num(m.background.fadeLeft, 0)), cw / 2);
+  const right = Math.min(Math.max(0, num(m.background.fade, 0)), cw / 2);
+  if (left > 0 || right > 0) {
+    octx.globalCompositeOperation = 'destination-out';
+    if (left > 0) {
+      const g = octx.createLinearGradient(0, 0, left, 0);
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      octx.fillStyle = g;
+      octx.fillRect(0, 0, left, ch);
+    }
+    if (right > 0) {
+      const g = octx.createLinearGradient(cw - right, 0, cw, 0);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, 'rgba(0,0,0,1)');
+      octx.fillStyle = g;
+      octx.fillRect(cw - right, 0, right, ch);
+    }
+    octx.globalCompositeOperation = 'source-over';
+  }
+  ctx.save();
+  ctx.globalAlpha = clamp(num(m.background.opacity, 1), 0, 1);
+  ctx.drawImage(off, b.x, b.y, b.w, b.h);
+  ctx.restore();
 }
 
 function drawSprite(m, b) {
@@ -498,7 +569,9 @@ canvas.addEventListener('pointermove', (e) => {
   if (drag.mode === 'move') {
     const oldX = m.x;
     const nx = clamp(snapTo(p.x - drag.dx, snapCheck.checked), 0, Math.max(0, worldData.width - m.w));
-    const ny = clamp(snapTo(p.y - drag.dy, snapCheck.checked), 0, Math.max(0, worldData.height - m.h));
+    const minY = m.kind === 'background' ? -worldData.height : 0;
+    const maxY = m.kind === 'background' ? worldData.height : Math.max(0, worldData.height - m.h);
+    const ny = clamp(snapTo(p.y - drag.dy, snapCheck.checked), minY, maxY);
     m.x = nx;
     m.y = ny;
     if (m.kind === 'enemy') {
@@ -541,8 +614,10 @@ window.addEventListener('keydown', (e) => {
   const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
   if (!dx && !dy) return;
   e.preventDefault();
-  selected.x = clamp(selected.x + dx, 0, worldData.width - selected.w);
-  selected.y = clamp(selected.y + dy, 0, worldData.height - selected.h);
+  selected.x = clamp(selected.x + dx, 0, Math.max(0, worldData.width - selected.w));
+  const minY = selected.kind === 'background' ? -worldData.height : 0;
+  const maxY = selected.kind === 'background' ? worldData.height : Math.max(0, worldData.height - selected.h);
+  selected.y = clamp(selected.y + dy, minY, maxY);
   if (selected.kind === 'enemy') {
     selected.enemy.minX += dx;
     selected.enemy.maxX += dx;
@@ -645,17 +720,20 @@ function renderInspector() {
     dirty = true; scheduleDraw();
   }, { min: 0, max: worldData.width, id: 'ed-f-x' });
   const yInput = numberInput(m.y, (v) => {
-    m.y = clamp(Math.round(v), 0, worldData.height - m.h);
+    const minY = m.kind === 'background' ? -worldData.height : 0;
+    const maxY = m.kind === 'background' ? worldData.height : Math.max(0, worldData.height - m.h);
+    m.y = clamp(Math.round(v), minY, maxY);
     dirty = true; scheduleDraw();
-  }, { min: 0, max: worldData.height, id: 'ed-f-y' });
+  }, { min: m.kind === 'background' ? -worldData.height : 0, max: worldData.height, id: 'ed-f-y' });
   inspector.append(addRow([['X', xInput], ['Y', yInput]]));
 
-  if (m.kind === 'platform' || m.kind === 'hazard') {
+  if (m.kind === 'platform' || m.kind === 'hazard' || m.kind === 'background') {
     const wInput = numberInput(m.w, (v) => {
       m.w = Math.max(8, Math.round(v));
       if (m.kind === 'platform' && m.body) { m.body.width = m.w; }
       if (m.trigger) m.trigger.width = m.w;
       if (m.visual) m.visual.width = m.w;
+      if (m.background) m.background.width = m.w;
       m.sizeDirty = true; dirty = true; scheduleDraw();
     }, { min: 8, id: 'ed-f-w' });
     const hInput = numberInput(m.h, (v) => {
@@ -663,9 +741,178 @@ function renderInspector() {
       if (m.kind === 'platform' && m.body) { m.body.height = m.h; }
       if (m.trigger) m.trigger.height = m.h;
       if (m.visual) m.visual.height = m.h;
+      if (m.background) m.background.height = m.h;
       m.sizeDirty = true; dirty = true; scheduleDraw();
     }, { min: 8, id: 'ed-f-h' });
     inspector.append(addRow([['Ancho', wInput], ['Alto', hInput]]));
+  }
+
+  if (m.kind === 'background') {
+    const setBg = (camelPatch, kebabPatch) => {
+      Object.assign(m.background, camelPatch);
+      m.node.components = m.node.components ?? {};
+      m.node.components.background = {
+        ...(m.node.components.background ?? {}),
+        type: 'game-background-image',
+        ...kebabPatch,
+      };
+      m.backgroundDirty = true; dirty = true; scheduleDraw();
+    };
+
+    const applySrc = (rel) => {
+      const value = String(rel ?? '').trim();
+      if (!value) return;
+      m.backgroundSrcRel = value;
+      m.background.src = new URL(value, sceneURL).href;
+      m.node.components = m.node.components ?? {};
+      m.node.components.background = {
+        ...(m.node.components.background ?? {}),
+        type: 'game-background-image',
+        src: value,
+      };
+      m.backgroundDirty = true; dirty = true;
+      imageFor(m.background.src);
+      scheduleDraw();
+      setStatus('Imagen de fondo actualizada');
+    };
+
+    const src = document.createElement('input');
+    src.type = 'text';
+    src.id = 'ed-f-bg-src';
+    const isImported = String(m.backgroundSrcRel).startsWith('data:');
+    src.placeholder = isImported ? 'Imagen importada (archivo local)' : '../assets/sprites/...';
+    src.value = isImported ? '' : m.backgroundSrcRel;
+    const list = document.createElement('datalist');
+    list.id = 'ed-bg-src-list';
+    for (const image of BACKGROUND_IMAGES) {
+      const suggestion = document.createElement('option');
+      suggestion.value = image.value;
+      list.append(suggestion);
+    }
+    src.setAttribute('list', 'ed-bg-src-list');
+    src.addEventListener('change', () => {
+      const rel = src.value.trim();
+      if (!rel) { src.value = m.backgroundSrcRel; return; }
+      applySrc(rel);
+      if ([...pick.options].some((o) => o.value === rel)) pick.value = rel;
+      else {
+        const opt = document.createElement('option');
+        opt.value = rel; opt.textContent = 'Personalizada';
+        pick.append(opt);
+        pick.value = rel;
+      }
+    });
+
+    const pick = document.createElement('select');
+    pick.id = 'ed-f-bg-pick';
+    const known = BACKGROUND_IMAGES.map((image) => ({ ...image }));
+    if (!known.some((image) => image.value === m.backgroundSrcRel)) {
+      known.push({ value: m.backgroundSrcRel || '', label: 'Personalizada' });
+    }
+    for (const image of known) {
+      const opt = document.createElement('option');
+      opt.value = image.value; opt.textContent = image.label;
+      pick.append(opt);
+    }
+    pick.value = m.backgroundSrcRel;
+    pick.addEventListener('change', () => {
+      if (!pick.value) return;
+      src.value = pick.value;
+      applySrc(pick.value);
+    });
+    inspector.append(addField('Imagen de fondo', pick));
+    inspector.append(addField('Ruta personalizada (relativa a scenes/)', src), list);
+
+    const withImage = (callback) => {
+      const image = imageFor(m.background.src);
+      const run = () => { if (image.complete && image.naturalWidth) callback(image); };
+      if (image.complete) run();
+      else image.addEventListener('load', run, { once: true });
+    };
+    const sizeActions = document.createElement('div');
+    sizeActions.className = 'ed-buttons';
+    const aspectBtn = document.createElement('button');
+    aspectBtn.type = 'button';
+    aspectBtn.textContent = 'Ajustar al aspecto';
+    aspectBtn.addEventListener('click', () => withImage((image) => {
+      const width = m.w;
+      applyBackgroundSize(m, width, width * image.naturalHeight / image.naturalWidth);
+    }));
+    const naturalBtn = document.createElement('button');
+    naturalBtn.type = 'button';
+    naturalBtn.textContent = 'Tamaño natural';
+    naturalBtn.addEventListener('click', () => withImage((image) => {
+      applyBackgroundSize(m, image.naturalWidth, image.naturalHeight);
+    }));
+    const bottomBtn = document.createElement('button');
+    bottomBtn.type = 'button';
+    bottomBtn.textContent = 'Alinear abajo';
+    bottomBtn.addEventListener('click', () => {
+      m.y = worldData.height - m.h;
+      dirty = true;
+      syncInspectorValues();
+      scheduleDraw();
+    });
+    sizeActions.append(aspectBtn, naturalBtn, bottomBtn);
+    inspector.append(sizeActions);
+
+    const fit = document.createElement('select');
+    fit.id = 'ed-f-bg-fit';
+    for (const [value, text] of [['fill', 'Rellenar'], ['cover', 'Cubrir'], ['contain', 'Contener']]) {
+      const opt = document.createElement('option');
+      opt.value = value; opt.textContent = text;
+      fit.append(opt);
+    }
+    fit.value = m.background.fit ?? 'fill';
+    fit.addEventListener('change', () => setBg({ fit: fit.value }, { fit: fit.value }));
+    inspector.append(addField('Ajuste de imagen', fit));
+
+    const opacity = numberInput(num(m.background.opacity, 1), (v) => {
+      const value = clamp(v, 0, 1);
+      setBg({ opacity: value }, { opacity: value });
+    }, { min: 0, max: 1, step: 0.05, id: 'ed-f-bg-opacity' });
+    inspector.append(addField('Opacidad', opacity));
+
+    const pixel = document.createElement('input');
+    pixel.type = 'checkbox';
+    pixel.id = 'ed-f-bg-pixelated';
+    pixel.checked = m.background.pixelated !== false;
+    pixel.addEventListener('change', () => setBg({ pixelated: pixel.checked }, { pixelated: pixel.checked }));
+    const pixelLabel = document.createElement('label');
+    pixelLabel.className = 'ed-check';
+    pixelLabel.append(pixel, document.createTextNode(' Pixelado'));
+    inspector.append(pixelLabel);
+
+    const fadeLeft = numberInput(num(m.background.fadeLeft, 0), (v) => {
+      const value = Math.max(0, Math.round(v));
+      setBg({ fadeLeft: value }, { 'fade-left': value });
+    }, { min: 0, step: 10, id: 'ed-f-bg-fade-left' });
+    const fadeRight = numberInput(num(m.background.fade, 0), (v) => {
+      const value = Math.max(0, Math.round(v));
+      setBg({ fade: value }, { fade: value });
+    }, { min: 0, step: 10, id: 'ed-f-bg-fade-right' });
+    inspector.append(addRow([['Fundido izquierdo', fadeLeft], ['Fundido derecho', fadeRight]]));
+
+    const transWidth = numberInput(160, () => {}, { min: 20, max: 1000, step: 10, id: 'ed-f-bg-transition' });
+    const addBtn = document.createElement('button');
+    addBtn.type = 'button';
+    addBtn.textContent = 'Importar imagen…';
+    addBtn.addEventListener('click', () => bgFileInput?.click());
+    const transBtn = document.createElement('button');
+    transBtn.type = 'button';
+    transBtn.textContent = 'Agregar transición';
+    transBtn.addEventListener('click', () => {
+      addBackgroundTransition(m, clamp(num(transWidth.value, 160), 20, m.w));
+    });
+    const transActions = document.createElement('div');
+    transActions.className = 'ed-buttons';
+    transActions.append(addBtn, transBtn);
+    inspector.append(addField('Ancho de transición', transWidth), transActions);
+
+    const note = document.createElement('p');
+    note.className = 'ed-note';
+    note.textContent = 'Para pasar de una imagen a otra, superponé dos fondos: el de arriba entra con fundido izquierdo sobre el de abajo. “Agregar transición” crea el siguiente fondo ya solapado; después cambiale la imagen. Y puede ser negativa para subir el fondo.';
+    inspector.append(note);
   }
 
   if (m.kind === 'platform' || m.kind === 'hazard' || m.kind === 'goal' || m.kind === 'plate') {
@@ -839,7 +1086,7 @@ function syncInspectorValues() {
   };
   set('ed-f-x', selected.x);
   set('ed-f-y', selected.y);
-  if (selected.kind === 'platform' || selected.kind === 'hazard') {
+  if (selected.kind === 'platform' || selected.kind === 'hazard' || selected.kind === 'background') {
     set('ed-f-w', selected.w);
     set('ed-f-h', selected.h);
   }
@@ -860,6 +1107,20 @@ function uniqueName(base) {
 
 function visibleCenterX() {
   return (wrap.scrollLeft + wrap.clientWidth / 2 - 18) / zoom;
+}
+
+/** Ruta relativa desde la carpeta de escenas (donde vive el JSON). */
+function sceneRelative(abs) {
+  if (!abs) return '';
+  try {
+    const from = new URL('.', sceneURL).pathname.split('/').filter(Boolean);
+    const to = new URL(abs, sceneURL).pathname.split('/').filter(Boolean);
+    let i = 0;
+    while (i < from.length && i < to.length && from[i] === to[i]) i++;
+    return `${'../'.repeat(Math.max(0, from.length - i))}${to.slice(i).join('/')}`;
+  } catch {
+    return abs;
+  }
 }
 
 function platformNode(name, x, y, width, height, color) {
@@ -897,8 +1158,67 @@ function paletteNode(type) {
     case 'fish': return { name: name('pez'), use: '../objects/pez.json', x, y: 460 };
     case 'golden': return { name: name('pez-dorado'), use: '../objects/pez-dorado.json', x, y: 400 };
     case 'goal': return { name: name('meta'), use: '../objects/meta.json', x, y: 120 };
+    case 'background': {
+      const base = selected?.kind === 'background' ? selected : models.find((m) => m.kind === 'background');
+      const width = base?.w ?? 1200;
+      const height = base?.h ?? 720;
+      const bx = base ? base.x + base.w : visibleCenterX() - width / 2;
+      return backgroundCopyNode(base, bx, base?.y ?? 0);
+    }
+    case 'background-costas': {
+      const width = 1200, height = 720;
+      const bx = clamp(snapTo(visibleCenterX() - width / 2, true), 0, Math.max(0, worldData.width - width));
+      return {
+        name: name('fondo'), x: bx, y: 0,
+        components: {
+          background: {
+            type: 'game-background-image',
+            src: '../assets/sprites/escena_costas_1x.gif',
+            width, height,
+            fit: 'fill', opacity: 1, pixelated: true,
+            fade: 120, 'fade-left': 0,
+          },
+        },
+      };
+    }
     default: return null;
   }
+}
+
+function applyBackgroundSize(m, width, height) {
+  m.w = Math.max(8, Math.round(width));
+  m.h = Math.max(4, Math.round(height));
+  if (m.background) {
+    m.background.width = m.w;
+    m.background.height = m.h;
+  }
+  m.sizeDirty = true;
+  dirty = true;
+  syncInspectorValues();
+  scheduleDraw();
+}
+
+function backgroundCopyNode(base, x, y) {
+  const width = base?.w ?? 1200;
+  const height = base?.h ?? 720;
+  return {
+    name: uniqueName('fondo'),
+    x: rnd(x),
+    y: rnd(y),
+    components: {
+      background: {
+        type: 'game-background-image',
+        src: base?.backgroundSrcRel || BACKGROUND_IMAGES[0].value,
+        width,
+        height,
+        fit: base?.background.fit ?? 'fill',
+        opacity: num(base?.background.opacity, 1),
+        pixelated: base?.background.pixelated !== false,
+        fade: 0,
+        'fade-left': 0,
+      },
+    },
+  };
 }
 
 function enemyNode(useName, prefix, x) {
@@ -908,11 +1228,62 @@ function enemyNode(useName, prefix, x) {
   };
 }
 
+async function importBackgroundFile(file) {
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(reader.error ?? new Error('No se pudo leer el archivo'));
+    reader.readAsDataURL(file);
+  });
+  const image = await new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('El archivo no es una imagen válida'));
+    img.src = dataUrl;
+  });
+  const label = file.name || 'Imagen importada';
+  if (!BACKGROUND_IMAGES.some((entry) => entry.value === dataUrl)) {
+    BACKGROUND_IMAGES.push({ value: dataUrl, label });
+  }
+  const base = (file.name || 'fondo')
+    .replace(/\.[^.]+$/, '')
+    .replace(/[^a-z0-9_-]+/gi, '-')
+    .replace(/^-+|-+$/g, '')
+    .toLowerCase() || 'importado';
+  const width = image.naturalWidth;
+  const height = image.naturalHeight;
+  const node = {
+    name: uniqueName(`fondo-${base}`),
+    x: 0,
+    y: Math.max(0, worldData.height - height),
+    components: {
+      background: {
+        type: 'game-background-image',
+        src: dataUrl,
+        width,
+        height,
+        fit: 'fill',
+        opacity: 1,
+        pixelated: true,
+        fade: 0,
+        'fade-left': 0,
+      },
+    },
+  };
+  await addNode(node);
+  setStatus(`Imagen importada: ${label}`);
+}
+
 async function addNode(node) {
   if (!node) return;
   try {
     const m = await describeNode(node);
-    models.push(m);
+    if (node.components?.background) {
+      const firstNonBackground = models.findIndex((item) => item.kind !== 'background');
+      models.splice(firstNonBackground < 0 ? models.length : firstNonBackground, 0, m);
+    } else {
+      models.push(m);
+    }
     dirty = true;
     select(m);
     scheduleDraw();
@@ -934,6 +1305,71 @@ async function duplicateSelected() {
     node.components.ai['max-x'] = rnd(selected.enemy.maxX) + 20;
   }
   await addNode(node);
+}
+
+async function addBackgroundCopy(base) {
+  if (!base || base.kind !== 'background') return;
+  const node = backgroundCopyNode(base, base.x + base.w, base.y);
+  try {
+    const next = await describeNode(node);
+    const index = models.indexOf(base);
+    models.splice(index + 1, 0, next);
+    dirty = true;
+    select(next);
+    scheduleDraw();
+    setStatus('Fondo agregado al lado con las mismas opciones. Cambiale la imagen.');
+  } catch (err) {
+    console.error(err);
+    setStatus(`No se pudo agregar el fondo: ${err.message ?? err}`);
+  }
+}
+
+async function addBackgroundTransition(model, width) {
+  if (!model || model.kind !== 'background') return;
+  const t = Math.max(20, Math.round(width));
+  // El fondo nuevo se dibuja arriba y entra con fundido desde la izquierda.
+  // El anterior no necesita fundido derecho: eso evita un hueco oscuro.
+  model.background.fade = 0;
+  model.node.components = model.node.components ?? {};
+  model.node.components.background = {
+    ...(model.node.components.background ?? {}),
+    type: 'game-background-image',
+    fade: 0,
+  };
+  model.backgroundDirty = true;
+  dirty = true;
+
+  const node = {
+    name: uniqueName('fondo-transicion'),
+    x: rnd(model.x + model.w - t),
+    y: rnd(model.y),
+    components: {
+      background: {
+        type: 'game-background-image',
+        src: model.backgroundSrcRel,
+        width: rnd(model.w),
+        height: rnd(model.h),
+        fade: 0,
+        'fade-left': t,
+        fit: model.background.fit ?? 'fill',
+        opacity: num(model.background.opacity, 1),
+        pixelated: model.background.pixelated !== false,
+      },
+    },
+  };
+
+  try {
+    const next = await describeNode(node);
+    const index = models.indexOf(model);
+    models.splice(index + 1, 0, next);
+    dirty = true;
+    select(next);
+    scheduleDraw();
+    setStatus(`Transición agregada (${t}px). Cambiale la imagen al fondo nuevo.`);
+  } catch (err) {
+    console.error(err);
+    setStatus(`No se pudo agregar la transición: ${err.message ?? err}`);
+  }
 }
 
 function deleteSelected() {
@@ -995,6 +1431,21 @@ function nodeFor(m) {
         color: m.visualColor,
       };
     }
+  }
+  if (m.kind === 'background' && (m.sizeDirty || m.backgroundDirty)) {
+    n.components = n.components ?? {};
+    n.components.background = {
+      ...(n.components.background ?? {}),
+      type: 'game-background-image',
+      width: rnd(m.w),
+      height: rnd(m.h),
+      fade: rnd(num(m.background.fade, 0)),
+      'fade-left': rnd(num(m.background.fadeLeft, 0)),
+      fit: m.background.fit ?? 'fill',
+      opacity: num(m.background.opacity, 1),
+      pixelated: m.background.pixelated !== false,
+    };
+    if (m.backgroundSrcRel) n.components.background.src = m.backgroundSrcRel;
   }
   if (m.spriteDirty && m.sprite) {
     n.components = n.components ?? {};
@@ -1092,6 +1543,21 @@ function updateZoom(next) {
 for (const btn of document.querySelectorAll('[data-add]')) {
   btn.addEventListener('click', () => addNode(paletteNode(btn.dataset.add)));
 }
+for (const btn of document.querySelectorAll('[data-action="upload-background"]')) {
+  btn.addEventListener('click', () => bgFileInput?.click());
+}
+bgFileInput?.addEventListener('change', async () => {
+  const file = bgFileInput.files?.[0];
+  bgFileInput.value = '';
+  if (!file) return;
+  setStatus(`Importando ${file.name}…`);
+  try {
+    await importBackgroundFile(file);
+  } catch (err) {
+    console.error(err);
+    setStatus(`No se pudo importar la imagen: ${err.message ?? err}`);
+  }
+});
 $('#ed-zoom-out').addEventListener('click', () => updateZoom(zoom - 0.1));
 $('#ed-zoom-in').addEventListener('click', () => updateZoom(zoom + 0.1));
 $('#ed-download').addEventListener('click', downloadScene);

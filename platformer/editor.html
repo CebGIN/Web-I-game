@@ -73,6 +73,12 @@
           <button type="button" data-add="goal"><span>Meta</span><small>fin de nivel</small></button>
         </section>
 
+        <section>
+          <h3>Fondos</h3>
+          <button type="button" data-action="upload-background"><span>Agregar fondo</span></button>
+          <button type="button" data-add="background-costas"><span>Costas</span><small>GIF de fondo</small></button>
+        </section>
+
         <p class="ed-tip">Arrastrá los objetos. En un enemigo, mové las manijas de la línea punteada para cambiar de dónde a dónde camina.</p>
       </aside>
 
@@ -88,6 +94,7 @@
       <span class="ed-keys">Supr: borrar · Flechas: mover · Esc: deseleccionar</span>
     </footer>
   </div>
+  <input type="file" id="ed-bg-file" accept="image/png,image/gif,image/jpeg,image/webp" hidden>
   <script type="module" src="./js/editor.js"></script>
 </body>
 </html>
