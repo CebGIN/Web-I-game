@@ -79,6 +79,7 @@ export class GameBackgroundImage extends GameComponent {
     this.style.maskImage = mask;
     this.style.webkitMaskImage = mask;
     this.style.opacity = String(Math.max(0, Math.min(1, a.opacity)));
+    this.style.imageRendering = a.pixelated ? 'pixelated' : 'auto';
     this._img.style.objectFit = a.fit ?? 'fill';
     this._img.style.imageRendering = a.pixelated ? 'pixelated' : 'auto';
     const src = a.src ?? '';

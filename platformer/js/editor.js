@@ -434,7 +434,10 @@ function drawBackground(m, b) {
   }
   ctx.save();
   ctx.globalAlpha = clamp(num(m.background.opacity, 1), 0, 1);
+  const previousSmoothing = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = !m.background.pixelated;
   ctx.drawImage(off, b.x, b.y, b.w, b.h);
+  ctx.imageSmoothingEnabled = previousSmoothing;
   ctx.restore();
 }
 
@@ -479,6 +482,68 @@ function drawPatrol(m) {
   ctx.restore();
 }
 
+function backgroundHandlePoints(m) {
+  const b = modelBounds(m);
+  return [
+    ['nw', b.x, b.y], ['n', b.x + b.w / 2, b.y], ['ne', b.x + b.w, b.y],
+    ['w', b.x, b.y + b.h / 2], ['e', b.x + b.w, b.y + b.h / 2],
+    ['sw', b.x, b.y + b.h], ['s', b.x + b.w / 2, b.y + b.h], ['se', b.x + b.w, b.y + b.h],
+  ];
+}
+
+function backgroundHandleAt(p, m) {
+  if (m.kind !== 'background') return null;
+  const radius = 9 / zoom;
+  for (const [id, x, y] of backgroundHandlePoints(m)) {
+    if (Math.hypot(p.x - x, p.y - y) <= radius) return id;
+  }
+  return null;
+}
+
+function resizeCursor(handle) {
+  if (handle === 'n' || handle === 's') return 'ns-resize';
+  if (handle === 'e' || handle === 'w') return 'ew-resize';
+  if (handle === 'ne' || handle === 'sw') return 'nesw-resize';
+  return 'nwse-resize';
+}
+
+function resizeBackground(model, handle, start, p) {
+  const sx = snapTo(p.x, snapCheck.checked);
+  const sy = snapTo(p.y, snapCheck.checked);
+  const right = start.x + start.w;
+  const bottom = start.y + start.h;
+  let x = start.x, y = start.y, w = start.w, h = start.h;
+  if (handle.includes('e')) w = Math.max(8, sx - x);
+  if (handle.includes('w')) { x = Math.min(sx, right - 8); w = right - x; }
+  if (handle.includes('s')) h = Math.max(8, sy - y);
+  if (handle.includes('n')) { y = Math.min(sy, bottom - 8); h = bottom - y; }
+
+  model.x = x;
+  model.y = y;
+  model.w = w;
+  model.h = h;
+  if (model.background) {
+    model.background.width = w;
+    model.background.height = h;
+    model.background.fit = 'fill';
+  }
+  model.node.components = model.node.components ?? {};
+  model.node.components.background = {
+    ...(model.node.components.background ?? {}),
+    type: 'game-background-image',
+    width: Math.round(w),
+    height: Math.round(h),
+    fit: 'fill',
+  };
+  model.sizeDirty = true;
+  model.backgroundDirty = true;
+  dirty = true;
+  const fitSelect = inspector.querySelector('#ed-f-bg-fit');
+  if (fitSelect) fitSelect.value = 'fill';
+  syncInspectorValues();
+  scheduleDraw();
+}
+
 function drawSelection(m) {
   const b = modelBounds(m);
   ctx.save();
@@ -487,6 +552,19 @@ function drawSelection(m) {
   ctx.setLineDash([7 / zoom, 4 / zoom]);
   ctx.strokeRect(b.x - 2 / zoom, b.y - 2 / zoom, b.w + 4 / zoom, b.h + 4 / zoom);
   ctx.setLineDash([]);
+
+  if (m.kind === 'background') {
+    const size = 8 / zoom;
+    ctx.fillStyle = '#7bdff2';
+    ctx.strokeStyle = '#071018';
+    ctx.lineWidth = 1.5 / zoom;
+    for (const [, x, y] of backgroundHandlePoints(m)) {
+      ctx.beginPath();
+      ctx.rect(x - size / 2, y - size / 2, size, size);
+      ctx.fill();
+      ctx.stroke();
+    }
+  }
 
   const label = `${m.name}  ·  ${rnd(m.x)}, ${rnd(m.y)}`;
   ctx.font = `600 ${11 / zoom}px ui-rounded, "Trebuchet MS", system-ui, sans-serif`;
@@ -540,6 +618,20 @@ function patrolHandle(p, m) {
 canvas.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   const p = toWorld(e);
+  if (selected?.kind === 'background') {
+    const handle = backgroundHandleAt(p, selected);
+    if (handle) {
+      drag = {
+        mode: 'resize',
+        model: selected,
+        handle,
+        start: { x: selected.x, y: selected.y, w: selected.w, h: selected.h },
+      };
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+      e.preventDefault();
+      return;
+    }
+  }
   if (selected?.kind === 'enemy') {
     const handle = patrolHandle(p, selected);
     if (handle) {
@@ -561,8 +653,17 @@ canvas.addEventListener('pointerdown', (e) => {
 canvas.addEventListener('pointermove', (e) => {
   const p = toWorld(e);
   if (!drag) {
+    if (selected?.kind === 'background') {
+      const handle = backgroundHandleAt(p, selected);
+      if (handle) { canvas.style.cursor = resizeCursor(handle); return; }
+    }
     const overEnemy = selected?.kind === 'enemy' && patrolHandle(p, selected);
     canvas.style.cursor = overEnemy ? 'ew-resize' : hitTest(p) ? 'grab' : 'default';
+    return;
+  }
+  if (drag.mode === 'resize') {
+    canvas.style.cursor = resizeCursor(drag.handle);
+    resizeBackground(drag.model, drag.handle, drag.start, p);
     return;
   }
   canvas.style.cursor = drag.mode === 'move' ? 'grabbing' : 'ew-resize';
@@ -854,7 +955,37 @@ function renderInspector() {
       syncInspectorValues();
       scheduleDraw();
     });
-    sizeActions.append(aspectBtn, naturalBtn, bottomBtn);
+    const expandBtn = document.createElement('button');
+    expandBtn.type = 'button';
+    expandBtn.textContent = 'Expandir al mundo';
+    expandBtn.addEventListener('click', () => {
+      m.x = 0;
+      m.y = 0;
+      m.w = worldData.width;
+      m.h = worldData.height;
+      if (m.background) {
+        m.background.width = m.w;
+        m.background.height = m.h;
+        m.background.fit = 'fill';
+      }
+      m.node.components = m.node.components ?? {};
+      m.node.components.background = {
+        ...(m.node.components.background ?? {}),
+        type: 'game-background-image',
+        width: rnd(m.w),
+        height: rnd(m.h),
+        fit: 'fill',
+      };
+      m.sizeDirty = true;
+      m.backgroundDirty = true;
+      dirty = true;
+      const fitSelect = inspector.querySelector('#ed-f-bg-fit');
+      if (fitSelect) fitSelect.value = 'fill';
+      syncInspectorValues();
+      scheduleDraw();
+      setStatus(`Fondo expandido a ${rnd(m.w)} × ${rnd(m.h)}`);
+    });
+    sizeActions.append(aspectBtn, naturalBtn, bottomBtn, expandBtn);
     inspector.append(sizeActions);
 
     const fit = document.createElement('select');
