@@ -39,7 +39,7 @@
           "height": 722,
           "fit": "fill",
           "opacity": 0.9,
-          "pixelated": false,
+          "pixelated": true,
           "fade": 0,
           "fade-left": 500
         }
