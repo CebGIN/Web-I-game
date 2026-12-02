@@ -11,6 +11,17 @@
       "layer": "pickup",
       "mask": "player"
     },
-    "visual": { "type": "game-platform-visual", "width": 20, "height": 20, "color": "#7bdff2" }
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/peces_1x.png",
+      "cell-width": 24,
+      "cell-height": 16,
+      "scale": 1.5,
+      "row": 0,
+      "column": 0,
+      "offset-x": -8,
+      "offset-y": -2
+    },
+    "float": { "type": "game-float", "amplitude": 2, "speed": 1.2 }
   }
 }
