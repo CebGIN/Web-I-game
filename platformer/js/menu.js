@@ -31,7 +31,7 @@ export function createMenu({ root, onStart, mode: initialMode = 'normal' } = {})
     const sprite = document.createElement('pyrus-animated-sprite');
     sprite.setAttribute('cell-width', '32');
     sprite.setAttribute('cell-height', '32');
-    sprite.setAttribute('scale', '3.5');
+    sprite.setAttribute('scale', '3');
     sprite.setAttribute('animation', 'idle-side');
     sprite.animations = def.animations;
     sprite.setAttribute('src', def.src);

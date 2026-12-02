@@ -48,7 +48,10 @@ La demo sigue el mismo modelo de documentos del proyecto (escena + objetos + com
   - `game-platform-visual`: relleno decorativo de las plataformas.
 - `js/main.js` — cablea sistemas (input, física, colisión, cámara, render, debug), importa
   `demo/js/gameplay.js`, carga la escena y encadena niveles.
-- `index.html`, `css/styles.css` — contenedor y estilos.
+- `index.html`, `css/styles.css` — contenedor y estilos arcade (marco CRT, HUD,
+  tarjetas de gatos y teclas pixeladas).
+- `assets/fonts/` — Press Start 2P y VT323 con sus licencias SIL OFL; se cargan
+  localmente, sin depender de Google Fonts.
 
 ## Progresión
 
