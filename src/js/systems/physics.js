@@ -68,6 +68,7 @@ export class CollisionSystem extends System {
         for (let j = i + 1; j < solids.length; j++) {
           const a = solids[i], b = solids[j];
           if ((!a.movable && !b.movable) || a.entity === b.entity || !(a.collidesWith(b) || b.collidesWith(a))) continue;
+          if (this._skipPhaseX(a, b)) continue;
           this._resolveX(a, b);
         }
       }
@@ -79,6 +80,7 @@ export class CollisionSystem extends System {
         for (let j = i + 1; j < solids.length; j++) {
           const a = solids[i], b = solids[j];
           if ((!a.movable && !b.movable) || a.entity === b.entity || !(a.collidesWith(b) || b.collidesWith(a))) continue;
+          if (this._skipPhaseY(a, b)) continue;
           this._resolveY(a, b);
         }
       }
@@ -113,6 +115,32 @@ export class CollisionSystem extends System {
     for (const [k, r] of tNext) if (!this._tPrev.has(k)) this._fireTrigger('trigger-enter', r.t, r.s);
     for (const [k, r] of this._tPrev) if (!tNext.has(k)) this._fireTrigger('trigger-exit', r.t, r.s);
     [this._tPrev, this._tNext] = [tNext, this._tPrev]; this._tNext.clear();
+  }
+
+  /**
+   * Cuerpo en fase (humo del gato negro): atraviesa sólidos estáticos, pero
+   * conserva el aterrizaje sobre superficies que quedan por debajo de su centro.
+   * Devuelve el par { ph, other } o null si no hay fase.
+   */
+  _phasePair(a, b) {
+    const ph = a.phasing ? a : b.phasing ? b : null;
+    if (!ph) return null;
+    const other = ph === a ? b : a;
+    if (other.movable) return null;
+    return { ph, other };
+  }
+
+  _skipPhaseX(a, b) {
+    return !!this._phasePair(a, b);
+  }
+
+  _skipPhaseY(a, b) {
+    const pair = this._phasePair(a, b);
+    if (!pair) return false;
+    const A = pair.ph.aabb, B = pair.other.aabb;
+    // Solo se resuelve si el cuerpo en fase está por encima del sólido: así
+    // puede atravesar paredes/techos, pero sigue parado sobre el suelo.
+    return A.y + A.h / 2 >= B.y + B.h / 2;
   }
 
   _resolveX(a, b) {

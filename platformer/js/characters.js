@@ -20,7 +20,7 @@ export const CHARACTERS = [
   },
   {
     id: 'black', name: 'Negro', src: './assets/sprites/blackcat_sheet_1x.png',
-    fireball: 'purple', ability: 'smoke', desc: 'Humo · invencible',
+    fireball: 'purple', ability: 'smoke', desc: 'Humo · invencible · atraviesa sólidos',
     animations: {
       ...BASE_ANIMATIONS,
       'smoke-in': { row: 7, from: 0, to: 1, fps: 12, loop: false },

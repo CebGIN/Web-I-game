@@ -15,7 +15,7 @@ export const clearSceneCache = () => { fileCache.clear(); clearFragmentCache(); 
 
 async function fetchJSON(abs) {
   let res;
-  try { res = await fetch(abs); } catch (error) { throw new Error(`No se pudo cargar ${abs}: ${error.message}`); }
+  try { res = await fetch(abs, { cache: 'no-store' }); } catch (error) { throw new Error(`No se pudo cargar ${abs}: ${error.message}`); }
   if (!res.ok) throw new Error(`No se pudo cargar ${abs} (HTTP ${res.status})`);
   try { return await res.json(); } catch (error) {
     throw new SceneValidationError(abs, `JSON inválido: ${error.message}`);

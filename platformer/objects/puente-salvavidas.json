@@ -1,0 +1,13 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/puente-salvavidas_4x.png",
+      "cell-width": 52,
+      "cell-height": 68,
+      "scale": 0.75
+    }
+  }
+}

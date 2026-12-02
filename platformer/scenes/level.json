@@ -3,7 +3,7 @@
   "version": 2,
   "id": "level-1",
   "world": {
-    "width": 3400,
+    "width": 3560,
     "height": 720,
     "gravity": 1500,
     "fixed-hz": 60
@@ -37,7 +37,7 @@
     },
     {
       "name": "wall-right",
-      "x": 3376,
+      "x": 3536,
       "y": 0,
       "components": {
         "body": {
@@ -142,12 +142,60 @@
       "components": {
         "bridge": {
           "type": "game-reactive-bridge",
-          "release-delay": 0.9,
-          "crumb-interval": 0.18,
-          "fade-time": 0.45,
-          "fall-distance": 42
+          "release-delay": 1,
+          "crumb-interval": 0.26,
+          "fade-time": 0.5,
+          "fall-distance": 60
         }
       }
+    },
+    {
+      "name": "puente-cables-1",
+      "use": "../objects/puente-cables-a.json",
+      "x": 600,
+      "y": 250
+    },
+    {
+      "name": "puente-cables-2",
+      "use": "../objects/puente-cables-b.json",
+      "x": 720,
+      "y": 250
+    },
+    {
+      "name": "puente-cables-3",
+      "use": "../objects/puente-cables-a.json",
+      "x": 820,
+      "y": 250
+    },
+    {
+      "name": "puente-cables-4",
+      "use": "../objects/puente-cables-b.json",
+      "x": 960,
+      "y": 250
+    },
+    {
+      "name": "puente-base-1",
+      "use": "../objects/puente-base.json",
+      "x": 654,
+      "y": 500
+    },
+    {
+      "name": "puente-base-2",
+      "use": "../objects/puente-base.json",
+      "x": 878,
+      "y": 500
+    },
+    {
+      "name": "puente-arco-1",
+      "use": "../objects/puente-arco.json",
+      "x": 660,
+      "y": 250
+    },
+    {
+      "name": "puente-arco-2",
+      "use": "../objects/puente-arco.json",
+      "x": 884,
+      "y": 250
     },
     {
       "name": "bridge-0",
@@ -160,23 +208,26 @@
         },
         "body": {
           "type": "mask-collision",
-          "width": 40,
+          "width": 48,
           "height": 24,
           "layer": "world",
           "mask": "player",
           "active": false
         },
-        "visual": {
-          "type": "game-platform-visual",
-          "width": 40,
-          "height": 24,
-          "color": "#9a6f4a"
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-a_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": 0,
+          "offset-y": 0
         }
       }
     },
     {
       "name": "bridge-1",
-      "x": 640,
+      "x": 650,
       "y": 440,
       "hidden": true,
       "components": {
@@ -185,23 +236,26 @@
         },
         "body": {
           "type": "mask-collision",
-          "width": 40,
+          "width": 48,
           "height": 24,
           "layer": "world",
           "mask": "player",
           "active": false
         },
-        "visual": {
-          "type": "game-platform-visual",
-          "width": 40,
-          "height": 24,
-          "color": "#9a6f4a"
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-c_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": 0,
+          "offset-y": 0
         }
       }
     },
     {
       "name": "bridge-2",
-      "x": 680,
+      "x": 700,
       "y": 440,
       "hidden": true,
       "components": {
@@ -210,23 +264,26 @@
         },
         "body": {
           "type": "mask-collision",
-          "width": 40,
+          "width": 48,
           "height": 24,
           "layer": "world",
           "mask": "player",
           "active": false
         },
-        "visual": {
-          "type": "game-platform-visual",
-          "width": 40,
-          "height": 24,
-          "color": "#9a6f4a"
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-c_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": -3,
+          "offset-y": 0
         }
       }
     },
     {
       "name": "bridge-3",
-      "x": 720,
+      "x": 744,
       "y": 440,
       "hidden": true,
       "components": {
@@ -235,23 +292,26 @@
         },
         "body": {
           "type": "mask-collision",
-          "width": 40,
+          "width": 48,
           "height": 24,
           "layer": "world",
           "mask": "player",
           "active": false
         },
-        "visual": {
-          "type": "game-platform-visual",
-          "width": 40,
-          "height": 24,
-          "color": "#9a6f4a"
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-c_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": 0,
+          "offset-y": 0
         }
       }
     },
     {
       "name": "bridge-4",
-      "x": 760,
+      "x": 790,
       "y": 440,
       "hidden": true,
       "components": {
@@ -260,47 +320,25 @@
         },
         "body": {
           "type": "mask-collision",
-          "width": 40,
+          "width": 48,
           "height": 24,
           "layer": "world",
           "mask": "player",
           "active": false
         },
-        "visual": {
-          "type": "game-platform-visual",
-          "width": 40,
-          "height": 24,
-          "color": "#9a6f4a"
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-c_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": 0,
+          "offset-y": 0
         }
       }
     },
     {
       "name": "bridge-5",
-      "x": 800,
-      "y": 440,
-      "hidden": true,
-      "components": {
-        "seg": {
-          "type": "game-bridge-segment"
-        },
-        "body": {
-          "type": "mask-collision",
-          "width": 40,
-          "height": 24,
-          "layer": "world",
-          "mask": "player",
-          "active": false
-        },
-        "visual": {
-          "type": "game-platform-visual",
-          "width": 40,
-          "height": 24,
-          "color": "#9a6f4a"
-        }
-      }
-    },
-    {
-      "name": "bridge-6",
       "x": 840,
       "y": 440,
       "hidden": true,
@@ -310,23 +348,26 @@
         },
         "body": {
           "type": "mask-collision",
-          "width": 40,
+          "width": 48,
           "height": 24,
           "layer": "world",
           "mask": "player",
           "active": false
         },
-        "visual": {
-          "type": "game-platform-visual",
-          "width": 40,
-          "height": 24,
-          "color": "#9a6f4a"
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-b_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": -2,
+          "offset-y": 0
         }
       }
     },
     {
-      "name": "bridge-7",
-      "x": 880,
+      "name": "bridge-6",
+      "x": 888,
       "y": 440,
       "hidden": true,
       "components": {
@@ -335,23 +376,128 @@
         },
         "body": {
           "type": "mask-collision",
-          "width": 40,
+          "width": 48,
           "height": 24,
           "layer": "world",
           "mask": "player",
           "active": false
         },
-        "visual": {
-          "type": "game-platform-visual",
-          "width": 40,
-          "height": 24,
-          "color": "#9a6f4a"
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-c_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": 0,
+          "offset-y": 0
         }
       }
     },
     {
+      "name": "bridge-7",
+      "x": 936,
+      "y": 440,
+      "hidden": true,
+      "components": {
+        "seg": {
+          "type": "game-bridge-segment"
+        },
+        "body": {
+          "type": "mask-collision",
+          "width": 48,
+          "height": 24,
+          "layer": "world",
+          "mask": "player",
+          "active": false
+        },
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-c_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": 0,
+          "offset-y": 0
+        }
+      }
+    },
+    {
+      "name": "bridge-8",
+      "x": 984,
+      "y": 440,
+      "hidden": true,
+      "components": {
+        "seg": {
+          "type": "game-bridge-segment"
+        },
+        "body": {
+          "type": "mask-collision",
+          "width": 48,
+          "height": 24,
+          "layer": "world",
+          "mask": "player",
+          "active": false
+        },
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-c_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": 0,
+          "offset-y": 0
+        }
+      }
+    },
+    {
+      "name": "bridge-9",
+      "x": 1032,
+      "y": 440,
+      "hidden": true,
+      "components": {
+        "seg": {
+          "type": "game-bridge-segment"
+        },
+        "body": {
+          "type": "mask-collision",
+          "width": 48,
+          "height": 24,
+          "layer": "world",
+          "mask": "player",
+          "active": false
+        },
+        "sprite": {
+          "type": "pyrus-static-sprite",
+          "src": "../assets/sprites/puente-tablero-a_4x.png",
+          "cell-width": 64,
+          "cell-height": 48,
+          "scale": 0.75,
+          "offset-x": 0,
+          "offset-y": 0
+        }
+      }
+    },
+    {
+      "name": "puente-faro",
+      "use": "../objects/puente-faro.json",
+      "x": 1080,
+      "y": 360
+    },
+    {
+      "name": "puente-banco",
+      "use": "../objects/puente-banco.json",
+      "x": 612,
+      "y": 413
+    },
+    {
+      "name": "puente-salvavidas",
+      "use": "../objects/puente-salvavidas.json",
+      "x": 1000,
+      "y": 556
+    },
+    {
       "name": "step-R2",
-      "x": 920,
+      "x": 1080,
       "y": 440,
       "components": {
         "body": {
@@ -371,7 +517,7 @@
     },
     {
       "name": "plate-R",
-      "x": 940,
+      "x": 1100,
       "y": 422,
       "components": {
         "pressure": {
@@ -391,7 +537,7 @@
     },
     {
       "name": "step-R1",
-      "x": 1000,
+      "x": 1160,
       "y": 470,
       "components": {
         "body": {
@@ -411,7 +557,7 @@
     },
     {
       "name": "ground-right",
-      "x": 1080,
+      "x": 1250,
       "y": 500,
       "components": {
         "body": {
@@ -431,8 +577,8 @@
     },
     {
       "name": "hazard-1",
-      "x": 1500,
-      "y": 477,
+      "x": 1660,
+      "y": 476,
       "components": {
         "trigger": {
           "type": "game-hazard",
@@ -452,130 +598,121 @@
     {
       "name": "ground-hub",
       "use": "../objects/suelo-320.json",
-      "x": 1600,
+      "x": 1760,
       "y": 500
     },
     {
       "name": "main-a",
       "use": "../objects/plataforma-128.json",
-      "x": 1960,
+      "x": 2120,
       "y": 440
     },
     {
       "name": "main-b",
       "use": "../objects/plataforma-128.json",
-      "x": 2120,
+      "x": 2280,
       "y": 500
     },
     {
       "name": "main-c",
       "use": "../objects/plataforma-128.json",
-      "x": 2290,
+      "x": 2450,
       "y": 440
     },
     {
       "name": "ground-hub-2",
       "use": "../objects/suelo-240.json",
-      "x": 2460,
+      "x": 2620,
       "y": 500
     },
     {
       "name": "v1",
       "use": "../objects/plataforma-128.json",
-      "x": 2740,
+      "x": 2900,
       "y": 440
     },
     {
       "name": "v2",
       "use": "../objects/plataforma-128.json",
-      "x": 2860,
+      "x": 3020,
       "y": 380
     },
     {
       "name": "v3",
       "use": "../objects/plataforma-128.json",
-      "x": 2980,
+      "x": 3140,
       "y": 320
     },
     {
       "name": "v4",
       "use": "../objects/plataforma-128.json",
-      "x": 3100,
+      "x": 3260,
       "y": 260
     },
     {
       "name": "v5",
       "use": "../objects/plataforma-128.json",
-      "x": 3220,
+      "x": 3380,
       "y": 200
     },
     {
       "name": "dash-ledge",
       "use": "../objects/plataforma-96.json",
-      "x": 2520,
+      "x": 2692,
       "y": 380
     },
     {
       "name": "high-ledge",
       "use": "../objects/plataforma-96.json",
-      "x": 2140,
+      "x": 2300,
       "y": 355
+    },
+    {
+      "name": "glide-ledge",
+      "use": "../objects/plataforma-96.json",
+      "x": 2980,
+      "y": 500
     },
     {
       "name": "checkpoint-1",
       "use": "../objects/checkpoint.json",
-      "x": 1220,
+      "x": 1400,
       "y": 440
     },
     {
       "name": "checkpoint-2",
       "use": "../objects/checkpoint.json",
-      "x": 2536,
-      "y": 324
+      "x": 2660,
+      "y": 440
     },
     {
       "name": "goal",
       "use": "../objects/meta.json",
-      "x": 3248,
+      "x": 3408,
       "y": 120
     },
     {
       "name": "milk-1",
       "use": "../objects/leche.json",
-      "x": 1560,
+      "x": 1720,
       "y": 476
     },
     {
       "name": "milk-2",
       "use": "../objects/leche.json",
-      "x": 2570,
-      "y": 470
-    },
-    {
-      "name": "enemigo-perro-1",
-      "use": "../objects/enemigo-camel.json",
-      "x": 200,
-      "y": 448,
-      "components": {
-        "ai": {
-          "type": "game-enemy",
-          "min-x": 200,
-          "max-x": 340,
-          "speed": 38,
-          "direction": 1
-        }
-      }
+      "x": 2760,
+      "y": 476
     },
     {
       "name": "enemigo-iguana-1",
       "use": "../objects/enemigo-croc.json",
-      "x": 1310,
-      "y": 450,
+      "x": 1480,
+      "y": 448,
       "components": {
         "ai": {
           "type": "game-enemy",
-          "min-x": 1310,
-          "max-x": 1450,
+          "min-x": 1480,
+          "max-x": 1620,
           "speed": 34,
           "direction": 1
         }
@@ -584,13 +721,13 @@
     {
       "name": "enemigo-zamuro-1",
       "use": "../objects/enemigo-vulture.json",
-      "x": 1590,
-      "y": 450,
+      "x": 1780,
+      "y": 448,
       "components": {
         "ai": {
           "type": "game-enemy",
-          "min-x": 1590,
-          "max-x": 1870,
+          "min-x": 1780,
+          "max-x": 2060,
           "speed": 42,
           "direction": 1
         }
@@ -606,7 +743,7 @@
       "name": "fish-02",
       "use": "../objects/pez.json",
       "x": 300,
-      "y": 450
+      "y": 460
     },
     {
       "name": "fish-03",
@@ -621,118 +758,94 @@
       "y": 430
     },
     {
-      "name": "fish-05",
-      "use": "../objects/pez.json",
-      "x": 560,
-      "y": 400
-    },
-    {
-      "name": "fish-06",
-      "use": "../objects/pez.json",
-      "x": 680,
-      "y": 400
-    },
-    {
-      "name": "fish-07",
-      "use": "../objects/pez.json",
-      "x": 760,
-      "y": 400
-    },
-    {
-      "name": "fish-08",
-      "use": "../objects/pez.json",
-      "x": 840,
-      "y": 400
-    },
-    {
       "name": "fish-09",
       "use": "../objects/pez.json",
-      "x": 960,
-      "y": 400
+      "x": 1270,
+      "y": 460
     },
     {
       "name": "fish-10",
       "use": "../objects/pez.json",
-      "x": 1030,
+      "x": 1190,
       "y": 430
     },
     {
       "name": "fish-11",
       "use": "../objects/pez.json",
-      "x": 1200,
+      "x": 1360,
       "y": 460
     },
     {
       "name": "fish-12",
       "use": "../objects/pez.json",
-      "x": 1450,
+      "x": 1610,
       "y": 460
     },
     {
       "name": "fish-13",
       "use": "../objects/pez.json",
-      "x": 1700,
+      "x": 1860,
       "y": 460
     },
     {
       "name": "fish-14",
       "use": "../objects/pez.json",
-      "x": 1850,
+      "x": 2010,
       "y": 460
     },
     {
       "name": "fish-15",
       "use": "../objects/pez.json",
-      "x": 2000,
+      "x": 2160,
       "y": 400
     },
     {
       "name": "fish-16",
       "use": "../objects/pez.json",
-      "x": 2180,
+      "x": 2340,
       "y": 460
     },
     {
       "name": "fish-17",
       "use": "../objects/pez.json",
-      "x": 2330,
+      "x": 2490,
       "y": 400
     },
     {
       "name": "fish-18",
       "use": "../objects/pez.json",
-      "x": 2490,
+      "x": 2710,
       "y": 460
     },
     {
       "name": "fish-19",
       "use": "../objects/pez.json",
-      "x": 2780,
+      "x": 2940,
       "y": 400
     },
     {
       "name": "fish-20",
       "use": "../objects/pez.json",
-      "x": 3050,
+      "x": 3210,
       "y": 280
     },
     {
       "name": "golden-dash",
       "use": "../objects/pez-dorado.json",
-      "x": 2560,
-      "y": 280
+      "x": 2740,
+      "y": 400
     },
     {
       "name": "golden-jump",
       "use": "../objects/pez-dorado.json",
-      "x": 2188,
+      "x": 2348,
       "y": 270
     },
     {
       "name": "golden-glide",
       "use": "../objects/pez-dorado.json",
-      "x": 3200,
-      "y": 130
+      "x": 3360,
+      "y": 125
     }
   ]
 }

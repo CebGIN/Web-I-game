@@ -91,6 +91,7 @@ export class GameCatController extends GameComponent {
         this.smoking = false;
         this.invulnerable = false;
         this.smokePhase = 'off';
+        if (body) body.phasing = false;
       } else {
         const elapsed = a.smokeTime - this._smokeT;
         this.smokePhase = this._smokeT <= 0.24 ? 'out' : (elapsed < 0.16 ? 'in' : 'loop');
@@ -145,6 +146,7 @@ export class GameCatController extends GameComponent {
       this.smokePhase = 'in';
       this._smokeT = a.smokeTime;
       this._smokeCd = a.smokeTime + a.smokeCooldown;
+      if (body) body.phasing = true; // atraviesa sólidos menos el suelo
     } else if (a.ability === 'glide') {
       if (this.gliding || this._glideCd > 0) return;
       this.gliding = true;
@@ -173,6 +175,7 @@ export class GameCatController extends GameComponent {
     this.smokePhase = 'off';
     this.gliding = false;
     this.invulnerable = false;
+    if (this.gameObject?.body) this.gameObject.body.phasing = false;
     this._dashT = 0;
     this._dashCd = 0;
     this._attackT = 0;

@@ -11,6 +11,18 @@
       "layer": "pickup",
       "mask": "player"
     },
-    "visual": { "type": "game-platform-visual", "width": 24, "height": 24, "color": "#ffd166" }
+    "sprite": {
+      "type": "pyrus-animated-sprite",
+      "src": "../assets/sprites/peces_1x.png",
+      "cell-width": 24,
+      "cell-height": 16,
+      "scale": 2,
+      "animation": "swim",
+      "offset-x": -12,
+      "offset-y": -4,
+      "animations": {
+        "swim": { "row": 3, "from": 0, "to": 3, "fps": 8, "loop": true }
+      }
+    }
   }
 }

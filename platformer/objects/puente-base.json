@@ -1,0 +1,13 @@
+{
+  "format": "game-object",
+  "version": 1,
+  "components": {
+    "sprite": {
+      "type": "pyrus-static-sprite",
+      "src": "../assets/sprites/puente-base_4x.png",
+      "cell-width": 224,
+      "cell-height": 240,
+      "scale": 0.75
+    }
+  }
+}

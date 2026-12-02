@@ -21,7 +21,8 @@ const SCENES = {
 const KIND_LABEL = {
   cat: 'Gato (spawn)', enemy: 'Enemigo', obstacle: 'Obstáculo', hazard: 'Peligro',
   checkpoint: 'Checkpoint', milk: 'Leche', fish: 'Pez', golden: 'Pez dorado',
-  goal: 'Meta', platform: 'Plataforma', plate: 'Placa', bridge: 'Puente', other: 'Objeto',
+  goal: 'Meta', platform: 'Plataforma', plate: 'Placa', bridge: 'Puente',
+  bridgePart: 'Puente (decorado)', other: 'Objeto',
 };
 
 const ENEMY_LABEL = {
@@ -140,6 +141,7 @@ function classify(node, comps) {
   if (/pez-dorado\.json$/.test(use)) return 'golden';
   if (/(^|\/)pez\.json$/.test(use)) return 'fish';
   if (/meta\.json$/.test(use)) return 'goal';
+  if (String(node.name ?? '').startsWith('puente-')) return 'bridgePart';
   if (String(node.name ?? '').startsWith('bridge-') || comps.seg) return 'bridge';
   if (comps.pressure?.type === 'game-reactive-plate') return 'plate';
   if (comps.trigger?.type === 'game-hazard') return 'hazard';
@@ -152,7 +154,7 @@ function classify(node, comps) {
 }
 
 function isLocked(node) {
-  return node.name === 'wall-left' || node.name === 'wall-right' || String(node.name ?? '').startsWith('bridge-');
+  return node.name === 'wall-left' || node.name === 'wall-right' || node.name === 'bridge-ctrl';
 }
 
 async function describeNode(node) {
@@ -173,7 +175,7 @@ async function describeNode(node) {
   const model = {
     node, name: String(node.name ?? 'objeto'), kind,
     x: num(node.x), y: num(node.y), w, h,
-    origW: w, origH: h, sizeDirty: false, colorDirty: false,
+    origW: w, origH: h, sizeDirty: false, colorDirty: false, spriteDirty: false,
     body, trigger, pressure, visual, sprite, comps,
     visualColor: visual?.color ?? (kind === 'hazard' ? '#e63946' : '#4a4066'),
     hidden: node.hidden === true,
@@ -307,7 +309,7 @@ function draw() {
 function drawModel(m) {
   const b = modelBounds(m);
   ctx.save();
-  if (m.hidden) ctx.globalAlpha = 0.22;
+  if (m.hidden) ctx.globalAlpha = m.kind === 'bridge' ? 0.55 : 0.22;
   else if (m.locked) ctx.globalAlpha = 0.45;
 
   if (m.sprite) {
@@ -444,7 +446,8 @@ function hitTest(p) {
   for (const pass of [true, false]) {
     for (let i = models.length - 1; i >= 0; i--) {
       const m = models[i];
-      if (m.locked || m.hidden) continue;
+      if (m.locked) continue;
+      if (m.hidden && m.kind !== 'bridge') continue;
       if (isSprite(m) !== pass) continue;
       const b = modelBounds(m);
       if (p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h) return m;
@@ -584,7 +587,8 @@ function numberInput(value, onInput, { min, max, step = 1, id } = {}) {
   if (min !== undefined) input.min = String(min);
   if (max !== undefined) input.max = String(max);
   if (id) input.id = id;
-  input.value = String(rnd(value));
+  // Los campos con paso decimal (p. ej. escala 0.75) no deben redondearse.
+  input.value = String(step < 1 ? Number(Number(value).toFixed(2)) : rnd(value));
   input.addEventListener('input', () => {
     const v = Number(input.value);
     if (Number.isFinite(v)) onInput(v);
@@ -675,6 +679,44 @@ function renderInspector() {
       m.colorDirty = true; dirty = true; scheduleDraw();
     });
     inspector.append(addField('Color', color));
+  }
+
+  if (m.sprite) {
+    const scale = numberInput(num(m.sprite.scale, 1), (v) => {
+      m.sprite.scale = clamp(v, 0.1, 4);
+      m.spriteDirty = true; dirty = true; scheduleDraw();
+    }, { min: 0.1, max: 4, step: 0.05, id: 'ed-f-scale' });
+    const ox = numberInput(num(m.sprite.offsetX, 0), (v) => {
+      m.sprite.offsetX = Math.round(v);
+      m.spriteDirty = true; dirty = true; scheduleDraw();
+    }, { step: 1, id: 'ed-f-ox' });
+    const oy = numberInput(num(m.sprite.offsetY, 0), (v) => {
+      m.sprite.offsetY = Math.round(v);
+      m.spriteDirty = true; dirty = true; scheduleDraw();
+    }, { step: 1, id: 'ed-f-oy' });
+    inspector.append(addField('Escala del sprite', scale));
+    inspector.append(addRow([['Offset X', ox], ['Offset Y', oy]]));
+
+    if (m.kind === 'bridge') {
+      const match = String(m.sprite.src ?? '').match(/puente-tablero-([abc])_4x\.png/);
+      const texture = document.createElement('select');
+      texture.id = 'ed-f-texture';
+      for (const [value, text] of [['a', 'Tablero A'], ['b', 'Tablero B'], ['c', 'Tablero C']]) {
+        const opt = document.createElement('option');
+        opt.value = value; opt.textContent = text;
+        texture.append(opt);
+      }
+      texture.value = match?.[1] ?? 'a';
+      texture.addEventListener('change', () => {
+        const rel = `../assets/sprites/puente-tablero-${texture.value}_4x.png`;
+        m.sprite.src = new URL(rel, sceneURL).href;
+        if (m.node.components?.sprite) m.node.components.sprite.src = rel;
+        m.spriteDirty = true;
+        dirty = true;
+        scheduleDraw();
+      });
+      inspector.append(addField('Textura del tablero', texture));
+    }
   }
 
   if (m.kind === 'enemy') {
@@ -953,6 +995,16 @@ function nodeFor(m) {
         color: m.visualColor,
       };
     }
+  }
+  if (m.spriteDirty && m.sprite) {
+    n.components = n.components ?? {};
+    n.components.sprite = {
+      ...(n.components.sprite ?? {}),
+      type: m.sprite.type ?? 'pyrus-static-sprite',
+      scale: num(m.sprite.scale, 1),
+      'offset-x': num(m.sprite.offsetX, 0),
+      'offset-y': num(m.sprite.offsetY, 0),
+    };
   }
   return n;
 }

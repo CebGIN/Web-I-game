@@ -22,7 +22,7 @@ async function fetchFragment(abs) {
   if (!promise) {
     promise = (async () => {
       let res;
-      try { res = await fetch(abs); } catch (error) {
+      try { res = await fetch(abs, { cache: 'no-store' }); } catch (error) {
         throw new Error(`No se pudo cargar ${abs}: ${error.message}`);
       }
       if (!res.ok) throw new Error(`No se pudo cargar ${abs} (HTTP ${res.status})`);
