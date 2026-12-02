@@ -874,6 +874,12 @@
       }
     },
     {
+      "name": "golden-g",
+      "use": "../objects/pez-dorado.json",
+      "x": 3840,
+      "y": 80
+    },
+    {
       "name": "glide-access-a",
       "x": 4200,
       "y": 460,
