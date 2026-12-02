@@ -11,18 +11,14 @@
     <div id="viewport">
       <pyrus-world></pyrus-world>
       <div id="menu">
-        <div class="menu-box">
-          <p class="menu-kicker">Stray Cat</p>
-          <h1>Elige tu gato</h1>
-          <div id="menu-preview"></div>
-          <div class="menu-info">
-            <div id="menu-name">Naranja</div>
-            <div id="menu-ability"></div>
-          </div>
-          <div class="menu-row">
-            <button type="button" id="menu-prev" aria-label="Anterior">‹</button>
-            <div id="menu-dots"></div>
-            <button type="button" id="menu-next" aria-label="Siguiente">›</button>
+        <div class="menu-shell">
+          <h1 class="menu-logo">Stray Cat</h1>
+          <p class="menu-subtitle">Elige tu gato</p>
+          <div id="menu-choices" class="menu-choices" role="listbox" aria-label="Gatos"></div>
+          <div class="menu-selected">
+            <span id="menu-name">Naranja</span>
+            <span class="menu-sep" aria-hidden="true">·</span>
+            <span id="menu-ability"></span>
           </div>
           <div class="menu-mode">
             <span class="menu-mode-label">Dificultad</span>

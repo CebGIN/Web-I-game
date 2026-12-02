@@ -1,8 +1,8 @@
 import { CHARACTERS } from './characters.js';
 
-// Menú de selección de personaje y dificultad: flechas ←/→ cambian el gato,
-// M cambia la dificultad, Enter/Empezar arranca.
-// Muestra la animación de idle del gato elegido con un <pyrus-animated-sprite>.
+// Menú de selección de personaje y dificultad: los tres gatos se muestran
+// como tarjetas debajo del logo. Flechas ←/→ cambian, M cambia dificultad,
+// Enter/Empezar arranca.
 
 const MODES = {
   normal: { lives: 7 },
@@ -12,37 +12,50 @@ const MODES = {
 export function createMenu({ root, onStart, mode: initialMode = 'normal' } = {}) {
   if (!root) return { show() {}, hide() {} };
 
-  const preview = root.querySelector('#menu-preview');
+  const choicesEl = root.querySelector('#menu-choices');
   const nameEl = root.querySelector('#menu-name');
   const abilityEl = root.querySelector('#menu-ability');
-  const dotsEl = root.querySelector('#menu-dots');
   const modeButtons = [...root.querySelectorAll('.mode-btn')];
   let index = 0;
   let mode = initialMode === 'hard' ? 'hard' : 'normal';
 
-  if (dotsEl) {
-    dotsEl.innerHTML = '';
-    for (let i = 0; i < CHARACTERS.length; i++) dotsEl.append(document.createElement('i'));
-  }
+  const cards = CHARACTERS.map((def, i) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'cat-card';
+    card.dataset.index = String(i);
+    card.setAttribute('role', 'option');
 
-  const sprites = CHARACTERS.map((def) => {
-    const el = document.createElement('pyrus-animated-sprite');
-    el.setAttribute('cell-width', '32');
-    el.setAttribute('cell-height', '32');
-    el.setAttribute('scale', '5.5');
-    el.setAttribute('animation', 'idle-side');
-    el.animations = def.animations;
-    el.setAttribute('src', def.src);
-    el.style.display = 'none';
-    preview?.append(el);
-    return el;
+    const stage = document.createElement('span');
+    stage.className = 'cat-sprite';
+    const sprite = document.createElement('pyrus-animated-sprite');
+    sprite.setAttribute('cell-width', '32');
+    sprite.setAttribute('cell-height', '32');
+    sprite.setAttribute('scale', '3.5');
+    sprite.setAttribute('animation', 'idle-side');
+    sprite.animations = def.animations;
+    sprite.setAttribute('src', def.src);
+    stage.append(sprite);
+
+    const name = document.createElement('span');
+    name.className = 'cat-name';
+    name.textContent = def.name;
+
+    card.append(stage, name);
+    card.addEventListener('click', () => { index = i; render(); });
+    choicesEl?.append(card);
+    return card;
   });
 
-  function renderCharacter() {
-    for (let i = 0; i < sprites.length; i++) sprites[i].style.display = i === index ? 'block' : 'none';
+  function render() {
+    for (let i = 0; i < cards.length; i++) {
+      const on = i === index;
+      cards[i].classList.toggle('on', on);
+      cards[i].setAttribute('aria-selected', String(on));
+    }
     if (nameEl) nameEl.textContent = CHARACTERS[index].name;
     if (abilityEl) abilityEl.textContent = CHARACTERS[index].desc ?? '';
-    if (dotsEl) [...dotsEl.children].forEach((d, i) => d.classList.toggle('on', i === index));
+    renderMode();
   }
 
   function renderMode() {
@@ -51,7 +64,7 @@ export function createMenu({ root, onStart, mode: initialMode = 'normal' } = {})
 
   function move(delta) {
     index = (index + delta + CHARACTERS.length) % CHARACTERS.length;
-    renderCharacter();
+    render();
   }
 
   function setMode(next) {
@@ -75,16 +88,13 @@ export function createMenu({ root, onStart, mode: initialMode = 'normal' } = {})
     else if (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') { e.preventDefault(); start(); }
   };
   window.addEventListener('keydown', onKey);
-  root.querySelector('#menu-prev')?.addEventListener('click', () => move(-1));
-  root.querySelector('#menu-next')?.addEventListener('click', () => move(1));
   for (const btn of modeButtons) btn.addEventListener('click', () => setMode(btn.dataset.mode));
   root.querySelector('#menu-start')?.addEventListener('click', start);
 
-  renderCharacter();
-  renderMode();
+  render();
 
   return {
-    show() { root.hidden = false; renderCharacter(); renderMode(); },
+    show() { root.hidden = false; render(); },
     hide() { root.hidden = true; window.removeEventListener('keydown', onKey); },
     get selected() { return CHARACTERS[index]; },
     get mode() { return mode; },
