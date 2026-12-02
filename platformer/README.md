@@ -6,7 +6,9 @@ Demo de plataformas construida sobre Pyrus Engine usando el sprite sheet del gat
 ```bash
 python3 -m http.server 8000
 # escena JSON:  http://localhost:8000/platformer/
+# nivel 1:      http://localhost:8000/platformer/?scene=level
 # nivel 2:      http://localhost:8000/platformer/?scene=level-2
+# nivel 3:      http://localhost:8000/platformer/?scene=level-3
 # escena HTML:  http://localhost:8000/platformer/html-scene.html
 ```
 
@@ -26,6 +28,10 @@ La demo sigue el mismo modelo de documentos del proyecto (escena + objetos + com
 - `scenes/level.json` — el `game-world` con `gravity`, entrada con escalones y placas,
   puente reactivo, hub de habilidad, patio, torre final, checkpoints, meta y
   recompensas. El diseño y las coordenadas están en `LEVEL-01.md`.
+- `scenes/level-2.json` — nivel de las tres bóvedas de habilidad; se documenta en
+  `LEVEL-02.md`.
+- `scenes/level-3.json` — nivel final vertical con tres peces dorados, torre y meta;
+  se documenta en `LEVEL-03.md`.
 - `objects/` — prefabs del nivel: suelos, losas, peces, leche, checkpoint, meta y
   peligro placeholder.
 - `demo/js/gameplay.js` — se importa desde `js/main.js` para registrar `game-pickup`,
@@ -41,8 +47,19 @@ La demo sigue el mismo modelo de documentos del proyecto (escena + objetos + com
   - `game-cat-animation`: elige la animación según el estado (dash > jump/fall > land > walk > idle).
   - `game-platform-visual`: relleno decorativo de las plataformas.
 - `js/main.js` — cablea sistemas (input, física, colisión, cámara, render, debug), importa
-  `demo/js/gameplay.js` y carga la escena.
+  `demo/js/gameplay.js`, carga la escena y encadena niveles.
 - `index.html`, `css/styles.css` — contenedor y estilos.
+
+## Progresión
+
+El juego arranca en el nivel 1 (`level.json`, `id: level-1`) y encadena
+`level-1 → level-2 → level-3`. Al tocar la meta, el juego se pausa y muestra los peces
+acumulados. Si hay un nivel siguiente, aparece el botón **Siguiente nivel**: carga la
+escena nueva conservando el gato elegido, la dificultad, las vidas y el contador de
+peces. `level-3` es el final:
+muestra **¡Juego completado!** y deja **Jugar de nuevo**. La URL se actualiza al
+cambiar de nivel para que **Jugar de nuevo** reinicie el nivel actual. También se puede
+entrar directo con `?scene=level`, `?scene=level-2` o `?scene=level-3`.
 
 Todo el escenario sólido colisiona con `mask-collision` (`mask: "player"`): suelo,
 paredes y plataformas chocan por máscara con el gato (`layer: "player"`). El gato
@@ -116,5 +133,8 @@ Sin build ni dependencias; para probarlo rápido se usó un smoke test con jsdom
 (crea el mundo, carga la escena, avanza pasos fijos) que confirmó: aterrizaje en el
 suelo, salto/caída/aterrizaje con sus animaciones, dash, que el gato no atraviesa
 la pared lateral, y que el puente aparece al pisar la placa y se derrumba detrás al
-soltarla (con respawn si cae). `node tools/node-tests.mjs` pasa los 43 tests. El nivel
-extendido se validó además con `python3 -m json.tool` y revisión de las rutas `use`.
+soltarla (con respawn si cae). `node tools/node-tests.mjs` pasa los 43 tests. Los
+niveles extendidos se validaron además con `python3 -m json.tool` y revisión de las
+rutas `use`; el nivel 3 se probó con jsdom para carga, cadena `level-1 → level-2 →
+level-3`, conservación de peces, vidas y dificultad, y título final. La ruta B se
+validó por saltos con las posiciones actuales de `step-b4…b7`.

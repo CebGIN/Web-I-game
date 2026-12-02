@@ -18,7 +18,7 @@ reservadas hasta que existan sus movimientos.
 | Gravedad | `1500` |
 | Suelo base | `y = 500`, alto `40` |
 | Paredes | `24` de ancho, alto `720` |
-| Objetos aproximados | `60` (el motor resuelve colisiones en O(n²)) |
+| Objetos aproximados | `64` (el motor resuelve colisiones en O(n²)) |
 
 Paredes:
 
@@ -73,7 +73,9 @@ repartidos por la entrada, el puente, el hub, el patio y la torre.
 Los tres usan componentes de reglas del juego: `game-checkpoint`, `game-goal` y
 `game-hazard` (extienden `pyrus-trigger`). `game-checkpoint` guarda la posición del
 jugador como nuevo respawn; `game-goal` emite `level-complete` (pausa y muestra el HUD
-de fin); `game-hazard` devuelve al jugador a su respawn.
+de fin); `game-hazard` devuelve al jugador a su respawn. Al completar este nivel
+aparece **Siguiente nivel** y se carga `level-2` con el mismo gato y los peces
+acumulados.
 
 ## Ramas de habilidad
 
@@ -83,7 +85,7 @@ Son opcionales y cada una tiene un pez dorado. La ruta principal no depende de e
 | --- | --- | --- | --- | --- |
 | Dash | `dash-ledge` (`96 × 24`) | `2532` / `380` | `golden-dash` en `2580` / `400` | Prueba manual cerrada |
 | Doble salto | `high-ledge` (`96 × 24`) | `2140` / `355` | `golden-jump` en `2188` / `270` | Reservada; falta el movimiento del gato negro |
-| Planeo | `glide-ledge` (`96 × 24`) | `2820` / `500` | `golden-glide` en `3200` / `125` | Reservada; falta el movimiento del calicó |
+| Planeo | — | — | `golden-glide` en `3200` / `125` | Sin plataforma dedicada; el pez queda como recompensa de la torre |
 
 `dash-ledge` está a `114` px del borde de `main-c` y a `60` px por encima. En el papel,
 un salto normal alcanza unos `109` px a esa altura, así que el hueco queda fuera del
@@ -139,11 +141,10 @@ Checklist manual:
 
 ## Limitaciones conocidas
 
-- No hay selección de gato ni habilidades de doble salto/planeo todavía.
+- La selección de gato, dificultad y vidas se agregó después y vive en `js/menu.js` y
+  `js/main.js`; este documento describe el nivel, no el HUD.
 - La rama de dash necesita una pasada de tuning en navegador para confirmar que el
   salto normal no llega asomándose por el borde.
-- El HUD es mínimo (contador de peces, aviso de checkpoint y pantalla de fin); no hay
-  vidas ni barra de vida.
 - `html-scene.html` es un ejemplo mínimo y no replica este nivel.
 
 ## Puente en ambas direcciones
