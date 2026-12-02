@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stray Cat · Editor de niveles</title>
+  <link rel="stylesheet" href="./css/editor.css">
+</head>
+<body>
+  <div class="ed-app">
+    <header class="ed-topbar">
+      <div class="ed-brand">
+        <strong>Stray Cat</strong>
+        <span>Editor de niveles</span>
+      </div>
+
+      <div class="ed-controls">
+        <label class="ed-inline">Nivel
+          <select id="ed-scene">
+            <option value="level">Nivel 1</option>
+            <option value="level-2">Nivel 2</option>
+          </select>
+        </label>
+        <div class="ed-zoom" title="Zoom">
+          <button type="button" id="ed-zoom-out">−</button>
+          <span id="ed-zoom-label">50%</span>
+          <button type="button" id="ed-zoom-in">+</button>
+        </div>
+        <label class="ed-check"><input type="checkbox" id="ed-snap" checked> Imán 10 px</label>
+      </div>
+
+      <div class="ed-actions">
+        <button type="button" id="ed-download">Descargar JSON</button>
+        <button type="button" id="ed-copy">Copiar</button>
+        <button type="button" id="ed-play" class="primary">Probar</button>
+        <a class="ed-back" href="./">Volver al juego</a>
+      </div>
+    </header>
+
+    <main class="ed-main">
+      <aside class="ed-palette">
+        <h2>Agregar</h2>
+
+        <section>
+          <h3>Plataformas</h3>
+          <button type="button" data-add="platform-128"><span>128 × 24</span><small>plataforma</small></button>
+          <button type="button" data-add="platform-96"><span>96 × 24</span><small>plataforma</small></button>
+          <button type="button" data-add="ground-320"><span>320 × 40</span><small>suelo</small></button>
+          <button type="button" data-add="ground-240"><span>240 × 40</span><small>suelo</small></button>
+        </section>
+
+        <section>
+          <h3>Enemigos</h3>
+          <button type="button" data-add="enemy-camel"><span>Perro</span><small>patrulla</small></button>
+          <button type="button" data-add="enemy-croc"><span>Iguana</span><small>patrulla</small></button>
+          <button type="button" data-add="enemy-vulture"><span>Zamuro</span><small>patrulla</small></button>
+        </section>
+
+        <section>
+          <h3>Obstáculos</h3>
+          <button type="button" data-add="obstacle-cactus"><span>Cactus</span><small>daño</small></button>
+          <button type="button" data-add="obstacle-balancin"><span>Balancín</span><small>daño</small></button>
+          <button type="button" data-add="hazard"><span>Peligro</span><small>cuadrado rojo</small></button>
+        </section>
+
+        <section>
+          <h3>Objetos</h3>
+          <button type="button" data-add="checkpoint"><span>Checkpoint</span><small>carrito</small></button>
+          <button type="button" data-add="milk"><span>Leche</span><small>pickup</small></button>
+          <button type="button" data-add="fish"><span>Pez</span><small>puntos</small></button>
+          <button type="button" data-add="golden"><span>Pez dorado</span><small>especial</small></button>
+          <button type="button" data-add="goal"><span>Meta</span><small>fin de nivel</small></button>
+        </section>
+
+        <p class="ed-tip">Arrastrá los objetos. En un enemigo, mové las manijas de la línea punteada para cambiar de dónde a dónde camina.</p>
+      </aside>
+
+      <div class="ed-canvas-wrap" id="ed-canvas-wrap">
+        <canvas id="ed-canvas"></canvas>
+      </div>
+
+      <aside class="ed-inspector" id="ed-inspector"></aside>
+    </main>
+
+    <footer class="ed-statusbar">
+      <span id="ed-status">Cargando…</span>
+      <span class="ed-keys">Supr: borrar · Flechas: mover · Esc: deseleccionar</span>
+    </footer>
+  </div>
+  <script type="module" src="./js/editor.js"></script>
+</body>
+</html>

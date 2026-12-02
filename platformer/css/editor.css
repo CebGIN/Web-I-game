@@ -1,0 +1,140 @@
+:root {
+  --bg: #0d0b12;
+  --panel: #17141f;
+  --panel-2: #1e1a2a;
+  --line: #2a2538;
+  --ink: #efe9ff;
+  --muted: #9a90b5;
+  --amber: #ffb454;
+  --cyan: #7bdff2;
+  --danger: #ff8a8a;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.4 ui-rounded, "Trebuchet MS", system-ui, sans-serif;
+  overflow: hidden;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+.ed-app { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; }
+
+/* ---------- barra superior ---------- */
+.ed-topbar {
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, #191524, #12101a);
+}
+.ed-brand { display: flex; align-items: baseline; gap: 8px; }
+.ed-brand strong { color: var(--amber); font-size: 17px; letter-spacing: 0.02em; }
+.ed-brand span { color: var(--muted); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+.ed-controls, .ed-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.ed-actions { margin-left: auto; }
+.ed-inline { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+.ed-inline select {
+  background: var(--panel-2); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 5px 8px;
+}
+.ed-zoom { display: inline-flex; align-items: center; gap: 4px; }
+.ed-zoom button, .ed-actions button {
+  background: var(--panel-2); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 10px;
+}
+.ed-zoom button { width: 28px; padding: 6px 0; font-weight: 700; }
+.ed-zoom button:hover, .ed-actions button:hover { background: #2a2538; }
+#ed-zoom-label { min-width: 38px; text-align: center; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ed-check { color: var(--muted); font-size: 12px; display: inline-flex; align-items: center; gap: 5px; }
+.ed-actions .primary { background: var(--amber); border-color: var(--amber); color: #1b1426; font-weight: 800; }
+.ed-actions .primary:hover { background: #ffc785; }
+.ed-back { color: var(--cyan); text-decoration: none; font-size: 12px; padding: 6px 4px; }
+.ed-back:hover { text-decoration: underline; }
+
+/* ---------- layout ---------- */
+.ed-main {
+  display: grid; grid-template-columns: 176px minmax(0, 1fr) 274px;
+  min-height: 0;
+}
+.ed-palette, .ed-inspector {
+  background: var(--panel); overflow: auto; padding: 12px;
+}
+.ed-palette { border-right: 1px solid var(--line); }
+.ed-inspector { border-left: 1px solid var(--line); }
+.ed-palette h2, .ed-inspector h2 {
+  margin: 2px 0 10px; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+.ed-palette h3 {
+  margin: 12px 0 5px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted);
+}
+.ed-palette section:first-of-type h3 { margin-top: 0; }
+.ed-palette button {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
+  width: 100%; margin: 3px 0; padding: 6px 8px;
+  background: var(--panel-2); color: var(--ink); border: 1px solid var(--line); border-radius: 8px;
+}
+.ed-palette button:hover { background: #2a2538; border-color: #3a3350; }
+.ed-palette button span { font-weight: 700; font-size: 12px; white-space: nowrap; }
+.ed-palette button small { color: var(--muted); font-size: 10px; white-space: nowrap; }
+.ed-tip { margin-top: 16px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+
+/* ---------- lienzo ---------- */
+.ed-canvas-wrap {
+  overflow: auto; background:
+    radial-gradient(circle at 20% 10%, rgba(90, 66, 150, 0.14), transparent 40%),
+    #0b0912;
+  padding: 18px;
+}
+#ed-canvas {
+  display: block; background: #100d1c; border-radius: 6px;
+  box-shadow: 0 0 0 1px #2a2538, 0 10px 32px rgba(0, 0, 0, 0.45);
+  touch-action: none;
+}
+
+/* ---------- inspector ---------- */
+.ed-inspector .ed-kind {
+  display: inline-block; padding: 2px 8px; border-radius: 999px;
+  background: rgba(123, 223, 242, 0.12); color: var(--cyan);
+  font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.ed-inspector .ed-sub { color: var(--muted); font-size: 11px; margin: 4px 0 10px; }
+.ed-field { display: grid; gap: 3px; margin: 8px 0; }
+.ed-field > label, .ed-row > label { color: var(--muted); font-size: 11px; }
+.ed-field input, .ed-row input, .ed-field select {
+  width: 100%; background: var(--panel-2); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 7px; padding: 5px 7px;
+}
+.ed-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.ed-row label { display: grid; gap: 3px; }
+.ed-inspector .ed-buttons { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+.ed-inspector .ed-buttons button {
+  background: var(--panel-2); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; font-weight: 700; font-size: 12px;
+}
+.ed-inspector .ed-buttons button:hover { background: #2a2538; }
+.ed-inspector .ed-buttons .danger { color: var(--danger); border-color: rgba(255, 138, 138, 0.35); }
+.ed-inspector .ed-buttons .danger:hover { background: rgba(255, 138, 138, 0.12); }
+.ed-inspector .ed-locked {
+  margin-top: 12px; padding: 8px 10px; border-radius: 8px;
+  background: rgba(255, 180, 84, 0.08); color: var(--amber); font-size: 11px;
+}
+.ed-inspector .ed-note { margin-top: 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+.ed-inspector .ed-legend { display: grid; gap: 5px; margin-top: 12px; font-size: 11px; color: var(--muted); }
+.ed-inspector .ed-legend i {
+  display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px;
+}
+
+/* ---------- barra de estado ---------- */
+.ed-statusbar {
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 6px 12px; border-top: 1px solid var(--line);
+  background: #12101a; color: var(--muted); font-size: 11px;
+}
+.ed-keys { color: #6f6788; }
+#ed-status a { color: var(--cyan); }
+
+@media (max-width: 1100px) {
+  .ed-main { grid-template-columns: 150px minmax(0, 1fr) 230px; }
+  .ed-brand span { display: none; }
+}
