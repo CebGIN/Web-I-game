@@ -1,5 +1,6 @@
 import { emit } from './events.js';
 import { resolveUse } from './fragments.js';
+import { registerComponent } from '../registry.js';
 
 export const camel = (s) => s.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
 
@@ -167,5 +168,5 @@ export function defineComponent(Class) {
     });
   }
   if (!customElements.get(tag)) customElements.define(tag, Class);
-  return Class;
+  return registerComponent(Class);
 }

@@ -8,6 +8,7 @@ import './components/bodies.js';
 export { GameWorld } from './engine/game-world.js';
 export { GameObject } from './engine/game-object.js';
 export { GameComponent, defineComponent } from './engine/game-component.js';
+export { registerComponent, listComponents, getRegisteredComponent } from './registry.js';
 export { System } from './engine/scheduler.js';
 export { SceneValidationError } from './engine/validation.js';
 export { MaskCollision } from './components/bodies.js';

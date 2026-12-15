@@ -1,1 +1,36 @@
-{ "name": "pyrus-engine", "private": true, "type": "module" }
+{
+  "name": "pyrus-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Motor 2D y editor visual de Pyrus Engine",
+  "bin": {
+    "pyrus-editor": "./tools/editor-server.mjs",
+    "pyrus-new": "./tools/new-project.mjs"
+  },
+  "files": [
+    "editor",
+    "src",
+    "demo",
+    "platformer",
+    "docs",
+    "tools/editor-server.mjs",
+    "tools/new-project.mjs",
+    "tools/server",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "new": "node tools/new-project.mjs",
+    "test": "node tools/node-tests.mjs && node tools/server-test.mjs",
+    "test:server": "node tools/server-test.mjs",
+    "test:editor": "node tools/editor-smoke.mjs",
+    "test:e2e": "node tools/editor-e2e.mjs",
+    "docs": "node tools/gen-docs.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  }
+}

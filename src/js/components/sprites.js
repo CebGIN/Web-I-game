@@ -222,11 +222,17 @@ export class AnimatedSprite extends SpriteSheetElement {
 
   onDetach() { super.onDetach(); this._cancel(); }
   onSheetReady() { this._redraw(); }
-  _redraw() { this._drawFrame(); }
+  _redraw() {
+    if (!this.sheetReady) return;
+    const active = this._anims[this._anim];
+    if (active) { this._drawCell(this._frame, active.row); return; }
+    const first = Object.values(this._anims)[0];
+    if (first) { this._drawCell(first.from ?? 0, first.row ?? 0); return; }
+    this._drawCell(0, 0);
+  }
 
   _drawFrame() {
-    const a = this._anims[this._anim];
-    if (a && this.sheetReady) this._drawCell(this._frame, a.row);
+    this._redraw();
   }
 
   play(name, { restart = false, ignoreIfSame = true } = {}) {

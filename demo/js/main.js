@@ -9,7 +9,7 @@ import {
 import { CombatSystem, KnockbackSystem } from './gameplay.js';
 import { createHUD } from './ui.js';
 
-const SCENE = './scenes/arena.json';
+const SCENE = new URLSearchParams(location.search).get('scene') || './scenes/arena.json';
 const world = document.querySelector('pyrus-world');
 
 world.input.bind({

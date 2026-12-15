@@ -103,6 +103,16 @@ await sprite.load()
 `pause()` cancela el `rAF` interno y conserva el frame dibujado; `resume()` lo reanuda.
 El `RenderSystem` pausa/reanuda los sprites cuando el mundo cambia de pausa.
 
+## Fallback de dibujo
+
+Si el sprite todavía no tiene `animation`:
+
+1. dibuja el primer frame de la primera animación declarada;
+2. si no hay animaciones, dibuja la celda `(0,0)`.
+
+Así un sprite recién configurado sigue visible. La celda `(0,0)` puede ser transparente;
+en ese caso configurá una animación con arte o usá `pyrus-static-sprite`.
+
 ## Eventos
 
 | Evento | `detail` |

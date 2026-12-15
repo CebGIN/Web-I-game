@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pyrus Editor</title>
+  <link rel="stylesheet" href="./css/tokens.css">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/layout.css">
+  <link rel="stylesheet" href="./css/components.css">
+  <link rel="stylesheet" href="./css/views.css">
+</head>
+<body>
+  <div id="app">
+    <div class="boot-screen">
+      <svg class="boot-mark" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 1.5 14 5v6l-6 3.5L2 11V5l6-3.5Z"/>
+        <path d="M8 5.2 11 7v3L8 11.8 5 10V7l3-1.8Z"/>
+      </svg>
+      <h1>Pyrus Editor</h1>
+      <div class="boot-bar"><i></i></div>
+      <p>Preparando el proyecto…</p>
+    </div>
+  </div>
+  <div id="toast-host" class="toast-host" role="status" aria-live="polite"></div>
+  <div id="dialog-host" class="dialog-host"></div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

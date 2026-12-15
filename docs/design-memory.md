@@ -158,10 +158,15 @@ Cada componente declara `static schema` con atributos, tipos, defaults y metadat
 docs usan esa misma información. Los campos que no son atributos se declaran en
 `schema.data`.
 
-### D12 — Editor fuera de esta iteración
+### D12 — Editor con servidor local
 
-El editor anterior se eliminó: usaba `root`, `resource` y un modelo que ya no existe.
-El próximo editor se diseñará con una guía detallada y consumirá estos tres formatos.
+El editor se ejecuta con un servidor Node local (`pyrus-editor`) que sirve la SPA y
+escribe el proyecto directamente en disco. El proyecto es una carpeta versionada con
+`project.json`; no hay OPFS, service worker, import/export ni pantalla de proyectos.
+
+Se eligió este modelo para que los archivos sean reales, diffables y compatibles con git,
+y para eliminar la caché espejo y los errores de assets desincronizados. La herramienta se
+instala como dependencia del proyecto y se abre con `npm run dev`, al estilo de Astro.
 
 ### D13 — El juego
 
@@ -256,12 +261,18 @@ entidad y la escena sigue parcial.
 - `use`, merge, `null`, URLs y ciclos;
 - readiness, errores y entidades dinámicas;
 - sprites y compatibilidad A2;
-- movimiento, ataque, daño y reinicio de la arena.
+- movimiento, ataque, daño y reinicio de la arena;
+- servidor local (API, paths, escritura atómica);
+- smoke y E2E del editor sobre proyectos reales.
 
 ## 8. Descartado / abierto
 
-- Editor visual: se retoma en otra iteración.
-- Jerarquía de `pyrus-object`: fuera de alcance; el mundo es plano.
-- `sprite-resource` y `resource`: eliminados.
-- Sonido, guardado, segundo nivel: fuera del MVP.
-- Benchmark formal de 60 fps: pendiente.
+- **OPFS, Cache Storage y service worker:** descartados. El editor usa un servidor local
+  y archivos reales.
+- **Importar carpeta / Exportar ZIP:** descartados. El proyecto se versiona con git.
+- **Pantalla de proyectos:** descartada. El proyecto es el `cwd` de `npm run dev`.
+- **Jerarquía de `pyrus-object`:** fuera de alcance; el mundo es plano.
+- **`sprite-resource` y `resource`:** eliminados.
+- **Sonido, segundo nivel:** fuera del MVP.
+- **Benchmark formal de 60 fps:** pendiente.
+- **Runner genérico:** Run sigue usando las reglas del demo.

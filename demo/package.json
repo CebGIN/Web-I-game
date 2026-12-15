@@ -1,0 +1,11 @@
+{
+  "name": "arena-del-guardian",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "pyrus-editor"
+  },
+  "devDependencies": {
+    "pyrus-engine": "file:.."
+  }
+}

@@ -123,6 +123,7 @@ export class GameObject extends HTMLElement {
 
   _fail(error) {
     const name = this.id || '(sin id)';
+    if (error && typeof error === 'object') error.object = name;
     if (error.failures) {
       for (const f of error.failures) {
         console.error(`[scene] object "${name}" failed: <${f.component}>${f.use ? ` (use="${f.use}")` : ''}:`, f.error);

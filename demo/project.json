@@ -1,0 +1,36 @@
+{
+  "format": "pyrus-project",
+  "version": 1,
+  "name": "Arena del Guardián",
+  "startScene": "scenes/arena.json",
+  "paths": {
+    "scenes": "scenes",
+    "objects": "objects",
+    "components": "components",
+    "assets": "assets"
+  },
+  "world": {
+    "width": 1280,
+    "height": 720,
+    "gravity": 0,
+    "fixed-hz": 60
+  },
+  "files": [
+    "scenes/arena.json",
+    "objects/player.json",
+    "objects/boss.json",
+    "objects/coin.json",
+    "objects/projectile.json",
+    "objects/wall-h.json",
+    "objects/wall-v.json",
+    "objects/pillar.json",
+    "components/player.json",
+    "components/boss.json",
+    "components/coin.json",
+    "components/projectile.json",
+    "assets/sprites/player.png",
+    "assets/sprites/boss.png",
+    "assets/sprites/coin.png",
+    "assets/sprites/projectile.png"
+  ]
+}

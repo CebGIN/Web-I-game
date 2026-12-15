@@ -37,8 +37,20 @@ test('un descriptor sin to/fps usa los defaults', () => {
   sprite.stop();
 });
 
-test('pyrus-animated-sprite acepta animaciones como dato del fragmento', () => {
+test('un sprite animado sin animation dibuja el primer frame o (0,0)', () => {
   const sprite = document.createElement('pyrus-animated-sprite');
+  sprite.sheetReady = true;
+  const calls = [];
+  sprite._drawCell = (col, row) => calls.push([col, row]);
+  sprite.animations = { idle: { row: 2, from: 3 } };
+  sprite._redraw();
+  assertEq(JSON.stringify(calls.at(-1)), JSON.stringify([3, 2]));
+  sprite.animations = {};
+  sprite._redraw();
+  assertEq(JSON.stringify(calls.at(-1)), JSON.stringify([0, 0]));
+});
+
+test('pyrus-animated-sprite acepta animaciones como dato del fragmento', () => {  const sprite = document.createElement('pyrus-animated-sprite');
   sprite.applyFragment({
     type: 'pyrus-animated-sprite',
     src: './jugador.png',

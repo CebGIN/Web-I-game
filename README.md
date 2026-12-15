@@ -2,17 +2,39 @@
 
 **Pyrus Engine** es un motor 2D top-down con Web Components y Canvas 2D, más una demo de jefe con tres fases.
 Los componentes propios del motor usan el prefijo `pyrus-`; los de la demo conservan el prefijo `game-`.
-JavaScript ES2022, **sin build y sin dependencias**: se sirve con cualquier servidor HTTP.
+JavaScript ES2022, **sin build y sin dependencias de runtime**.
+
+## Juego y editor
 
 ```bash
+# Juego
 python3 -m http.server 8000
-# juego:  http://localhost:8000/          (redirige a demo/index.html)
-# HTML:   http://localhost:8000/demo/html-scene.html   (misma escena declarada en HTML)
-# tests:  http://localhost:8000/tests/
-# debug:  http://localhost:8000/demo/index.html?debug=1   (F1 overlay · F2 pausa · F3 paso)
+# http://localhost:8000/
+# http://localhost:8000/demo/html-scene.html
+# http://localhost:8000/tests/
+
+# Editor (proyecto demo; sirve también el juego)
+cd demo
+npm install
+npm run dev -- --port 8001
+# http://localhost:8001/editor/
 ```
 
-Controles: WASD o flechas para moverte, Espacio o J para atacar, Esc o P para pausar.
+El editor también puede abrir cualquier proyecto versionado:
+
+```bash
+npm run new -- ../mi-juego
+cd ../mi-juego
+npm install
+npm run dev
+```
+
+Cada proyecto es una carpeta con `project.json`; no hay OPFS, import/export ni pantalla
+de proyectos. Ver [`docs/editor.md`](./docs/editor.md) y
+[`docs/editor-server.md`](./docs/editor-server.md).
+
+Controles del juego: WASD o flechas para moverte, Espacio o J para atacar, Esc o P para pausar.
+
 
 ## Estructura
 
@@ -24,8 +46,9 @@ demo/js/             reglas de la demo: player, boss, gameplay, ui y main
 demo/                juego: HTML/JSON, escena, objetos, componentes, arte
 platformer/          demo de plataformas con el sprite del gato (usa `mask-collision`)
 tests/               suite del engine y de la integración con la demo
-docs/                formato, memoria de diseño, especificación y componentes
-tools/               tests en Node y generación de docs
+docs/                formato, memoria de diseño, especificación y guías del editor
+tools/               servidor del editor, tests en Node y generación de docs
+editor/              SPA del editor
 ```
 
 El motor expone **mecanismos** (cuerpos, triggers, sprites, input, colisión, cámara);
@@ -128,14 +151,18 @@ world.start();
 ## Tests
 
 ```bash
-npm install --no-save jsdom
-node tools/node-tests.mjs     # 32 tests en Node
+npm install                 # jsdom para los tests
+npm test                    # modelo + servidor
+npm run test:editor         # smoke de la SPA contra el servidor real
+npm run test:e2e            # Firefox + geckodriver
+npm run docs                # regenera docs/components.md
 # o abrir http://localhost:8000/tests/ en el navegador
-node tools/gen-docs.mjs       # regenera docs/components.md
 ```
 
-La suite cubre formatos, loader, `use`, merge, readiness, errores, sprites y la
-integración de la arena.
+La suite cubre formatos, loader, `use`, merge, readiness, errores, sprites, la
+integración de la arena, el servidor local y la SPA.
+
+La guía del editor está en [`docs/editor.md`](./docs/editor.md).
 
 ## Arte
 
@@ -147,7 +174,6 @@ Los PNG de `demo/assets/sprites/` son placeholders procedurales
 
 - Sin swept AABB (`continuous` se acepta pero no hace nada).
 - Broadphase O(n²): suficiente para la arena, no para cientos de cuerpos.
-- El editor quedó fuera de esta iteración; se retomará con una guía detallada.
 - No se hizo un benchmark formal de 60 fps.
 
 ## Depuración

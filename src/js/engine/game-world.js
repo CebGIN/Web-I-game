@@ -153,9 +153,17 @@ export class GameWorld extends HTMLElement {
       await customElements.whenDefined('pyrus-object');
       const initial = this.entities;
       const results = await Promise.all(initial.map((e) => e.whenSettled()));
-      const errors = [...this._loadErrors];
+      const errors = [];
+      const seen = new Set();
+      const add = (error) => {
+        const key = error?.object ?? error;
+        if (seen.has(key)) return;
+        seen.add(key);
+        errors.push(error);
+      };
+      for (const error of this._loadErrors) add(error);
       for (const result of results) {
-        if (!result.ok && !errors.some((e) => e.error === result.error)) errors.push(result.error);
+        if (!result.ok) add(result.error);
       }
       const ok = errors.length === 0;
       this._setState(ok ? 'ready' : 'partial');
