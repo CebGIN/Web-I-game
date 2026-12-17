@@ -4,6 +4,9 @@
 Los componentes propios del motor usan el prefijo `pyrus-`; los de la demo conservan el prefijo `game-`.
 JavaScript ES2022, **sin build y sin dependencias de runtime**.
 
+> **In English:** Arena del Guardián is a demo of **Pyrus Engine**, a small 2D top-down engine built with vanilla Web Components and Canvas 2D — no build step and no runtime dependencies. It includes a three-phase boss fight, a platformer demo, a visual level editor, a local project server and a Node test suite. Team of 3: José Bello, Cebrián Iriarte and Vaneppv. My contribution: engine core, sprite animation, platformer/boss demos and the visual level editor.
+
+
 ## Juego y editor
 
 ```bash
@@ -180,3 +183,12 @@ Los PNG de `demo/assets/sprites/` son placeholders procedurales
 
 `?debug=1` activa el overlay. F1 lo muestra/oculta, F2 pausa y F3 avanza un paso fijo.
 `window.world` queda disponible en la consola.
+
+
+## Equipo y aportes
+
+Proyecto en equipo de la materia Desarrollo Web (2026):
+
+- **José Bello** — vistas de la demo, contenido y parte del gameplay.
+- **Cebrián Iriarte** — núcleo del motor, carga de escenas/prefabs, animación de sprites, demos de plataformas y jefe, editor visual de niveles y documentación técnica.
+- **Vaneppv** — componentes de interfaz y apoyo en la demo.
